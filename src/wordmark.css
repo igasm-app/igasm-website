@@ -1,0 +1,107 @@
+/* THE WORDMARK, LOCKED BY THE FOUNDER: this face, this size, this light passing through it. The rules are the ones the
+   site has always had; only where it stands on the page is set elsewhere. The light's place is --x and --y (percent of
+   the word), moved by parts/Wordmark.jsx. */
+.wordmark-wrap {
+  position: relative;
+  width: fit-content;
+  --x: 50%;
+  --y: 42%;
+}
+.wordmark {
+  position: relative;
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(4.5rem, 23vw, 17rem);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wm-base,
+.wm-lit {
+  display: block;
+  padding: 0 0.05em;
+}
+.wm-base {
+  color: #8c7b82; /* legible at rest; the moving light adds the warm reveal on top */
+}
+.wm-lit {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(96deg, #fbead8 0%, #f3c9a8 24%, #e8985e 48%, #e08aa0 76%, #884c42 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 8%, rgba(0, 0, 0, 0.5) 20%, transparent 42%);
+  mask-image: radial-gradient(circle at var(--x) var(--y), #000 8%, rgba(0, 0, 0, 0.5) 20%, transparent 42%);
+}
+.wm-glow {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  /* the same size it always had: 44% by 130% of the old full-width box, written in the wordmark's own size */
+  font-size: clamp(4.5rem, 23vw, 17rem);
+  width: 1.86em;
+  height: 1.37em;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 152, 94, 0.45), rgba(224, 138, 160, 0.22) 42%, transparent 70%);
+  filter: blur(50px);
+  mix-blend-mode: plus-lighter;
+}
+/* once it is led by hand (parts/Wordmark.jsx) it is moved by transform alone */
+.led .wm-glow {
+  left: 0;
+  top: 0;
+}
+@media (max-width: 760px) {
+  .wm-glow {
+    width: 1.69em;
+    height: 1.27em;
+  }
+}
+/* a bright specular streak that glides across the letters, like light moving over liquid metal */
+.wm-sheen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0 0.05em;
+  background-image: linear-gradient(100deg, transparent 34%, rgba(255, 244, 232, 0.92) 47%, rgba(232, 152, 94, 0.55) 53%, transparent 66%);
+  background-size: 280% 100%;
+  background-position: 175% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: wm-sweep 7.5s cubic-bezier(0.77, 0, 0.175, 1) 1.4s infinite;
+}
+@keyframes wm-sweep {
+  0% {
+    background-position: 175% 0;
+  }
+  60%,
+  100% {
+    background-position: -75% 0;
+  }
+}
+/* Still: the streak waits outside the letters and the light rests where it is. */
+.is-still .wm-sheen {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-sheen {
+    animation: none;
+    opacity: 0;
+  }
+  /* the wordmark lights fully and warmly, slightly off-centre, static */
+  .wm-lit {
+    -webkit-mask-image: radial-gradient(circle at 42% 44%, #000 36%, rgba(0, 0, 0, 0.5) 64%, transparent 92%);
+    mask-image: radial-gradient(circle at 42% 44%, #000 36%, rgba(0, 0, 0, 0.5) 64%, transparent 92%);
+  }
+}
