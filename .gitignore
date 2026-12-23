@@ -7,3 +7,6 @@ dist/
 
 # gradient build artifact (compiled into the app, not shipped on the site)
 dist-gradient/
+
+# local build and dev caches (node_modules may be shared between worktrees)
+.vite/
