@@ -72,8 +72,16 @@ export function openLight(canvas) {
     get waiting() {
       return waiting;
     },
+    /** Make a light ready before it is needed: the driver finishes a program only at its first draw, so it gets an empty
+        one here. True when there is nothing left to wait for. */
     warm(name) {
-      program(name);
+      const P = program(name);
+      if (!P) return !!programs[name].dead;
+      gl.useProgram(P.id);
+      gl.uniform2f(P.u.uView.at, 1, 1);
+      gl.uniform4f(P.u.uBox.at, 0, 0, 0, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return true;
     },
     size(cssW, cssH, dpr) {
       const w = Math.max(1, Math.round(cssW * dpr));

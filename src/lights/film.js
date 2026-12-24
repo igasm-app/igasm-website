@@ -31,13 +31,13 @@ float inside(float r){ vec2 q=min(p-uBox.xy,uBox.xy+uBox.zw-p); return ez(min(q.
 /* how far the light may reach from a rim before it has to be gone */
 float gone(float x,float far){ return 1.-ez((x-far*.42)/(far*.58)); }
 /* the corona of one disc: v from its centre, x from its rim, R its radius, lob how lit this side is */
-float corona(vec2 v,float x,float R,float s,float lob,float rim,float seed){
-  float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.); float z=sqrt(min(R,120.)/60.); float big=smoothstep(14.,40.,R); float lx=log(1.+xp*.10/z);
+float corona(vec2 v,float x,float R,float s,float lob,float rim,float seed){ float bead=1.-smoothstep(3.6,9.,R);
+  float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.); float z=sqrt(min(R,120.)/60.); float big=smoothstep(9.,24.,R); float lx=log(1.+xp*.10/z);
   float lean=(wn(a,3.+seed,7.)-.5)*.06*log(1.+xp*.05); float aw=fract(a+lean+1.);
-  float n=wn(aw,lx*.9-uT*.03+seed,18.)*.42+wn(aw,lx*1.3-uT*.05+9.+seed,47.)*.33+wn(aw,lx*2.-uT*.06+21.,131.)*.25;
+  float n=wn(aw+.131,lx*.9-uT*.03+seed,18.)*.42+wn(aw+.417,lx*1.3-uT*.05+9.+seed,47.)*.33+wn(aw+.773,lx*2.-uT*.06+21.,131.)*.25;
   float fil=mix(1.,pow(clamp(n*1.62-.12,0.,1.5),1.75)*1.25,big*.86); float rays=mix(1.,fil,.35+.65*smoothstep(0.,26.*z,xp));
   return x>0.?exp(-xp/.95)*(rim*.30+lob*(.30+.75*s))+lob*rays*(exp(-xp/((3.+8.*s)*z))*(.12+.50*s)+exp(-xp/((13.+34.*s)*z))*(.03+.34*s*s)+exp(-xp/((40.+66.*s)*z))*.105*s*s)
-    :exp(x/.8)*(.08*rim+lob*(.16+.5*s)); }
+    :max(exp(x/.8)*(.08*rim+lob*(.16+.5*s)),bead*(.35+1.1*s)); }
 const vec3 COAL=vec3(.014,.009,.008);
 void laid(vec3 c,float dark){ c=clamp(c,0.,1.); o=vec4(c,max(clamp(dark,0.,1.),max(c.r,max(c.g,c.b))))*uA; }
 `;
@@ -45,13 +45,15 @@ void laid(vec3 c,float dark){ c=clamp(c,0.,1.); o=vec4(c,max(clamp(dark,0.,1.),m
 /**
  * ONE ECLIPSE. A dark disc (or a dark slab: the phone) with light behind it. uS how strong, uHue its hue, uAt where the
  * light sits (0..1 clockwise from the top), uCover how much of the rim it covers, uRim how much of the quiet rim shows,
- * uRun a light that leaves uAt both ways round the rim and meets on the far side (a night kept).
+ * uRun a light that leaves uAt both ways round the rim and meets on the far side (a night kept). uFar below zero lays the
+ * dark disc alone, over the light of its neighbours.
  */
 export const ECLIPSE = `${FILM}
 uniform vec2 uC; uniform vec2 uH; uniform float uR; uniform float uS; uniform float uHue; uniform float uAt; uniform float uCover; uniform float uRim; uniform float uRun; uniform float uSeed; uniform float uFar;
 void main(){
   vec2 v=p-uC; vec2 q=abs(v)-uH+uR; float x=length(max(q,0.))+min(max(q.x,q.y),0.)-uR;
-  if(x<-6.){ laid(COAL,1.); return; }
+  if(uFar<0.){ laid(COAL,1.-smoothstep(-2.6,-1.4,x)); return; }
+  if(x<-6.&&uR>10.){ laid(COAL,1.); return; }
   float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.);
   float ad=turn(a-uAt)*2.; float cov=mix(.10,1.15,uCover); float lob=smoothstep(cov+.22,cov-.38,ad);
   float edge=x>0.?gone(x,uFar):1.; float I=corona(v,x,uR,uS,lob,uRim,uSeed)*edge; float W=0.;
@@ -71,15 +73,15 @@ uniform vec2 uC0; uniform vec2 uC1; uniform float uR; uniform vec2 uS; uniform v
 void main(){
   vec2 v0=p-uC0,v1=p-uC1; float x0=length(v0)-uR,x1=length(v1)-uR;
   float g0=corona(v0,x0,uR,uS.x,1.,0.,0.),g1=corona(v1,x1,uR,uS.y,1.,0.,5.); float in1=1.-smoothstep(-.5,.5,x1),in0=1.-smoothstep(-.5,.5,x0);
-  float I0=g0*(1.-in1); float I1=g1; float H=(uHue.x*I0+uHue.y*I1)/max(I0+I1,1e-4); float I=I0*(x0>0.?gone(x0,uFar):1.)+I1*(x1>0.?mix(1.,.55,in0)*gone(x1,uFar):1.);
-  vec3 col=film(p,I,H,uT); float W=0.; vec2 ax=uC1-uC0; float d=length(ax);
+  float I0=g0*(1.-in1); float I1=g1; float H=(uHue.x*I0+uHue.y*I1)/max(I0+I1,1e-4); float I=I0*(x0>0.?gone(x0,uFar):1.)+I1*(x1>0.?mix(1.,.10,in0)*gone(x1,uFar):1.);
+  float disc=max(in0,in1); vec3 col=film(p,I,H,uT); float W=0.; vec2 ax=uC1-uC0; float d=length(ax);
   if(uP>0.&&d<uR*2.&&d>.5){ vec2 n=ax/d,t=vec2(-n.y,n.x); vec2 m=(uC0+uC1)*.5; float h=sqrt(max(0.,uR*uR-d*d*.25));
     for(int i=0;i<2;i++){ float sg=i==0?1.:-1.; vec2 q=p-(m+t*h*sg); float along=dot(q,t)*sg,off=abs(dot(q,n)); float r=length(q);
-      W+=uP*(exp(-pow(r/3.4,2.))*1.5+exp(-r/7.)*.75+exp(-r/24.)*.26+exp(-r/70.)*.09);
+      W+=uP*(exp(-pow(r/3.4,2.))*1.5+exp(-r/7.)*.75+(exp(-r/24.)*.26+exp(-r/70.)*.09)*mix(1.,.14,disc));
       float far=along>0.?exp(-along/(uReach*(.10+.55*uP)))*smoothstep(uReach*uP*1.06+30.,uReach*uP-90.,along):exp(along/5.);
       float wd=.75+max(along,0.)*.0022; W+=uP*far*(exp(-pow(off/wd,2.))*.92+exp(-off/(4.+max(along,0.)*.012))*.20+exp(-off/26.)*.045); } W*=inside(30.); }
   if(W>0.) col=1.-(1.-col)*(1.-film(p,W,.50,uT));
-  float disc=max(in0,in1); col+=COAL*disc*(1.-min(I+W,1.)); laid(col,disc);
+  col+=COAL*disc*(1.-min(I+W,1.)); laid(col,disc);
 }`;
 
 /**
@@ -94,13 +96,13 @@ float dot1(vec2 q,float at,float x){ float a=at*6.2831853; vec2 b=vec2(sin(a),-c
   return exp(-pow(d/3.3,2.6))*1.5+(exp(-d/5.5)*.62+exp(-d/20.)*.20+exp(-d/64.)*.075)*(x>0.?1.:.42*exp(x/7.)); }
 void main(){
   vec2 q=p-uC; float r=length(q); float x=r-uR; float hold=1.-smoothstep(uDeep*.35,uDeep,-x);
-  if(x<-26.*uZ){ if(hold<=0.) discard; laid(COAL,uOpen*hold); o.rgb*=uOpen*hold; return; }
+  if(x<-26.*uZ){ if(hold<=0.) discard; laid(COAL,uOpen*hold); /* near black, eight bits show their steps: a little noise hides them */ o.rgb=max(o.rgb*uOpen*hold+(h21(p*3.1)-.5)*.006*hold,0.); return; }
   float a=fract(atan(q.x,-q.y)/6.2831853-uSpin+2.); float xp=max(x,0.)/uZ; x/=uZ;
   float lean=(wn(a,3.,7.)-.5)*.055*log(1.+xp*.05); float aw=fract(a+lean+1.);
   vec4 d=prof(aw); float live=prof(a).b; float hue=prof(a).g*1.3334;
   float near=exp(-pow(turn(aw-uBead)*uL/.95,2.)); float s=min(1.,d.r*mix(1.,mix(.60,1.34,near),uScrub));
   float lx=log(1.+xp*.10);
-  float n1=wn(aw,lx*.9-uT*.03,18.),n2=wn(aw,lx*1.3-uT*.05+9.,47.),n3=wn(aw,lx*2.-uT*.06+21.,131.),n4=wn(aw,lx*2.6+40.,307.);
+  float n1=wn(aw+.131,lx*.9-uT*.03,18.),n2=wn(aw+.417,lx*1.3-uT*.05+9.,47.),n3=wn(aw+.773,lx*2.-uT*.06+21.,131.),n4=wn(aw+.291,lx*2.6+40.,307.);
   float th=n1*.40+n2*.28+n3*.20+n4*.12; float fil=pow(clamp(th*1.55-.12,0.,1.4),1.7); float calm=mix(.05,.17,live)*mix(1.,.72,uScrub);
   float I=exp(-xp/1.05)*(mix(.30,.36,live)+.95*s*(.75+.5*n2));
   I+=exp(-xp/(5.+9.*s))*(calm*.55+.52*s)*mix(1.,fil*1.25,.45);
@@ -150,9 +152,9 @@ export const THREAD = `${FILM}
 uniform vec2 uP0; uniform vec2 uP1; uniform float uS; uniform float uHue; uniform float uFloor; uniform float uGo; uniform float uSoft;
 void main(){
   vec2 d=uP1-uP0; float len=max(length(d),.001); vec2 t=d/len,n=vec2(-t.y,t.x); vec2 q=p-uP0; float s=dot(q,t),y=dot(q,n); float ex=max(-s,s-len); float b=uS; float I=0.;
-  float ends=smoothstep(.9,-.9,ex); float soft=mix(1.,.5,uFloor)+mix(0.,.5,uFloor)*smoothstep(0.,9.,min(s,len-s)); soft*=smoothstep(0.,uSoft,min(s,len-s)+1.);
+  float ends=smoothstep(.9,-.9,ex); float soft=mix(1.,.5,uFloor)+mix(0.,.5,uFloor)*smoothstep(0.,9.,min(s,len-s)); soft*=smoothstep(0.,uSoft,min(s,len-s)+1.); float lay=smoothstep(-10.,uSoft+14.,min(s,len-s));
   I+=exp(-pow(abs(y)/.95,2.))*ends*soft*(.62+.50*b)*min(1.,b*1.6);
-  if(uFloor>.5){ float dn=max(y,0.); float sp=smoothstep(3.+dn*.62,-3.-dn*.42,ex); float gr=.80+.42*vn(vec2(p.x*.11,7.3)); I+=y>0.?(exp(-y/3.2)*.42+exp(-y/9.)*.20)*sp*gr*b*soft:0.; I+=y<=0.?exp(y/2.2)*.14*b*ends*soft:0.; }
+  if(uFloor>.5){ float dn=max(y,0.); float sp=smoothstep(3.+dn*.62,-3.-dn*.42,ex); float gr=.80+.42*vn(vec2(p.x*.11,7.3)); I+=y>0.?(exp(-y/3.2)*.42+exp(-y/9.)*.20)*sp*gr*b*lay:0.; I+=y<=0.?exp(y/2.2)*.14*b*ends*soft:0.; }
   else I+=(exp(-abs(y)/3.4)*.24+exp(-abs(y)/12.)*.07)*ends*soft*b;
   I+=exp(-length(vec2(max(ex,0.),y))/9.)*.07*b*soft;
   if(uGo>0.&&uGo<1.){ float r=length(vec2(s-uGo*len,y)); I+=exp(-pow(r/2.8,2.))*1.3+exp(-r/7.)*.5+exp(-r/22.)*.16+exp(-abs(y)/1.4)*smoothstep(uGo*len,uGo*len-90.,s)*0.+exp(-abs(y)/1.3)*exp(-max(uGo*len-s,0.)/70.)*step(s,uGo*len)*step(0.,s)*.7; }

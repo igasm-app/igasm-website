@@ -15,6 +15,7 @@ const start = {
   focus: "", // which email field the visitor is in
   hidden: false,
   still: false,
+  plain: false, // no WebGL here: the scenes are drawn by the styles alone
 };
 
 let state = start;

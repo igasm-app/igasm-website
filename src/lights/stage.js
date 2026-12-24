@@ -31,11 +31,12 @@ const nearestTurn = (from, to) => from + ((((to - from) % 1) + 1.5) % 1) - 0.5;
 export const YOU = 0.45; // amber: the visitor
 export const SAM = 0.05; // rose: someone else
 const REST = 0.34; // the visitor's light before they have said how it was
+const BACK = 60; // where the furthest month of the year lies, below the top of its picture
 /** Where a day of the month stands along the year's horizons (the first and the last keep clear of the screen's edge). */
 export const alongYear = (day) => 0.07 + 0.86 * ((day - 0.5) / 31);
 /** Words a light may pass behind, but never shine through. (The dates, the numbers in the ring and the app's own screen
     belong to their lights and are not in this list.) */
-const LINES = ".first, .about, .line, .go, .said, .small, .say, .then, .five label, .span, .by, .side, .mark, .tonight, .ask-who, .who h3, .who li, .who .plain, .foot a, .foot p";
+const LINES = ".first, .about, .line, .go, .said, .small, .say, .then, .five label, .span, .by, .side, .mark, .tonight, .ask-who, .who h3, .who li, .who .plain, .app-date, .app-line, .app-ask, .app-five span, .foot a, .foot p";
 function linesOf(el) {
   const range = document.createRange();
   range.selectNodeContents(el);
@@ -52,6 +53,13 @@ function linesOf(el) {
   return out;
 }
 
+/** No light can be drawn on this machine: the styles draw plain eclipses instead (page.css, "without the light"). */
+function plain() {
+  document.documentElement.classList.add("no-light");
+  visit.set({ plain: true });
+  window.dispatchEvent(new Event("resize"));
+}
+
 /** The finger's exact place on the ring while it is down (0..1 clockwise from the top), null otherwise. */
 export const touch = { angle: null };
 
@@ -62,7 +70,7 @@ export function startStage(host, options = {}) {
   const light = openLight(canvas);
   if (!light) {
     canvas.remove();
-    document.documentElement.classList.add("no-light");
+    plain();
     return null;
   }
   const calmMedia = matchMedia("(prefers-reduced-motion: reduce)");
@@ -144,14 +152,22 @@ export function startStage(host, options = {}) {
     });
     spoken = [];
     for (const [pick, kind] of [
-      [".months > .span, .by, .find, .months > .small", "ring"],
-      [".year > .span, .then-a-year, .mark.old", "sky"],
+      [".months > .span", "ring"],
+      [".by-cycle, .find-cycle", "ring"],
+      [".by-weekday, .find-weekday", "ring"],
+      [".months > .small", "ring"],
+      [".year > .span", "sky"],
+      [".then-a-year", "sky"],
+      [".mark.old", "sky"],
       [".tonight, .mark.new, .year > .small", "ground"],
-    ])
+    ]) {
+      const say = { kind, words: [], was: null };
       document.querySelectorAll(pick).forEach((el) => {
         const b = box(el);
-        if (b) spoken.push({ el, kind, l: b.l, r: b.l + b.w, t: b.t, b: b.t + b.h, was: null });
+        if (b) say.words.push({ el, l: b.l, r: b.l + b.w, t: b.t, b: b.t + b.h });
       });
+      if (say.words.length) spoken.push(say);
+    }
     build();
     labels();
     painted = null;
@@ -164,7 +180,7 @@ export function startStage(host, options = {}) {
     if (!land || !months.length) return;
     const u = alongYear(today.getDate());
     const amp = yearAmp();
-    land.style.setProperty("--ago", `${(46 - heightAt(months.length - 1, u) * amp * 0.62).toFixed(1)}px`);
+    land.style.setProperty("--ago", `${(BACK - heightAt(months.length - 1, u) * amp * 0.62).toFixed(1)}px`);
     land.style.setProperty("--now", `${(heightAt(0, u) * amp).toFixed(1)}px`);
   }
   const yearAmp = () => Math.min(74, vw * 0.05 + 30);
@@ -254,7 +270,8 @@ export function startStage(host, options = {}) {
     const b = place["b.low"] ? rest(y("b.low"), 0.62, 0.26) : a;
     const m = rest(y("grid"), 0.68, wide ? 0.4 : 0.36);
     const r = rest(y("ring"), wide ? 0.6 : 0.64, wide ? 0.3 : 0.12);
-    const yr = rest(y("year"), 0.62, 0.36);
+    // on a phone the year is already lying there when its first horizon comes into view
+    const yr = rest(y("year"), wide ? 0.62 : 0.86, 0.36);
     const ph = rest(y("homeRing") || y("phone"), wide ? 0.6 : 0.66, 0.3);
     const sv = rest(y("servers"), 0.78, 0.4);
     const n = rest(y("n.low"), 0.86, -9);
@@ -377,7 +394,11 @@ export function startStage(host, options = {}) {
     return busy;
   }
 
-  const hands = { hh: null, mm: null, shown: "" };
+  const hands = { shown: "" };
+  const write = (el, digits) => {
+    if (el.firstChild) el.firstChild.nodeValue = digits;
+    else el.textContent = digits;
+  };
   function runClock(sy) {
     const from = 23 * 60 + 41;
     const span = 39;
@@ -402,17 +423,20 @@ export function startStage(host, options = {}) {
     hands.shown = text + box;
     const face = document.querySelector(`[data-face="${box}"]`);
     if (!face) return;
-    face.querySelector(".hh").textContent = text.slice(0, 2);
-    face.querySelector(".mm").textContent = text.slice(2);
+    write(face.querySelector(".hh"), text.slice(0, 2));
+    write(face.querySelector(".mm"), text.slice(2));
   }
 
   // ---------------------------------------------------------------- drawing
   const T = () => ({ uT: grainT, uA: 1 });
 
+  /** Discs that stand close together: each keeps its own black, whatever its neighbours send over (drawn last). */
+  let faces = [];
   function eclipse(e) {
     if (e.a <= 0.003 || e.R < 0.4) return;
+    if (e.face) faces.push(e);
     const z = Math.sqrt(Math.min(e.R, 120) / 60);
-    const reach = Math.max(26, (40 + 66 * e.s) * z * (0.8 + 2.4 * e.s));
+    const reach = Math.max(30, (40 + 66 * e.s) * z * (0.8 + 2.4 * e.s));
     const hw = (e.hw || e.R) + reach;
     const hh = (e.hh || e.R) + reach;
     light.draw("eclipse", [e.x - hw, e.y - hh, hw * 2, hh * 2], {
@@ -430,6 +454,11 @@ export function startStage(host, options = {}) {
       uSeed: e.seed || 0,
       uFar: reach,
     });
+  }
+
+  function darken() {
+    for (const e of faces) if (e.R > 6) light.draw("eclipse", [e.x - e.R, e.y - e.R, e.R * 2, e.R * 2], { ...T(), uA: e.a, uC: [e.x, e.y], uH: [e.R, e.R], uR: e.R, uFar: -1 });
+    faces = [];
   }
 
   function thread(x0, y0, x1, y1, s, hue, floor, goAt = 0, soft = 1) {
@@ -484,21 +513,25 @@ export function startStage(host, options = {}) {
   /** The great ring, on its way to becoming the ground, never crosses a sentence: the ones it has reached step back, and
       the year's own words come once its rim has gone by. */
   function speak(arc, g, still) {
-    for (const w of spoken) {
+    // the light reaches further out from a larger ring: the words are gone before it gets to them
+    const from = 60 + 0.3 * Math.min(arc.R, 300);
+    for (const say of spoken) {
       let o = 1;
-      if (!still && w.kind === "ground") o = ez(part(g, 0.84, 0.97));
-      else if (!still) {
-        const dx = Math.max(w.l - arc.x, 0, arc.x - w.r);
-        const dy = Math.max(w.t - arc.y, 0, arc.y - w.b);
-        const far = Math.hypot(dx, dy) - arc.R;
-        if (w.kind === "ring") o = g <= 0 ? 1 : ez(part(far, 18, 74));
-        else o = g >= 1 ? 1 : g <= 0 || (w.t + w.b) / 2 > arc.y ? 0 : ez(part(far, 18, 74));
-      }
+      if (!still && say.kind === "ground") o = ez(part(g, 0.84, 0.97));
+      else if (!still)
+        for (const w of say.words) {
+          const dx = Math.max(w.l - arc.x, 0, arc.x - w.r);
+          const dy = Math.max(w.t - arc.y, 0, arc.y - w.b);
+          const far = Math.hypot(dx, dy) - arc.R;
+          if (say.kind === "ring") o = Math.min(o, g <= 0 ? 1 : ez(part(far, from * 0.45, from)));
+          else o = g >= 1 ? 1 : g <= 0 || (w.t + w.b) / 2 > arc.y ? 0 : ez(part(far, from * 0.3, from * 0.8));
+        }
       o = Math.round(o * 50) / 50;
-      if (o !== w.was) {
-        w.was = o;
-        w.el.style.opacity = o === 1 ? "" : o;
-        w.el.style.visibility = o === 0 ? "hidden" : "";
+      if (o === say.was) continue;
+      say.was = o;
+      for (const { el } of say.words) {
+        el.style.opacity = o === 1 ? "" : o;
+        el.style.visibility = o === 0 ? "hidden" : "";
       }
     }
   }
@@ -569,7 +602,7 @@ export function startStage(host, options = {}) {
           ...T(),
           uA: still ? 1 : ez(part(g, 0.5, 0.72)),
           uN: months.length,
-          uSpan: [0, yr.t + 46, vw, yr.h - 46],
+          uSpan: [0, yr.t + BACK, vw, yr.h - BACK],
           uPitch: yr.h / 13,
           uAmp: yearAmp(),
           uDraw: draw * 1.02,
@@ -600,7 +633,7 @@ export function startStage(host, options = {}) {
         const c = cell(n.ago);
         if (!c || n.ago === 0 || n === other) continue;
         const up = ez(part(laid, n.order * 0.6, n.order * 0.6 + 0.4));
-        const from = L(c, { R: radius, s: n.s * 0.92, hue: n.hue, at: 0.42 + ((n.day * 7) % 5) * 0.03, cover: 0.5 + 0.5 * n.s, rim: 0.3, a: up });
+        const from = L(c, { R: radius, s: n.s * 0.92, hue: n.hue, at: 0.42 + ((n.day * 7) % 5) * 0.03, cover: 0.5 + 0.5 * n.s, rim: 0.3, a: up, face: true });
         eclipse(still ? from : behind(journeyToRim(from, n, ring, nightAt, e.ring, n.order), e.ring));
       }
     }
@@ -618,13 +651,15 @@ export function startStage(host, options = {}) {
       pairAt(aLow, aUp, pinned && s.part === "b");
       if (bLow) pairAt(bLow, bUp, true);
       const radius = cells.length ? Math.min(cells[0].w * 0.36, cells[0].h * 0.34, 34) : 0;
-      if (cellToday) eclipse(L(cellToday, { R: radius, s: strengthOf(s.kept || 4), hue: 0.62 }));
-      if (cellOther) eclipse(L(cellOther, { R: radius, s: other.s, hue: other.hue }));
+      if (cellToday) eclipse(L(cellToday, { R: radius, s: strengthOf(s.kept || 4), hue: 0.62, face: true }));
+      if (cellOther) eclipse(L(cellOther, { R: radius, s: other.s, hue: other.hue, face: true }));
       if (nLow) eclipse(L(nLow, { s: 0.8 * pulse }));
       if (nUp) eclipse(L(nUp, { s: 0.74, hue: SAM }));
     } else {
       twoLights({ sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L });
     }
+
+    darken();
 
     // ---- light under a word: the mark of a choice
     for (const t of threads) underWord(t, sy);
@@ -733,13 +768,14 @@ export function startStage(host, options = {}) {
         "home",
       );
     if (phone && near(phone, 160)) {
-      if (vw >= 900) eclipse({ x: phone.x, y: phone.y, R: phone.w * 0.137, hw: phone.w / 2, hh: phone.h / 2, s: 0.34, hue: 0.4, at: 0.06, cover: 0.34, rim: 0.55, a: 1, seed: 2 });
+      // on a phone the app fills the screen it is on; anywhere else it is a phone, with light behind it
+      if (phone.w < vw - 8) eclipse({ x: phone.x, y: phone.y, R: phone.w * 0.137, hw: phone.w / 2, hh: phone.h / 2, s: 0.34, hue: 0.4, at: 0.06, cover: 0.34, rim: 0.55, a: 1, seed: 2 });
       if (home) drawHome(home, home.w / 2, still ? 1 : ez(part(E.phone, 0.7, 1)), clamp(home.w / 244, 0.5, 1));
     }
     if (serv && near(serv, 260)) {
       const went = ez(part(wire, 0, 0.62));
       if (phone) {
-        const beside = vw >= 900;
+        const beside = phone.x + phone.w / 2 < serv.x - serv.w / 2;
         const x0 = beside ? phone.x + phone.w / 2 + 3 : serv.x;
         const y0 = beside ? serv.y : phone.y + phone.h / 2 + 4;
         const x1 = beside ? serv.x - serv.w / 2 - 3 : serv.x;
@@ -815,7 +851,7 @@ export function startStage(host, options = {}) {
     const ringFoot = home && { x: home.x, y: home.y + home.w / 2, w: 6, h: 6 };
     if (e.phone > 0 && e.phone < 1 && yr && home) {
       const sun = { x: tonightU * vw, y: front - 30, w: 7, h: 7 };
-      const old = { x: tonightU * vw, y: yr.t + 34, w: 5, h: 5 };
+      const old = { x: tonightU * vw, y: yr.t + BACK - 12, w: 5, h: 5 };
       const on = ez(part(e.phone, 0, 0.1));
       const midYou = blend(L(sun, { R: 3.5, s: 0.7, a: on }), L(ringFoot, { R: 3, s: 0.7, a: 1 - ez(part(e.phone, 0.9, 1)) }), e.phone, wide);
       const midSam = blend(L(old, { R: 2.6, s: 0.6, a: on, hue: SAM }), L(ringFoot, { R: 3, s: 0.6, hue: SAM, a: 1 - ez(part(e.phone, 0.86, 0.98)) }), e.phone, -wide);
@@ -828,12 +864,13 @@ export function startStage(host, options = {}) {
       const from = ringFoot || nLow;
       const copy = serv ? { x: serv.x, y: serv.y + serv.w / 2, w: 6, h: 6 } : nUp;
       const out = ez(part(e.now, 0, 0.08));
-      you = blend(L(from, { R: 3, s: 0.6, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42 }), e.now, -wide);
-      sam = blend(L(copy, { R: 3, s: 0.6, hue: SAM, a: out }), L(nUp, { s: 0.76 - 0.2 * beat, hue: SAM, rim: 0.42 }), e.now, wide);
+      you = blend(L(from, { R: 2.2, s: 0.7, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42 }), e.now, -wide);
+      sam = blend(L(copy, { R: 2.2, s: 0.7, a: out }), L(nUp, { s: 0.76 - 0.2 * beat, hue: SAM, rim: 0.42 }), e.now, wide);
     }
     const leg = [e.one, e.clock, e.month, e.ring, e.phone, e.now].find((v) => v > 0 && v < 1) ?? 0;
-    if (sam) eclipse(behind({ ...sam, seed: 5 }, leg));
-    if (you) eclipse(behind(you, leg));
+    const near = e.month > 0.5 && e.year <= 0;
+    if (sam) eclipse(behind({ ...sam, seed: 5, face: near }, leg));
+    if (you) eclipse(behind({ ...you, face: near }, leg));
   }
 
 
@@ -870,7 +907,8 @@ export function startStage(host, options = {}) {
     if (seenAt < 140 && seenAt > 0) leaving = true;
     const top = part(seenAt, 74, 118);
     if (top <= 0) return;
-    const fade = el.closest("[data-part-of]") ? partShown(el.closest("[data-part-of]").dataset.partOf) : 1;
+    const said = target && spoken.find((x) => x.words.some((q) => q.el.contains(target)));
+    const fade = el.closest("[data-part-of]") ? partShown(el.closest("[data-part-of]").dataset.partOf) : (said?.was ?? 1);
     thread(value(t.key + ".x0"), y, value(t.key + ".x1"), y, 0.9 * k * fade * top, 0.42, true);
   }
   const partShown = (p) => (pinned ? value("part." + p) : 1);
@@ -901,9 +939,9 @@ export function startStage(host, options = {}) {
         go("both", 1, 900, settle, 500);
         // then they go back to their places, both open
         setTimeout(() => {
-          go("burst", 0, 900, ez);
-          go("held", 0, 1100, travel);
-        }, 1500);
+          go("burst", 0, 700, ez);
+          go("held", 0, 900, travel);
+        }, 1150);
       }
     }
     if (s.sort !== listen.sort) {
@@ -948,27 +986,46 @@ export function startStage(host, options = {}) {
   calmMedia.addEventListener("change", onSize);
   const watcher = new ResizeObserver(onSize);
   watcher.observe(host);
+  let gone = 0;
   const lost = (ev) => {
     ev.preventDefault();
     hidden = true;
+    gone = setTimeout(plain, 4000); // it never came back
   };
-  const back = () => options.restart?.();
+  const back = () => {
+    clearTimeout(gone);
+    document.documentElement.classList.remove("no-light");
+    visit.set({ plain: false });
+    options.restart?.();
+  };
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", back);
   measure();
-  // the other scenes' shaders are made ready while nobody is waiting for them
-  const later = window.requestIdleCallback || ((f) => setTimeout(f, 400));
-  later(() => ["eclipse", "thread", "meet", "ring", "year"].forEach((n) => light.warm(n)), { timeout: 2500 });
+  // every light is made ready while nobody is waiting for it, one at a time
+  const cold = ["eclipse", "thread", "ring", "year", "meet"];
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 120));
+  let ended = false;
+  const ready = () => {
+    if (ended || hidden) return;
+    if (light.warm(cold[0])) {
+      cold.shift();
+      paint(window.scrollY); // the empty draw touched the picture: put it back before anyone sees
+    }
+    if (cold.length) later(ready, { timeout: 900 });
+  };
+  later(ready, { timeout: 1500 });
 
   return {
     wake,
     measure,
+    /** For our own checks: how many frames were drawn. */
     frames: () => frames,
     go,
     value,
     calm,
-    /** For our own checks: how many frames were drawn. */
     end() {
+      ended = true;
+      clearTimeout(gone);
       stop();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
