@@ -59,12 +59,32 @@ h3 {
   line-height: 1.4;
   text-wrap: balance;
 }
-/* Small words are full cream too: the gradient's brightest moments leave a quieter tone under 4.5 to 1. Only on dark
-   paper and inside a dark disc is there room for --quiet. */
+/* Small words are full cream too: only on dark paper and inside a dark disc is there room for --quiet. */
 .small {
   font-size: 14px;
   line-height: 1.4;
   text-wrap: balance;
+}
+/* Small words on the bare gradient wear a soft dark halo of their own, as in the app (its lib/theme.ts, ON_LIGHT): the
+   gradient is never dimmed, and on the brightest spot of two minutes of it (luminance 0.24, a phone, a tablet and a desk)
+   they still have 4.7 to 1. Words of 24 px and more need 3 to 1 and have it without a halo. */
+.small,
+.about,
+.then,
+.plain,
+.day,
+.wd,
+.mark,
+.by span,
+.side span,
+.line label,
+.said,
+.foot,
+.app-date,
+.app-line,
+.app-ask,
+.app-five {
+  text-shadow: 0 0 5px rgba(12, 5, 3, 0.75), 0 0 9px rgba(12, 5, 3, 0.75), 0 0 16px rgba(12, 5, 3, 0.75);
 }
 .span {
   line-height: 0.86;
@@ -543,7 +563,7 @@ html:not(.js) .sides {
   font-weight: 600;
 }
 .day.ahead {
-  color: rgba(251, 234, 216, 0.6);
+  font-weight: 300;
 }
 .month .words {
   display: grid;
@@ -1149,7 +1169,7 @@ html:not(.js) .find-weekday {
   justify-content: space-between;
   font-size: calc(var(--u) * 16);
   font-weight: 500;
-  color: rgba(251, 234, 216, 0.72);
+  color: rgba(251, 234, 216, 0.78);
 }
 .app .app-five .on {
   color: var(--cream);
