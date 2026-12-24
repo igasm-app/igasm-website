@@ -19,9 +19,16 @@ export default function AppScreen({ capture }) {
     <div className="app" data-a="phone" role="img" aria-label="The Home screen of the app: day 15 of the cycle inside a ring of light made of this cycle's nights, the sentence Your desire has tended to be higher around now, one button, Log a moment, and five words for how you are today.">
       <div className="app-in" aria-hidden="true">
         <p className="app-date">{date}</p>
-        <span className="app-hide">
+        <span className="app-key app-hide">
           <svg viewBox="0 0 24 24">
-            <path d="M3.500 12s3-5.600 8.500-5.600S20.500 12 20.500 12s-3 5.600-8.500 5.600S3.500 12 3.500 12ZM5 4.500l14 15" />
+            <path d="M3.5 12s3-5.600 8.500-5.600S20.500 12 20.500 12s-3 5.600-8.500 5.600S3.500 12 3.500 12ZM5 4.500l14 15" />
+          </svg>
+        </span>
+        <span className="app-key app-settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8h9.500M18 8h2M4 16h2M10.500 16H20" />
+            <circle cx="15.750" cy="8" r="2.250" />
+            <circle cx="8.250" cy="16" r="2.250" />
           </svg>
         </span>
         <i className="app-ring" data-a="homeRing" />

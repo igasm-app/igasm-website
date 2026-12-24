@@ -50,6 +50,12 @@ body {
   --say: clamp(32px, 3.5vw, 52px);
   --body: clamp(17px, 1.32vw, 20px);
 }
+@media (min-width: 640px) and (max-width: 899px) {
+  :root {
+    --say: 42px;
+    --body: 19px;
+  }
+}
 .say,
 .first,
 .ask-who,
@@ -76,11 +82,20 @@ h3 {
 .small {
   font-size: 14px;
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .span {
   line-height: 0.86;
   letter-spacing: -0.035em;
+}
+/* room for what hangs out of a tight line (the tail of a y, the foot of an h), so nothing is cut when the words dissolve
+   at the top of the screen */
+.span,
+.first,
+.ask-who,
+.leave .say {
+  padding: 0 0.06em 0.26em 0.02em;
+  margin: 0 -0.06em -0.26em -0.02em;
 }
 
 /* ---- Still and Hide ---- */
@@ -127,6 +142,10 @@ html:not(.js) .controls {
   display: grid;
   grid-template-rows: auto auto minmax(24px, 1fr) auto auto;
 }
+/* the foot of the i stands on the same line as the words below it */
+.opening .wordmark-wrap {
+  margin-left: calc(-0.055 * clamp(4.5rem, 23vw, 17rem));
+}
 .first {
   margin-top: clamp(20px, 5svh, 44px);
   font-size: clamp(50px, 15.8vw, 84px);
@@ -141,21 +160,28 @@ html:not(.js) .controls {
   grid-row: 5;
   margin-top: 34px;
 }
-@media (min-width: 760px) {
+.opening .waitlist {
+  max-width: 560px;
+}
+@media (min-width: 640px) {
   .opening {
     padding: max(9.5svh, 72px) var(--side) max(5svh, 28px);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  }
+  .first {
+    margin-top: clamp(18px, 7.4svh, 84px);
+    font-size: clamp(44px, 7.6vw, 122px);
+    line-height: 0.98;
+  }
+}
+@media (min-width: 900px) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(560px, 56%));
     grid-template-rows: auto auto 1fr;
     column-gap: 48px;
   }
   .opening .wordmark-wrap,
   .first {
     grid-column: 1 / -1;
-  }
-  .first {
-    margin-top: clamp(18px, 7.4svh, 84px);
-    font-size: clamp(52px, 7.6vw, 122px);
-    line-height: 0.98;
   }
   .opening .about,
   .opening .waitlist {
@@ -252,6 +278,7 @@ html:not(.js) .controls {
 /* ---- a clock ---- */
 .clock {
   position: relative;
+  margin-bottom: 26px;
 }
 .face {
   display: grid;
@@ -280,7 +307,7 @@ html:not(.js) .controls {
   left: calc(50% - var(--r));
   width: calc(var(--r) * 2);
   height: calc(var(--r) * 2);
-  --r: clamp(13px, 0.078em, 48px);
+  --r: clamp(16px, 0.078em, 48px);
 }
 .colon i:first-child {
   top: calc(0.4em - var(--r));
@@ -346,11 +373,6 @@ html:not(.js) .controls {
   outline: 2px solid var(--cream);
   outline-offset: 5px;
   border-radius: 4px;
-}
-.no-light .choice label.on span {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.28em;
 }
 .five {
   justify-content: space-between;
@@ -444,13 +466,13 @@ html:not(.js) .sides {
 
 /* a wide screen has room for one clock that stays while its minutes run */
 @media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  .js .night {
+  .js:not(.no-light) .night {
     height: 240vh;
     height: 240svh;
     padding: 0;
     margin-top: 6svh;
   }
-  .js .stage {
+  .js:not(.no-light) .stage {
     position: sticky;
     top: 0;
     height: 100vh;
@@ -460,24 +482,27 @@ html:not(.js) .sides {
     grid-template-rows: minmax(0, 1fr) auto auto;
     align-items: center;
   }
-  .js .clock-b {
+  .js:not(.no-light) .stage .clock {
+    margin-bottom: 0;
+  }
+  .js:not(.no-light) .clock-b {
     display: none;
   }
-  .js .part {
+  .js:not(.no-light) .part {
     grid-area: 2 / 1;
     align-self: end;
     padding-bottom: max(5svh, 28px);
     transition: opacity 240ms ease;
   }
-  .js .night:not([data-at="a"]) .part-a,
-  .js .night:not([data-at="b"]) .part-b {
+  .js:not(.no-light) .night:not([data-at="a"]) .part-a,
+  .js:not(.no-light) .night:not([data-at="b"]) .part-b {
     opacity: 0;
     pointer-events: none;
   }
-  .js .night:not([data-at="b"]) .pair {
+  .js:not(.no-light) .night:not([data-at="b"]) .pair {
     pointer-events: none;
   }
-  .js .night:not([data-at="a"]) .low {
+  .js:not(.no-light) .night:not([data-at="a"]) .low {
     pointer-events: none;
   }
 }
@@ -486,11 +511,14 @@ html:not(.js) .sides {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
     column-gap: 64px;
-    row-gap: 6px;
+    row-gap: 2.6svh;
   }
   .part-a .then {
     justify-self: end;
     max-width: 27em;
+  }
+  .part-a .then span {
+    display: block;
   }
   .part-a .five {
     grid-column: 1 / -1;
@@ -515,7 +543,6 @@ html:not(.js) .sides {
 }
 .span-month {
   font-size: clamp(98px, 28.6vw, 150px);
-  margin-left: -0.02em;
 }
 .grid {
   display: grid;
@@ -568,7 +595,6 @@ html:not(.js) .sides {
 }
 .span-months {
   font-size: clamp(88px, 25.6vw, 132px);
-  margin-left: -0.02em;
 }
 .by {
   position: relative;
@@ -671,7 +697,7 @@ html:not(.js) .find-weekday {
   letter-spacing: -0.015em;
 }
 .in.week .what {
-  margin-top: 8px;
+  margin: 8px auto 0;
   max-width: 11em;
 }
 
@@ -680,13 +706,14 @@ html:not(.js) .find-weekday {
   padding-top: 34svh;
 }
 .span-year {
-  padding: 0 var(--side);
+  width: fit-content;
+  margin-left: calc(var(--side) - 0.02em);
   font-size: clamp(84px, 24vw, 124px);
 }
 .land {
   position: relative;
   height: clamp(440px, 66svh, 620px);
-  margin-top: 104px;
+  margin-top: 148px;
 }
 .then-a-year,
 .tonight {
@@ -716,17 +743,25 @@ html:not(.js) .find-weekday {
   min-height: 48px;
   white-space: nowrap;
 }
+/* the note stands over the words that say when, like a line and its date */
 .note {
-  font-family: var(--sans);
   position: absolute;
-  bottom: 100%;
-  width: 15em;
+  bottom: calc(100% + 2px);
+  width: max-content;
+  max-width: min(17em, 86vw);
+  font-family: var(--sans);
   font-size: var(--body);
   line-height: 1.4;
   text-wrap: balance;
 }
 .land.left .note {
   right: 0;
+}
+.land.right .note {
+  left: 0;
+}
+.note:not([hidden]) {
+  animation: come 300ms var(--out) both;
 }
 .mark {
   position: absolute;
@@ -746,6 +781,7 @@ html:not(.js) .find-weekday {
 
 /* ---- who can see it ---- */
 .who {
+  --w: 100vw;
   padding: 26svh var(--side) 0;
 }
 .ask-who {
@@ -769,7 +805,6 @@ html:not(.js) .find-weekday {
 }
 /* on a phone the visitor's own screen is the phone: the app fills it, edge to edge */
 .app {
-  --w: 100vw;
   margin: 10px calc(var(--side) * -1) 0;
 }
 /* the diagram: every light on one line, its words beside it */
@@ -816,6 +851,7 @@ html:not(.js) .find-weekday {
 }
 .yours-too .then {
   margin-top: 12px;
+  text-wrap: balance;
 }
 .inline {
   font: inherit;
@@ -825,8 +861,54 @@ html:not(.js) .find-weekday {
   text-underline-offset: 0.14em;
 }
 
+/* wider than a phone, the phone is a thing on the page, and the copy hangs beside it, level with the ring it is a copy of */
+@media (min-width: 640px) {
+  .who {
+    --w: min(44vw, 350px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 9vw;
+  }
+  .who > * {
+    grid-column: 1 / -1;
+  }
+  .app {
+    grid-area: 3 / 1;
+    margin: 44px 0 0;
+  }
+  .others {
+    --o: 92px;
+    grid-area: 3 / 2;
+    margin: 44px 0 0;
+    gap: 0;
+    grid-template-rows: auto 1fr auto;
+  }
+  .ours {
+    margin-top: calc(var(--w) * 0.7612 - var(--o) / 2);
+    align-items: start;
+  }
+  .ours,
+  .none li {
+    column-gap: 26px;
+  }
+  .none {
+    align-self: end;
+    gap: 6px;
+  }
+  .none i {
+    width: calc(var(--o) * 0.42);
+    height: calc(var(--o) * 0.42);
+  }
+  .nothing {
+    margin: 12px 0 8px calc(var(--o) + 26px);
+  }
+}
+
 /* a desk: every scene is one poster, composed for the width */
 @media (min-width: 900px) {
+  .clock {
+    margin-bottom: 5svh;
+  }
   .month {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -834,7 +916,7 @@ html:not(.js) .find-weekday {
     align-items: end;
   }
   .span-month {
-    font-size: min(19.4vw, 31svh);
+    font-size: min(17vw, 25svh);
   }
   .month .words {
     grid-area: 1 / 2;
@@ -856,7 +938,7 @@ html:not(.js) .find-weekday {
     margin-top: clamp(20px, 4svh, 40px);
   }
   .day {
-    height: clamp(72px, 10.8svh, 112px);
+    height: clamp(68px, 9.8svh, 112px);
     font-size: clamp(18px, 1.6vw, 24px);
   }
 
@@ -873,7 +955,7 @@ html:not(.js) .find-weekday {
   .span-months {
     font-size: min(11.2vw, 20svh);
     white-space: nowrap;
-    margin-bottom: 3svh;
+    margin-bottom: calc(3svh - 0.26em);
   }
   .ring {
     grid-area: 1 / 2 / 7 / 3;
@@ -902,23 +984,27 @@ html:not(.js) .find-weekday {
   }
 
   .span-year {
-    font-size: min(14.4vw, 24svh);
+    font-size: min(9.8vw, 17svh);
+  }
+  /* the words stand on the side the year's two lights leave free */
+  .year.early .span-year {
+    margin-left: auto;
+    margin-right: calc(var(--side) - 0.06em);
   }
   .land {
-    height: clamp(420px, 66svh, 760px);
-    margin-top: 60px;
+    height: clamp(420px, 64svh, 760px);
+    margin-top: clamp(10px, 2.2svh, 28px);
   }
-  .land.left .note,
-  .land.right .note {
+  .year > .small {
+    margin-top: 64px;
+  }
+  .year.early .mark {
     left: auto;
-    right: auto;
-  }
-  .land.left .note {
-    right: 0;
+    right: var(--side);
   }
 
   .who {
-    display: grid;
+    --w: min(26vw, 35svh);
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     column-gap: 7.6vw;
@@ -934,7 +1020,6 @@ html:not(.js) .find-weekday {
     padding-bottom: 8px;
   }
   .app {
-    --w: min(26vw, 35svh);
     grid-area: 1 / 2 / 3 / 3;
     margin: 0;
   }
@@ -942,12 +1027,9 @@ html:not(.js) .find-weekday {
     --o: min(9.2vw, 15svh);
     grid-area: 1 / 3 / 3 / 4;
     margin: 0;
-    gap: 0;
-    grid-template-rows: auto 1fr auto;
   }
   .ours {
-    /* the copy hangs level with the ring it is a copy of */
-    margin-top: calc(min(26vw, 35svh) * 0.7612 - var(--o) / 2);
+    align-items: center;
   }
   .ours,
   .none li {
@@ -955,10 +1037,6 @@ html:not(.js) .find-weekday {
   }
   .who h3 {
     font-size: clamp(27px, 2.5vw, 38px);
-  }
-  .none {
-    align-self: end;
-    gap: 6px;
   }
   .none i {
     width: calc(var(--o) * 0.38);
@@ -969,7 +1047,7 @@ html:not(.js) .find-weekday {
     min-height: calc(var(--o) * 0.44);
   }
   .nothing {
-    margin: 12px 0 8px calc(var(--o) + 40px);
+    margin-left: calc(var(--o) + 40px);
   }
   .yours-too {
     grid-column: 1 / -1;
@@ -1007,6 +1085,11 @@ html:not(.js) .find-weekday {
 }
 .app-hide {
   right: calc(var(--u) * 22);
+}
+.app-settings {
+  right: calc(var(--u) * 66);
+}
+.app-key {
   top: calc(var(--u) * 62);
   width: calc(var(--u) * 36);
   height: calc(var(--u) * 36);
@@ -1126,6 +1209,9 @@ html:not(.js) .find-weekday {
 .now {
   padding-top: 26svh;
 }
+.leave .waitlist {
+  max-width: 640px;
+}
 .leave {
   padding: 0 var(--side);
   margin-top: 34px;
@@ -1142,7 +1228,7 @@ html:not(.js) .find-weekday {
 }
 @media (min-width: 900px) {
   .leave {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(560px, 56%));
     column-gap: 64px;
     align-items: end;
     margin-top: 7svh;
@@ -1157,15 +1243,15 @@ html:not(.js) .find-weekday {
   padding: 22svh var(--side) max(40px, env(safe-area-inset-bottom));
   font-size: 15px;
 }
-.foot nav {
+.foot nav > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
+  gap: 0 28px;
 }
 .foot a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 46px;
   text-decoration: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1177,4 +1263,122 @@ html:not(.js) .find-weekday {
 .foot p {
   margin-top: 18px;
   font-size: 14px;
+}
+@media (min-width: 900px) {
+  .foot nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 28px;
+  }
+  .foot nav > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- without the light ----
+   Where WebGL cannot run (.no-light) and where no script runs at all (html:not(.js)), the styles draw plain eclipses: a
+   dark disc, its lit rim, and a glow that dies away. The scenes stand still and say the same things. */
+:is(.no-light, html:not(.js)) :is(.colon i, .copy, .none i) {
+  border-radius: 50%;
+  background: #040302;
+  box-shadow: 0 0 0 1px rgba(255, 206, 150, 0.86), 0 0 9px 1px rgba(238, 126, 48, 0.62), 0 0 44px 9px rgba(196, 56, 24, 0.36);
+}
+:is(.no-light, html:not(.js)) .colon i:first-child {
+  box-shadow: 0 0 0 1px rgba(255, 150, 140, 0.8), 0 0 9px 1px rgba(226, 58, 62, 0.6), 0 0 40px 8px rgba(170, 26, 40, 0.36);
+}
+:is(.no-light, html:not(.js)) .clock-a .colon i:first-child,
+:is(.no-light, html:not(.js)) .none i {
+  box-shadow: 0 0 0 1px rgba(196, 74, 52, 0.42);
+}
+.no-light .day.lit::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(48px, 58%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #040302;
+  box-shadow: 0 0 0 1px rgba(255, 206, 150, 0.8), 0 0 8px 1px rgba(238, 126, 48, 0.6), 0 0 24px 5px rgba(196, 56, 24, 0.34);
+  opacity: var(--s, 0.6);
+}
+.no-light .day {
+  position: relative;
+  z-index: 0;
+}
+.no-light .day.flow::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 6%;
+  height: 2px;
+  background: #ff7a72;
+  box-shadow: 0 2px 9px rgba(214, 40, 44, 0.7);
+}
+:is(.no-light, html:not(.js)) :is(.ring, .app-ring) {
+  border-radius: 50%;
+}
+:is(.no-light, html:not(.js)) :is(.ring, .app-ring)::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -7%;
+  border-radius: 50%;
+  background: conic-gradient(rgba(150, 26, 44, 0.5), rgba(190, 44, 34, 0.5) 18%, rgba(240, 132, 50, 0.95) 42%, rgba(255, 190, 110, 1) 50%, rgba(240, 122, 46, 0.9) 60%, rgba(150, 26, 60, 0.5) 82%, rgba(150, 26, 44, 0.5));
+  filter: blur(calc(var(--d, 24vw) * 0.05));
+}
+:is(.no-light, html:not(.js)) :is(.ring, .app-ring)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  background: #040302;
+  box-shadow: 0 0 0 1px rgba(255, 196, 140, 0.7);
+}
+:is(.no-light, html:not(.js)) :is(.ring, .app-ring, .months, .app-in) {
+  z-index: 0;
+}
+.no-light .months[data-on="weekday"] .ring::before {
+  background: rgba(236, 118, 44, 0.84);
+}
+.horizons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.horizons path {
+  vector-effect: non-scaling-stroke;
+}
+.earth {
+  fill: rgba(4, 3, 2, 0.8);
+}
+.edge {
+  fill: none;
+  stroke: rgba(214, 92, 52, 0.5);
+}
+.night-on {
+  fill: none;
+  stroke: #ffc890;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.no-light :is(.choice label.on, .by input:checked + span) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+html:not(.js) :is(.grid, .month > .small, .clock-n, .ask, .hold, .land .mark, .tonight) {
+  display: none;
+}
+html:not(.js) .land {
+  height: auto;
+  margin-top: 20px;
+  padding: 0 var(--side);
+}
+html:not(.js) .then-a-year {
+  position: static;
+}
+html:not(.js) .waitlist .then {
+  margin-top: 0;
 }

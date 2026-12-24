@@ -12,7 +12,7 @@ export default function Who() {
       </h2>
       <div className="yours">
         <h3>Your phone</h3>
-        <p className="plain">Your patterns are worked out here, on your own phone.</p>
+        <p className="plain">Your patterns are worked out here.</p>
       </div>
       <AppScreen />
       <div className="others">

@@ -157,7 +157,9 @@ export default function Night() {
           <p className="say" aria-live="polite">
             {kept ? "Kept." : "How was it?"}
           </p>
-          <p className="then">{kept ? "That is all it takes. Add who was there, or a note, or leave it at one word." : "Hold the lower light and let go, or touch a word. The night is kept as strongly as it felt."}</p>
+          <p className="then">
+            <span>{kept ? "Add who was there, or a note." : "Hold the lower light and let go, or touch a word."}</span> <span>{kept ? "Or nothing: it can stay one word." : "That is all it takes to keep a night."}</span>
+          </p>
           <Choice legend="How was it?" name="how" options={FIVE} value={raised || kept} onPick={(k) => set({ kept: k })} thread="how" lift={-3} className="five" />
         </div>
         <Face name="b" time="00:20" label="00:20">

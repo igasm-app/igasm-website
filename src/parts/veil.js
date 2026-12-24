@@ -47,7 +47,8 @@ export function startVeil() {
   );
   const look = () => document.querySelectorAll(BLOCKS).forEach((el) => eye.observe(el));
   look();
-  const more = new MutationObserver(look);
+  // only when words are added: the running clock changes its digits in place
+  const more = new MutationObserver((all) => all.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1)) && look());
   more.observe(document.querySelector("main"), { childList: true, subtree: true });
   window.addEventListener("scroll", ask, { passive: true });
   window.addEventListener("resize", ask);
