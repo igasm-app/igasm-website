@@ -37,14 +37,25 @@
   -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 8%, rgba(0, 0, 0, 0.5) 20%, transparent 42%);
   mask-image: radial-gradient(circle at var(--x) var(--y), #000 8%, rgba(0, 0, 0, 0.5) 20%, transparent 42%);
 }
+/* The air the glow drifts in: the box it always had, as wide as the page's old column and centred on the word, so the glow
+   is as large and goes as far as ever wherever the word stands. */
+.wm-air {
+  --column: 1280px;
+  --wide: calc(min(100vw, var(--column)) - 2 * clamp(22px, 5vw, 64px));
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--wide);
+  height: calc(100% + clamp(14px, 4vw, 76px));
+  margin-left: calc(var(--wide) / -2); /* not a transform: that would shut the glow's light in a group of its own */
+  pointer-events: none;
+}
 .wm-glow {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  /* the same size it always had: 44% by 130% of the old full-width box, written in the wordmark's own size */
-  font-size: clamp(4.5rem, 23vw, 17rem);
-  width: 1.86em;
-  height: 1.37em;
+  width: 44%;
+  height: 130%;
   transform: translate(-50%, -50%);
   pointer-events: none;
   border-radius: 50%;
@@ -57,10 +68,14 @@
   left: 0;
   top: 0;
 }
-@media (max-width: 760px) {
-  .wm-glow {
-    width: 1.69em;
-    height: 1.27em;
+@media (min-width: 1700px) {
+  .wm-air {
+    --column: 1440px;
+  }
+}
+@media (max-width: 860px) {
+  .wm-air {
+    height: calc(100% + clamp(6px, 1.5vh, 16px));
   }
 }
 /* a bright specular streak that glides across the letters, like light moving over liquid metal */
