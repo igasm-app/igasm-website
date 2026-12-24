@@ -98,6 +98,18 @@ h3 {
   margin: 0 -0.06em -0.26em -0.02em;
 }
 
+.say,
+.tonight,
+.who h3,
+.in .name {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.leave .say {
+  padding-bottom: 0.26em;
+  margin-bottom: -0.26em;
+}
+
 /* ---- Still and Hide ---- */
 .controls {
   position: fixed;
@@ -940,7 +952,7 @@ html:not(.js) .find-weekday {
     gap: 8px;
   }
   .month .words .say {
-    margin-bottom: 4px;
+    margin-bottom: calc(4px - 0.14em);
   }
   .month .words .then {
     max-width: 34em;
