@@ -18,7 +18,7 @@ Scrolling is time passing. The page is one take that moves from one minute to on
 
 | Scene | What stands there | What a visitor can do |
 | --- | --- | --- |
-| Opening | the wordmark, one line, the email field | join |
+| Opening | the wordmark, one line, the email field. On the first pull a light rises behind the dot of the i, leaves it, and falls into the clock | join |
 | 23:41 | a clock; the lower light is your night | hold the light, or choose a word: it rises with the answer. "Kept." |
 | 00:20 | the upper light is someone else | hold the two lights (or press the words): they slide together, and both sides open |
 | 1 month | this month's real grid, an example's nights round their dates | read it |
@@ -40,6 +40,7 @@ Vite 6 and React 18. No animation library, no smooth scroll library: native scro
 - `src/lights/`: one WebGL2 canvas for every light on the page. `film.js` the shaders (written from the app's own), `gl.js` the plumbing, `data.js` the nights as small textures, `stage.js` where each light stands at each scroll position. It draws only when something changes, and sleeps when the tab is hidden or no light is on screen.
 - `src/lib/example.js`: the example month, cycle and year. Its two sentences are true of its own numbers: days 10 to 16 average 4.17 of 5 against 2.25 for the other days, and every weekday averages 3.0 to 3.3.
 - `src/parts/AppScreen.jsx`: the slot for the app's Home. It is drawn in the page for now; put a real capture there when the app's new Home is final.
+- `src/room.css`: the room every page can stand in: the gradient's place, Still and Hide. `src/page.css`: the scenes. Small words on the gradient wear a soft dark halo of their own, as in the app, so they keep 4.5 to 1 on the brightest spot the gradient ever has; the gradient itself is never dimmed.
 - `src/type.css`: the typeface (Instrument Serif, roman, from `public/fonts/`, its licence beside it), the colours and the sizes. Everything else is the system's own font. The home page asks no other company for anything.
 
 ### Still, Hide, and every other way to visit

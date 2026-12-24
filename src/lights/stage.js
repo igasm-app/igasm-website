@@ -139,6 +139,10 @@ export function startStage(host, options = {}) {
       const em = parseFloat(getComputedStyle(mark).fontSize);
       place.dot = { x: b.l + 0.163 * em, y: b.t + 0.102 * em, w: 0.102 * em, h: 0.102 * em, l: 0, t: 0, on: false };
     }
+    // and the empty part of the opening, between its words: the first light is seen there on its way to the clock
+    const above = box(document.querySelector(".first"));
+    const below = box(document.querySelector(".about"));
+    if (place.dot && place["a.low"] && above && below) place.air = { x: mix(place.dot.x, place["a.low"].x, vw >= 900 ? 0.7 : 0.5), y: (above.t + above.h + below.t) / 2 };
     threads = [...document.querySelectorAll("[data-thread]")].map((el) => ({ el, key: el.dataset.thread, on: pinned && stage.contains(el), top: st ? st.t : 0 }));
     for (const k in words) words[k].vw = 0; // the words may stand elsewhere now: each thread looks for its own again
     cells = [];
@@ -261,6 +265,8 @@ export function startStage(host, options = {}) {
 
   // ---------------------------------------------------------------- scroll as time
   const E = {}; // how far each journey has come
+  const LEAVES = 0.07; // the light has risen behind the dot of the i and lets go of it
+  let oneLong = 0; // how far the page is pulled on the first journey
   const beadSpring = { at: (TODAY - 1) / CYCLE, v: 0 };
   let ringKey = "";
 
@@ -280,7 +286,8 @@ export function startStage(host, options = {}) {
     const sv = rest(y("servers"), 0.78, 0.4);
     const n = rest(y("n.low"), 0.86, -9);
     const run = (from, to) => part(sy, Math.min(from, to - 40), to);
-    J.one = part(sy, 4, Math.max(120, a[0]));
+    oneLong = Math.max(120, a[0]) - 4;
+    J.one = part(sy, 4, 4 + oneLong);
     J.clock = place["b.low"] ? run(a[1], b[0]) : 0;
     J.month = run(b[1], m[0]);
     J.ring = run(m[1], r[0]);
@@ -485,6 +492,29 @@ export function startStage(host, options = {}) {
     out.run = b.run || 0;
     return out;
   };
+
+  /** From one place to another by way of a third, in one line. It leaves and lands at rest; in between it keeps its place on
+      the screen while the words go by: `pace` is how far the page is pulled while e goes from 0 to 1. */
+  const VIA = 0.3;
+  function through(a, mid, b, e, pace) {
+    if (!mid) return blend(a, b, e);
+    if (e <= 0) return a;
+    if (e >= 1) return b;
+    const out = { ...b };
+    const line = (p, m, q, slope) => {
+      if (e < VIA) {
+        const u = e / VIA;
+        return mix(p, m, u * u * (3 - 2 * u)) + slope * VIA * (u * u * u - u * u);
+      }
+      const u = (e - VIA) / (1 - VIA);
+      return mix(m, q, u * u * (3 - 2 * u)) + slope * (1 - VIA) * (u * u * u - 2 * u * u + u);
+    };
+    out.x = line(a.x, mid.x, b.x, b.x - a.x);
+    out.y = line(a.y, mid.y, b.y, pace);
+    out.R = mix(a.R, b.R, ez(part(e, 0, 0.5)));
+    for (const k of ["s", "hue", "cover", "rim", "a", "at"]) out[k] = mix(a[k], b[k], ez(e));
+    return out;
+  }
 
   const isFixed = (sy) => pinned && sy > night.t && sy < night.t + night.h - stageH;
 
@@ -810,8 +840,10 @@ export function startStage(host, options = {}) {
     let you = null;
     if (dot && aLow) {
       // it starts exactly behind the dot of the i: first the light rises there, then it leaves
-      const rise = ez(part(e.one, 0, 0.16));
-      you = blend(L(dot, { s: 0.5 * rise, cover: 0.9, rim: 0, a: ez(part(e.one, 0.005, 0.05)), at: 0.5 }), L(aLow, { s: own, cover, rim: 0.42, at: 0.5, run: value("run") }), part(e.one, 0.1, 1), wide);
+      const rise = ez(part(e.one, 0.004, LEAVES));
+      const from = L(dot, { s: 0.5 * rise, cover: 0.9, rim: 0, a: ez(part(e.one, 0.004, 0.03)), at: 0.5 });
+      const to = L(aLow, { s: own, cover, rim: 0.42, at: 0.5, run: value("run") });
+      you = through(from, place.air, to, part(e.one, LEAVES, 1), oneLong * (1 - LEAVES));
     }
     const lowB = bLow || aLow;
     const upB = bUp || aUp;
