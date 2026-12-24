@@ -140,6 +140,7 @@ export function startStage(host, options = {}) {
       place.dot = { x: b.l + 0.163 * em, y: b.t + 0.102 * em, w: 0.102 * em, h: 0.102 * em, l: 0, t: 0, on: false };
     }
     threads = [...document.querySelectorAll("[data-thread]")].map((el) => ({ el, key: el.dataset.thread, on: pinned && stage.contains(el), top: st ? st.t : 0 }));
+    for (const k in words) words[k].vw = 0; // the words may stand elsewhere now: each thread looks for its own again
     cells = [];
     const grid = document.querySelector('[data-a="grid"]');
     if (grid) grid.querySelectorAll("[data-ago]").forEach((el) => cells.push({ ago: +el.dataset.ago, ...box(el) }));
@@ -887,8 +888,6 @@ export function startStage(host, options = {}) {
     if (sam) eclipse(behind({ ...sam, seed: 5, face: near }, leg));
     if (you) eclipse(behind({ ...you, face: near }, leg));
   }
-
-
 
   // ---- light under a word
   const words = {};
