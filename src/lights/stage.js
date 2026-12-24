@@ -347,10 +347,6 @@ export function startStage(host, options = {}) {
   function react(sy, now, dt) {
     const s = visit.get();
     let busy = false;
-    const mid = (n, f) => {
-      const b = P(n, sy);
-      return b ? b.y - sy < vh * f : false;
-    };
     // a scene is laid down once, the first time it is looked at
     const once = (key, when, ms, wait = 0) => {
       if (when && !seen[key]) {
@@ -589,7 +585,6 @@ export function startStage(host, options = {}) {
     const serv = P("servers", sy);
     const nLow = P("n.low", sy);
     const nUp = P("n.up", sy);
-    const travelling = Math.max(own, 0.62);
     const cell = (ago) => cells.find((c) => c.ago === ago);
     const cellToday = cell(0);
     const other = nights.filter((n) => n.back === 0 && n.ago > 0).at(-1) || nights[0];
@@ -672,7 +667,7 @@ export function startStage(host, options = {}) {
       if (nLow) eclipse(L(nLow, { s: 0.8 * pulse }));
       if (nUp) eclipse(L(nUp, { s: 0.74, hue: SAM }));
     } else {
-      twoLights({ sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L });
+      twoLights({ e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L });
     }
 
     darken();
@@ -808,7 +803,7 @@ export function startStage(host, options = {}) {
   }
 
   function twoLights(o) {
-    const { sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L } = o;
+    const { e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L } = o;
     const wide = Math.min(vw * 0.1, 120);
     const beat = value("beat");
     // ---- you
