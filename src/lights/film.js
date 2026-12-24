@@ -23,6 +23,8 @@ vec3 film(vec2 p,float I,float h,float t){ vec2 gp=p*1.02+floor(t*10.)*vec2(3.7,
   vec3 c=expose(I,h); return c*(1.+(vec3(vn(gp+31.),vn(gp+57.),vn(gp+93.))-.5)*.62*(1.-smoothstep(.06,.5,I))); }
 float ez(float x){ x=clamp(x,0.,1.); return x*x*(3.-2.*x); }
 float turn(float d){ return abs(fract(d+.5)-.5); }
+/* where round a centre, 0..1 clockwise from the top. Never asked on the centre's own row: there -0 turns left into right */
+float place(vec2 v){ return fract(atan(v.x,abs(v.y)<1e-3?-1e-3:-v.y)/6.2831853+1.); }
 /* noise round a circle: k cells a turn, never a seam at the top */
 float wn(float a,float y,float k){ float x=a*k; float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); float j=floor(y),g=fract(y); g=g*g*(3.-2.*g); float a0=mod(i,k),a1=mod(i+1.,k);
   return mix(mix(h21(vec2(a0,j)),h21(vec2(a1,j)),f),mix(h21(vec2(a0,j+1.)),h21(vec2(a1,j+1.)),f),g); }
@@ -32,7 +34,7 @@ float inside(float r){ vec2 q=min(p-uBox.xy,uBox.xy+uBox.zw-p); return ez(min(q.
 float gone(float x,float far){ return 1.-ez((x-far*.42)/(far*.58)); }
 /* the corona of one disc: v from its centre, x from its rim, R its radius, lob how lit this side is */
 float corona(vec2 v,float x,float R,float s,float lob,float rim,float seed){ float bead=1.-smoothstep(3.6,9.,R);
-  float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.); float z=sqrt(min(R,120.)/60.); float big=smoothstep(9.,24.,R); float lx=log(1.+xp*.10/z);
+  float a=place(v); float xp=max(x,0.); float z=sqrt(min(R,120.)/60.); float big=smoothstep(9.,24.,R); float lx=log(1.+xp*.10/z);
   float lean=(wn(a,3.+seed,7.)-.5)*.06*log(1.+xp*.05); float aw=fract(a+lean+1.);
   float n=wn(aw+.131,lx*.9-uT*.03+seed,18.)*.42+wn(aw+.417,lx*1.3-uT*.05+9.+seed,47.)*.33+wn(aw+.773,lx*2.-uT*.06+21.,131.)*.25;
   float fil=mix(1.,pow(clamp(n*1.62-.12,0.,1.5),1.75)*1.25,big*.86); float rays=mix(1.,fil,.35+.65*smoothstep(0.,26.*z,xp));
@@ -54,7 +56,7 @@ void main(){
   vec2 v=p-uC; vec2 q=abs(v)-uH+uR; float x=length(max(q,0.))+min(max(q.x,q.y),0.)-uR;
   if(uFar<0.){ laid(COAL,1.-smoothstep(-2.6,-1.4,x)); return; }
   if(x<-6.&&uR>10.){ laid(COAL,1.); return; }
-  float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.);
+  float a=place(v); float xp=max(x,0.);
   float ad=turn(a-uAt)*2.; float cov=mix(.10,1.15,uCover); float lob=smoothstep(cov+.22,cov-.38,ad);
   float edge=x>0.?gone(x,uFar):1.; float I=corona(v,x,uR,uS,lob,uRim,uSeed)*edge; float W=0.;
   if(uRun>0.){ float od=turn(a-uAt); float hd=min(uRun,1.)*.5; float lag=hd-od; float tl=lag>0.?exp(-lag/.085):exp(lag/.006); float keep=1.-ez((uRun-1.)/.7);
@@ -92,14 +94,16 @@ void main(){
 export const RING = `${FILM}
 uniform sampler2D uProf; uniform vec2 uC; uniform float uR; uniform float uL; uniform float uToday; uniform float uBead; uniform float uBeadOn; uniform float uGhost; uniform float uScrub; uniform float uDraw; uniform float uOpen; uniform float uSwell; uniform float uSpin; uniform float uDeep; uniform float uZ; uniform float uFar;
 vec4 prof(float a){ return texture(uProf,vec2(a,.25)); }
+/* hue is a turn: day 28 ends on the rose that day 1 starts with, so between two samples it goes the short way round */
+float tint(float a){ int n=textureSize(uProf,0).x; float x=a*float(n)-.5,i=floor(x); float h0=texelFetch(uProf,ivec2((int(i)+n)%n,0),0).g,h1=texelFetch(uProf,ivec2((int(i)+1)%n,0),0).g; float d=h1-h0; d-=floor(d+.5); return fract(h0+d*(x-i)+1.)*1.3334; }
 float dot1(vec2 q,float at,float x){ float a=at*6.2831853; vec2 b=vec2(sin(a),-cos(a))*(uR+.6); float d=length(q-b)/uZ;
   return exp(-pow(d/3.3,2.6))*1.5+(exp(-d/5.5)*.62+exp(-d/20.)*.20+exp(-d/64.)*.075)*(x>0.?1.:.42*exp(x/7.)); }
 void main(){
   vec2 q=p-uC; float r=length(q); float x=r-uR; float hold=1.-smoothstep(uDeep*.35,uDeep,-x);
   if(x<-26.*uZ){ if(hold<=0.) discard; laid(COAL,uOpen*hold); /* near black, eight bits show their steps: a little noise hides them */ o.rgb=max(o.rgb*uOpen*hold+(h21(p*3.1)-.5)*.006*hold,0.); return; }
-  float a=fract(atan(q.x,-q.y)/6.2831853-uSpin+2.); float xp=max(x,0.)/uZ; x/=uZ;
+  float a=fract(place(q)-uSpin+1.); float xp=max(x,0.)/uZ; x/=uZ;
   float lean=(wn(a,3.,7.)-.5)*.055*log(1.+xp*.05); float aw=fract(a+lean+1.);
-  vec4 d=prof(aw); float live=prof(a).b; float hue=prof(a).g*1.3334;
+  vec4 d=prof(aw); float live=prof(a).b; float hue=tint(a);
   float near=exp(-pow(turn(aw-uBead)*uL/.95,2.)); float s=min(1.,d.r*mix(1.,mix(.60,1.34,near),uScrub));
   float lx=log(1.+xp*.10);
   float n1=wn(aw+.131,lx*.9-uT*.03,18.),n2=wn(aw+.417,lx*1.3-uT*.05+9.,47.),n3=wn(aw+.773,lx*2.-uT*.06+21.,131.),n4=wn(aw+.291,lx*2.6+40.,307.);
