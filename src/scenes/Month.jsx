@@ -1,17 +1,17 @@
 // 1 month: the app's own Calendar on real dates, five weeks that end with this one, so it is a full page on any day.
 import { useEffect, useState } from "react";
-import { monthOf, nightsFor, PERIOD } from "../lib/example.js";
+import { PERIOD, TODAY, monthOf, nightsFor, strengthOf } from "../lib/example.js";
 
 const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const BLANK = Array.from({ length: 35 }, (_, i) => ({ i, ago: i - 100, num: "" }));
 
 export default function Month() {
   const [days, setDays] = useState(BLANK);
-  const [nights, setNights] = useState(new Set());
+  const [nights, setNights] = useState(new Map());
   useEffect(() => {
     const now = new Date();
     setDays(monthOf(now));
-    setNights(new Set(nightsFor(now).map((n) => n.ago)));
+    setNights(new Map(nightsFor(now).map((n) => [n.ago, strengthOf(n.rating)])));
   }, []);
   const kept = days.filter((d) => nights.has(d.ago)).length;
   return (
@@ -35,7 +35,7 @@ export default function Month() {
           </span>
         ))}
         {days.map((d) => (
-          <span key={d.i} data-ago={d.ago} className={d.ago < 0 ? "day ahead" : nights.has(d.ago) ? "day lit" : "day"}>
+          <span key={d.i} data-ago={d.ago} style={nights.has(d.ago) ? { "--s": nights.get(d.ago) } : undefined} className={d.ago < 0 ? "day ahead" : `day${nights.has(d.ago) ? " lit" : ""}${d.ago < TODAY && d.ago >= TODAY - PERIOD ? " flow" : ""}`}>
             {d.num}
           </span>
         ))}
