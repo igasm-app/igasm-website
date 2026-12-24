@@ -12,7 +12,7 @@ import "./page.css";
 // The lights come on once the words stand where they will stand: after React has taken the page over and the face is in.
 const lights = () => {
   hand.stage?.end();
-  hand.stage = startStage(document.querySelector(".sky"), { restart: lights });
+  hand.stage = startStage(document.querySelector(".sky"), { restart: lights, lost: () => (hand.stage = null) });
   if (import.meta.env.DEV) window.__stage = hand.stage;
 };
 const begin = () => {

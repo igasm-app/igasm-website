@@ -31,7 +31,7 @@ const nearestTurn = (from, to) => from + ((((to - from) % 1) + 1.5) % 1) - 0.5;
 export const YOU = 0.45; // amber: the visitor
 export const SAM = 0.05; // rose: someone else
 const REST = 0.34; // the visitor's light before they have said how it was
-const BACK = 60; // where the furthest month of the year lies, below the top of its picture
+const BACK = 66; // where the furthest month of the year lies, below the top of its picture
 /** Where a day of the month stands along the year's horizons (the first and the last keep clear of the screen's edge). */
 export const alongYear = (day) => 0.07 + 0.86 * ((day - 0.5) / 31);
 /** Words a light may pass behind, but never shine through. (The dates, the numbers in the ring and the app's own screen
@@ -143,6 +143,7 @@ export function startStage(host, options = {}) {
     cells = [];
     const grid = document.querySelector('[data-a="grid"]');
     if (grid) grid.querySelectorAll("[data-ago]").forEach((el) => cells.push({ ago: +el.dataset.ago, ...box(el) }));
+    dates.els = document.querySelectorAll(".grid, .month > .small");
     // every line of words on the page: light never runs across one
     zones = [];
     document.querySelectorAll(LINES).forEach((el) => {
@@ -150,6 +151,8 @@ export function startStage(host, options = {}) {
       const own = el.closest("[data-part-of]")?.dataset.partOf;
       for (const b of linesOf(el)) zones.push({ l: b.l, r: b.r, t: b.t + sy - (on ? st.t : 0), b: b.b + sy - (on ? st.t : 0), on, own });
     });
+    // and into the month a light comes up at its own date, without crossing the others
+    for (const c of cells) zones.push({ l: c.x - 13, r: c.x + 13, t: c.y - 11, b: c.y + 11, date: true });
     spoken = [];
     for (const [pick, kind] of [
       [".months > .span", "ring"],
@@ -496,6 +499,7 @@ export function startStage(host, options = {}) {
     inView = [];
     for (const z of zones) {
       if (z.on && z.own && z.own !== s.part) continue; // the half of the night that is not on stage
+      if (z.date && !(E.month > 0 && E.month < 1)) continue;
       const t = z.t + (z.on ? up : 0);
       const b = z.b + (z.on ? up : 0);
       if (b > top - 60 && t < top + tall + 60) inView.push([z.l, t, z.r, b]);
@@ -508,7 +512,7 @@ export function startStage(host, options = {}) {
       const dy = Math.max(t - y, 0, y - b);
       if (dx < d && dy < d) d = Math.min(d, Math.hypot(dx, dy));
     }
-    return ez(part(d - R, 2, 44));
+    return ez(part(d - R, 6, 60));
   }
   /** The great ring, on its way to becoming the ground, never crosses a sentence: the ones it has reached step back, and
       the year's own words come once its rim has gone by. */
@@ -531,9 +535,18 @@ export function startStage(host, options = {}) {
       say.was = o;
       for (const { el } of say.words) {
         el.style.opacity = o === 1 ? "" : o;
-        el.style.visibility = o === 0 ? "hidden" : "";
+        el.style.pointerEvents = o < 0.5 ? "none" : "";
       }
     }
+  }
+
+  /** The dates go quiet when their nights set off for the ring, so no light crosses a number on its way. */
+  const dates = { els: [], was: 1 };
+  function leave(o) {
+    o = Math.round(o * 50) / 50;
+    if (o === dates.was) return;
+    dates.was = o;
+    for (const el of dates.els) el.style.opacity = o === 1 ? "" : o;
   }
 
   function paint(sy) {
@@ -615,6 +628,8 @@ export function startStage(host, options = {}) {
         "year",
       );
     }
+
+    leave(still ? 1 : 1 - ez(part(e.ring, 0.01, 0.17)));
 
     // ---- the month: the period as one thread, each kept night an eclipse round its date
     if (cells.length && near(P("grid", sy), 260)) {
@@ -749,7 +764,7 @@ export function startStage(host, options = {}) {
         uOpen: still ? 1 : ez(part(come, 0.34, 0.86)),
         uSwell: value("swell"),
         uSpin: spin,
-        uDeep: g > 0.2 ? mix(arc.R * 1.6, 230, ez(part(g, 0.2, 0.62))) : 1e5,
+        uDeep: g > 0.26 ? mix(arc.R * 2.9, 230, ez(part(g, 0.26, 0.66))) : 1e5,
         uZ: small,
         uFar: reach,
       },
@@ -864,7 +879,7 @@ export function startStage(host, options = {}) {
       const from = ringFoot || nLow;
       const copy = serv ? { x: serv.x, y: serv.y + serv.w / 2, w: 6, h: 6 } : nUp;
       const out = ez(part(e.now, 0, 0.08));
-      you = blend(L(from, { R: 2.2, s: 0.7, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42 }), e.now, -wide);
+      you = blend(L(from, { R: 2.2, s: 0.7, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42, run: value("left") }), e.now, -wide);
       sam = blend(L(copy, { R: 2.2, s: 0.7, a: out }), L(nUp, { s: 0.76 - 0.2 * beat, hue: SAM, rim: 0.42 }), e.now, wide);
     }
     const leg = [e.one, e.clock, e.month, e.ring, e.phone, e.now].find((v) => v > 0 && v < 1) ?? 0;
@@ -882,7 +897,7 @@ export function startStage(host, options = {}) {
     const el = t.el;
     const on = el.dataset.on || "";
     const w = words[t.key] || (words[t.key] = { on: "", x0: 0, x1: 0 });
-    const target = on ? el.querySelector(`[data-word="${on}"]`) || (el.dataset.word === on ? el : null) : null;
+    const target = on && el.isConnected ? el.querySelector(`[data-word="${on}"]`) || (el.dataset.word === on ? el : null) : null;
     if (target && (w.on !== on || w.vw !== vw)) {
       const b = target.getBoundingClientRect();
       const st = t.on ? stageTop(sy) : 0;
@@ -924,6 +939,10 @@ export function startStage(host, options = {}) {
         go("run", 1.72, 1240, (x) => x);
       }
     }
+    if (s.sent && !listen.sent) {
+      listen.sent = true;
+      if (!calm()) go("left", 1.72, 1500, (x) => x, 260); // a light left on goes once round its rim
+    }
     if (s.part !== listen.part) {
       listen.part = s.part;
       go("theirs", s.part === "b" ? 1 : 0, s.part === "b" ? 700 : 260);
@@ -962,7 +981,7 @@ export function startStage(host, options = {}) {
     }
     wake();
   });
-  const listen = { kept: 0, part: "a", opened: false, sort: "cycle", touching: false, note: false, still: false };
+  const listen = { kept: 0, sent: false, part: "a", opened: false, sort: "cycle", touching: false, note: false, still: false };
   tweens["part.a"] = { v: 1, to: 1, on: false };
 
   // ---------------------------------------------------------------- when to look again
@@ -972,8 +991,9 @@ export function startStage(host, options = {}) {
     cancelAnimationFrame(sizing);
     sizing = requestAnimationFrame(measure);
   };
+  let dark = false; // the graphics were taken away
   const onShow = () => {
-    hidden = document.hidden;
+    hidden = document.hidden || dark;
     if (hidden) {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -989,14 +1009,44 @@ export function startStage(host, options = {}) {
   let gone = 0;
   const lost = (ev) => {
     ev.preventDefault();
-    hidden = true;
-    gone = setTimeout(plain, 4000); // it never came back
+    dark = true;
+    onShow();
+    gone = setTimeout(giveUp, 4000);
+  };
+  /** It did not come back: every word stands again as it was written, and the styles draw the lights. */
+  const giveUp = () => {
+    leave(1);
+    for (const say of spoken) for (const { el } of say.words) el.style.opacity = el.style.pointerEvents = "";
+    for (const [k, h, m] of [["a", "23", "41"], ["b", "00", "20"]]) {
+      const face = document.querySelector(`[data-face="${k}"]`);
+      if (face) write(face.querySelector(".hh"), h), write(face.querySelector(".mm"), m);
+    }
+    options.lost?.();
+    plain();
   };
   const back = () => {
-    clearTimeout(gone);
+    end();
     document.documentElement.classList.remove("no-light");
     visit.set({ plain: false });
     options.restart?.();
+  };
+  let ended = false;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(gone);
+    stop();
+    cancelAnimationFrame(raf);
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onSize);
+    document.removeEventListener("visibilitychange", onShow);
+    calmMedia.removeEventListener("change", onSize);
+    canvas.removeEventListener("webglcontextlost", lost);
+    canvas.removeEventListener("webglcontextrestored", back);
+    watcher.disconnect();
+    light.close();
+    canvas.remove();
+    probe.remove();
   };
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", back);
@@ -1004,7 +1054,6 @@ export function startStage(host, options = {}) {
   // every light is made ready while nobody is waiting for it, one at a time
   const cold = ["eclipse", "thread", "ring", "year", "meet"];
   const later = window.requestIdleCallback || ((f) => setTimeout(f, 120));
-  let ended = false;
   const ready = () => {
     if (ended || hidden) return;
     if (light.warm(cold[0])) {
@@ -1023,19 +1072,6 @@ export function startStage(host, options = {}) {
     go,
     value,
     calm,
-    end() {
-      ended = true;
-      clearTimeout(gone);
-      stop();
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onSize);
-      document.removeEventListener("visibilitychange", onShow);
-      calmMedia.removeEventListener("change", onSize);
-      watcher.disconnect();
-      light.close();
-      canvas.remove();
-      probe.remove();
-    },
+    end,
   };
 }
