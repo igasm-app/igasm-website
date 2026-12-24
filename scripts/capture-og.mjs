@@ -6,7 +6,8 @@
 //   PLAYWRIGHT=<path to playwright/index.js> node scripts/capture-og.mjs <folder> [http://localhost:4599/]
 //
 // It writes 24 frames 2.5 s apart (the gradient moves), at 2x for crisp type. Pick the frame where the gradient lies best
-// round the words, scale it to 1200x630 and save it as a JPEG under 200 KB. Only the capture hides the two buttons, the
+// round the words and the streak of light is not on the "g" (it stops at a line there, fine in motion, not in a still), scale
+// it to 1200x630 and save it as a JPEG under 200 KB. Only the capture hides the two buttons, the
 // form and the line above it, and sets the wordmark and the first line in the middle of 630 px.
 const lib = await import(process.env.PLAYWRIGHT || "playwright");
 const { chromium } = lib.chromium ? lib : lib.default;
