@@ -1,25 +1,7 @@
 /* THE PAGE "23:41". Words stand straight on the moving gradient, full cream. Each scene has its own composition; the one
    thing they share is the light that travels through them (lights/stage.js), which finds its places in [data-a]. */
 
-/* ---- layers: black, the gradient, the lights, the words ---- */
-.room {
-  position: fixed;
-  inset: 0;
-  height: 100vh;
-  height: 100lvh;
-  z-index: -2;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 900ms ease;
-}
-.room.up {
-  opacity: 1;
-}
-/* the gradient keeps the size of the tallest screen, so the browser's bars never resize it */
-.room .bg-shader {
-  height: 100vh !important;
-  height: 100lvh !important;
-}
+/* ---- the lights: over the gradient, under the words ---- */
 .sky {
   position: absolute;
   inset: 0;
@@ -108,42 +90,6 @@ h3 {
 .leave .say {
   padding-bottom: 0.26em;
   margin-bottom: -0.26em;
-}
-
-/* ---- Still and Hide ---- */
-.controls {
-  position: fixed;
-  z-index: 10;
-  top: max(10px, env(safe-area-inset-top));
-  right: max(calc(var(--side) - 16px), env(safe-area-inset-right));
-  display: flex;
-  border-radius: 22px;
-  background: var(--paper);
-}
-.controls button {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 16px;
-  font-size: 15px;
-  font-weight: 500;
-  border-radius: 22px;
-}
-.controls .still {
-  padding-right: 8px;
-  color: var(--quiet);
-}
-.controls .still.on {
-  color: var(--cream);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-}
-html:not(.js) .controls {
-  display: none;
-}
-.is-hidden body main,
-.is-hidden body .foot {
-  visibility: hidden;
 }
 
 /* ---- the opening ---- */

@@ -7,6 +7,7 @@ import { hand } from "./lights/hand.js";
 import { startVeil } from "./parts/veil.js";
 import "./type.css";
 import "./wordmark.css";
+import "./room.css";
 import "./page.css";
 
 // The lights come on once the words stand where they will stand: after React has taken the page over and the face is in.
