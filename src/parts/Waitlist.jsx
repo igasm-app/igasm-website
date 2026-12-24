@@ -41,7 +41,9 @@ export default function Waitlist({ source, children }) {
   return (
     <form className="waitlist" data-source={source} aria-label="Join the waitlist" method="post" noValidate onSubmit={submit}>
       <noscript>
-        <p className="then">This form needs a script. Write to admin@igasm.in instead and we will add you.</p>
+        <p className="then">
+          This form needs a script. Write to <a href="mailto:admin@igasm.in">admin@igasm.in</a> instead and we will add you.
+        </p>
       </noscript>
       {!sent && (
         <div className="ask">
