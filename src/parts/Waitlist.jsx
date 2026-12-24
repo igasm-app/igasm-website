@@ -74,7 +74,7 @@ export default function Waitlist({ source, children }) {
           </button>
         </div>
       )}
-      <p className={sent ? "said in" : wrong ? "said wrong" : "said"} id={`note-${source}`} role="status" aria-live="polite">
+      <p className={sent ? "said done" : wrong ? "said wrong" : "said"} id={`note-${source}`} role="status" aria-live="polite">
         {sent ? SAID.ok : wrong}
       </p>
       {children}

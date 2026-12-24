@@ -21,7 +21,9 @@ export default function Month() {
       </h2>
       <div className="words">
         <p className="say">Your nights and your cycle, on one calendar.</p>
-        <p className="then">Each kept night is a small light round its date, as strong as it felt. The red line is a period.</p>
+        <p className="then">
+          <span>Each kept night is a small light round its date, as strong as it felt.</span> <span>The red line is a period.</span>
+        </p>
       </div>
       <div
         className="grid"

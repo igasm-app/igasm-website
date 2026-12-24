@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Choice from "../parts/Choice.jsx";
 import { hand } from "../lights/hand.js";
 import { WORDS } from "../lib/example.js";
+import { reach } from "../lib/reach.js";
 import { get, set, useVisit } from "../lib/store.js";
 
 const FIVE = WORDS.slice(1).map((w, i) => [i + 1, w]);
@@ -72,8 +73,8 @@ function Raise() {
   );
 }
 
-/** Hold the two lights: they slide across each other, and both sides open. */
-function Pair({ where }) {
+/** Hold the two lights: they slide across each other, and both sides open. The words under the clock do the same. */
+function Pair() {
   const opened = useVisit((s) => s.opened);
   const press = useRef(0);
   const open = () => set({ opened: true });
@@ -100,15 +101,12 @@ function Pair({ where }) {
     if (!get().opened) hand.stage?.go("held", 0, 460);
   };
   return (
-    <button
-      type="button"
-      className={`touch pair pair-${where}`}
-      aria-label={opened ? "Both sides are open" : "Bring the two lights together and open both sides"}
-      disabled={opened}
+    <span
+      className={opened ? "touch pair open" : "touch pair"}
+      aria-hidden="true"
       onPointerDown={start}
       onPointerUp={end}
       onPointerCancel={end}
-      onClick={(e) => e.detail === 0 && open()}
       onContextMenu={(e) => e.preventDefault()}
     />
   );
@@ -132,16 +130,20 @@ export default function Night() {
     setAlive(true);
     check();
     window.addEventListener("resize", check);
-    const reach = (e) => {
+    const turn = (e) => {
       if (!pinned() || !e.target.matches(":focus-visible")) return;
-      const b = e.target.closest("[data-part-of]")?.dataset.partOf || (e.target.closest(".pair") ? "b" : "a");
-      if (b === get().part) return;
+      const b = e.target.closest("[data-part-of]")?.dataset.partOf || "a";
       const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: b === "b" ? top + (el.offsetHeight - window.innerHeight) * 0.8 : top, behavior: "instant" });
+      const far = el.offsetHeight - window.innerHeight;
+      const x = (window.scrollY - top) / far;
+      if (b === "b" ? x > 0.64 && x <= 1 : x >= 0 && x < 0.18) return;
+      window.scrollTo({ top: top + far * (b === "b" ? 0.8 : 0.01), behavior: "instant" });
     };
-    el.addEventListener("focusin", reach);
+    el.addEventListener("focusin", turn);
+    const stop = reach(el, (t) => !pinned() && el.querySelector(`.clock-${t.closest("[data-part-of]")?.dataset.partOf || "a"}`), 0.36);
     return () => {
-      el.removeEventListener("focusin", reach);
+      stop();
+      el.removeEventListener("focusin", turn);
       window.removeEventListener("resize", check);
     };
   }, []);
@@ -151,7 +153,7 @@ export default function Night() {
       <div className="stage">
         <Face name="a" time="23:41" label="23:41">
           <Raise />
-          {wide && <Pair where="a" />}
+          {wide && <Pair />}
         </Face>
         <div className="part part-a" data-part-of="a">
           <p className="say" aria-live="polite">
@@ -163,14 +165,18 @@ export default function Night() {
           <Choice legend="How was it?" name="how" options={FIVE} value={raised || kept} onPick={(k) => set({ kept: k })} thread="how" lift={-3} className="five" />
         </div>
         <Face name="b" time="00:20" label="00:20">
-          {!wide && <Pair where="b" />}
+          {!wide && <Pair />}
         </Face>
         <div className={opened ? "part part-b opened" : "part part-b"} data-part-of="b">
+          {wide && <h2 className="sr">00:20</h2>}
           <div className="two">
             <p className="say">Some nights belong to two people.</p>
             <p className="then">
-              Sam keeps their side on their own phone. Neither side opens until both are kept. <span className="hold">Hold the two lights.</span>
+              Sam keeps their side on their own phone. Neither side opens until both are kept.
             </p>
+            <button type="button" className="then hold" disabled={opened} onClick={() => set({ opened: true })}>
+              Hold the two lights.<span className="sr"> Both sides open.</span>
+            </button>
           </div>
           <div className="sides" aria-live="polite">
             {(opened || !alive) && (

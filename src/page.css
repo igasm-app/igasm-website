@@ -75,7 +75,7 @@ h3 {
 .about {
   font-size: var(--body);
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 /* Small words are full cream too: the gradient's brightest moments leave a quieter tone under 4.5 to 1. Only on dark
    paper and inside a dark disc is there room for --quiet. */
@@ -266,10 +266,12 @@ html:not(.js) .controls {
 .said.wrong {
   color: var(--danger);
 }
-.said.in {
+.said.done {
   font-family: var(--serif);
   font-size: 26px;
   line-height: 1.15;
+  text-wrap: balance;
+  animation: come 420ms var(--out) both;
 }
 .waitlist .small {
   margin-top: 14px;
@@ -337,7 +339,7 @@ html:not(.js) .controls {
   height: calc(var(--clock) * 0.68);
   border-radius: 999px;
 }
-.touch.pair[disabled] {
+.touch.pair.open {
   pointer-events: none;
 }
 
@@ -419,12 +421,23 @@ html:not(.js) .controls {
   transition: opacity 260ms ease;
 }
 .hold {
-  display: block;
-  margin-top: 8px;
+  justify-self: start;
+  margin: -12px -8px;
+  padding: 10px 8px;
   font-weight: 600;
+  text-align: left;
+  transform-origin: 0 50%;
+  transition: transform 120ms var(--out);
+}
+.hold:active {
+  transform: scale(0.97);
+}
+.hold:focus-visible {
+  outline-offset: -5px;
 }
 .opened .two {
   opacity: 0;
+  pointer-events: none;
 }
 .sides {
   display: grid;
@@ -529,7 +542,10 @@ html:not(.js) .sides {
     align-items: start;
   }
   .two .then {
+    grid-column: 2;
     max-width: 24em;
+  }
+  .two p.then {
     padding-top: 6px;
   }
   .sides {
@@ -585,7 +601,7 @@ html:not(.js) .sides {
 .months {
   position: relative;
   padding: 24svh var(--side) 0;
-  --d: min(64vw, 40svh);
+  --d: min(64vw, max(40svh, 216px));
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
   column-gap: 28px;
@@ -769,7 +785,7 @@ html:not(.js) .find-weekday {
   font-size: 14px;
 }
 .mark.old {
-  top: 6px;
+  top: 12px;
 }
 .mark.new {
   bottom: -30px;
@@ -798,7 +814,7 @@ html:not(.js) .find-weekday {
   margin-top: 6px;
   font-size: var(--body);
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .yours {
   margin-top: 44px;
@@ -851,9 +867,9 @@ html:not(.js) .find-weekday {
 }
 .yours-too .then {
   margin-top: 12px;
-  text-wrap: balance;
 }
 .inline {
+  outline-offset: 1px;
   font: inherit;
   letter-spacing: inherit;
   text-decoration: underline;
@@ -927,7 +943,10 @@ html:not(.js) .find-weekday {
     margin-bottom: 4px;
   }
   .month .words .then {
-    max-width: 30em;
+    max-width: 34em;
+  }
+  .month .words .then span {
+    display: block;
   }
   .month > .small {
     grid-column: 1 / -1;
@@ -1342,16 +1361,14 @@ html:not(.js) .find-weekday {
 }
 .horizons {
   position: absolute;
-  inset: 0;
+  top: 66px;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - 66px);
   overflow: visible;
 }
 .horizons path {
   vector-effect: non-scaling-stroke;
-}
-.earth {
-  fill: rgba(4, 3, 2, 0.8);
 }
 .edge {
   fill: none;
@@ -1362,6 +1379,43 @@ html:not(.js) .find-weekday {
   stroke: #ffc890;
   stroke-width: 2;
   stroke-linecap: round;
+}
+.tonight-on {
+  stroke: #fff0dc;
+  stroke-width: 8;
+}
+/* the copy hangs on its thread, and the phone has an edge */
+:is(.no-light, html:not(.js)) .copy {
+  position: relative;
+}
+:is(.no-light, html:not(.js)) .copy::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 138px;
+  background: linear-gradient(rgba(255, 176, 104, 0), #ffb068 20% 80%, rgba(255, 176, 104, 0));
+}
+@media (min-width: 640px) {
+  :is(.no-light, html:not(.js)) .app {
+    border-radius: calc(var(--u) * 55);
+    background: #040302;
+    box-shadow: 0 0 0 1px rgba(255, 168, 104, 0.5), 0 -6px 34px rgba(210, 76, 30, 0.34);
+  }
+  :is(.no-light, html:not(.js)) .copy::before {
+    bottom: calc(50% - 1px);
+    left: auto;
+    right: calc(100% + 6px);
+    width: calc(9vw - 12px);
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255, 176, 104, 0), #ffb068 20% 80%, rgba(255, 176, 104, 0));
+  }
+}
+@media (min-width: 900px) {
+  :is(.no-light, html:not(.js)) .copy::before {
+    width: calc(7.6vw - 12px);
+  }
 }
 .no-light :is(.choice label.on, .by input:checked + span) {
   text-decoration: underline;
@@ -1376,8 +1430,9 @@ html:not(.js) .land {
   margin-top: 20px;
   padding: 0 var(--side);
 }
-html:not(.js) .then-a-year {
+html:not(.js) .land .then-a-year {
   position: static;
+  text-align: left;
 }
 html:not(.js) .waitlist .then {
   margin-top: 0;

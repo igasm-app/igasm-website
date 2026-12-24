@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { touch } from "../lights/stage.js";
 import { hand } from "../lights/hand.js";
 import { CYCLE, TODAY, WEEKDAYS, WORDS, nightsFor, phaseWord, weekdayOf, wordsOn } from "../lib/example.js";
+import { reach } from "../lib/reach.js";
 import { get, set, useVisit } from "../lib/store.js";
 
 const angleAt = (el, e) => {
@@ -60,7 +61,13 @@ export default function Ring() {
     hand.stage?.wake();
     back.current = setTimeout(() => set({ day: null }), wait);
   };
-  useEffect(() => () => clearTimeout(back.current), []);
+  useEffect(() => {
+    const stop = reach(el.current.closest("section"), () => el.current, 0.52);
+    return () => {
+      stop();
+      clearTimeout(back.current);
+    };
+  }, []);
 
   const down = (e) => {
     const { at, r } = angleAt(el.current, e);

@@ -20,12 +20,12 @@ export default function AppScreen({ capture }) {
       <div className="app-in" aria-hidden="true">
         <p className="app-date">{date}</p>
         <span className="app-key app-hide">
-          <svg viewBox="0 0 24 24">
+          <svg viewBox="0 0 24 24" width="24" height="24">
             <path d="M3.5 12s3-5.600 8.500-5.600S20.500 12 20.500 12s-3 5.600-8.500 5.600S3.500 12 3.500 12ZM5 4.500l14 15" />
           </svg>
         </span>
         <span className="app-key app-settings">
-          <svg viewBox="0 0 24 24">
+          <svg viewBox="0 0 24 24" width="24" height="24">
             <path d="M4 8h9.500M18 8h2M4 16h2M10.500 16H20" />
             <circle cx="15.750" cy="8" r="2.250" />
             <circle cx="8.250" cy="16" r="2.250" />
@@ -52,7 +52,7 @@ export default function AppScreen({ capture }) {
         <div className="app-tabs">
           {TABS.map(([name, sign], i) => (
             <span key={name} className={i === 0 ? "on" : undefined}>
-              <svg viewBox="0 0 24 24">{sign}</svg>
+              <svg viewBox="0 0 24 24" width="24" height="24">{sign}</svg>
               {name}
             </span>
           ))}
