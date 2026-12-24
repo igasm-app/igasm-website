@@ -28,6 +28,8 @@ float wn(float a,float y,float k){ float x=a*k; float i=floor(x),f=fract(x); f=f
   return mix(mix(h21(vec2(a0,j)),h21(vec2(a1,j)),f),mix(h21(vec2(a0,j+1.)),h21(vec2(a1,j+1.)),f),g); }
 /* light dies before it reaches the edge of the piece of canvas it is drawn on */
 float inside(float r){ vec2 q=min(p-uBox.xy,uBox.xy+uBox.zw-p); return ez(min(q.x,q.y)/r); }
+/* how far the light may reach from a rim before it has to be gone */
+float gone(float x,float far){ return 1.-ez((x-far*.42)/(far*.58)); }
 /* the corona of one disc: v from its centre, x from its rim, R its radius, lob how lit this side is */
 float corona(vec2 v,float x,float R,float s,float lob,float rim,float seed){
   float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.); float z=sqrt(min(R,120.)/60.); float big=smoothstep(14.,40.,R); float lx=log(1.+xp*.10/z);
@@ -46,17 +48,17 @@ void laid(vec3 c,float dark){ c=clamp(c,0.,1.); o=vec4(c,max(clamp(dark,0.,1.),m
  * uRun a light that leaves uAt both ways round the rim and meets on the far side (a night kept).
  */
 export const ECLIPSE = `${FILM}
-uniform vec2 uC; uniform vec2 uH; uniform float uR; uniform float uS; uniform float uHue; uniform float uAt; uniform float uCover; uniform float uRim; uniform float uRun; uniform float uSeed;
+uniform vec2 uC; uniform vec2 uH; uniform float uR; uniform float uS; uniform float uHue; uniform float uAt; uniform float uCover; uniform float uRim; uniform float uRun; uniform float uSeed; uniform float uFar;
 void main(){
   vec2 v=p-uC; vec2 q=abs(v)-uH+uR; float x=length(max(q,0.))+min(max(q.x,q.y),0.)-uR;
   if(x<-6.){ laid(COAL,1.); return; }
   float a=fract(atan(v.x,-v.y)/6.2831853+1.); float xp=max(x,0.);
   float ad=turn(a-uAt)*2.; float cov=mix(.10,1.15,uCover); float lob=smoothstep(cov+.22,cov-.38,ad);
-  float I=corona(v,x,uR,uS,lob,uRim,uSeed)*(x>0.?inside(34.):1.); float W=0.;
+  float edge=x>0.?gone(x,uFar):1.; float I=corona(v,x,uR,uS,lob,uRim,uSeed)*edge; float W=0.;
   if(uRun>0.){ float od=turn(a-uAt); float hd=min(uRun,1.)*.5; float lag=hd-od; float tl=lag>0.?exp(-lag/.085):exp(lag/.006); float keep=1.-ez((uRun-1.)/.7);
     float meet=exp(-pow((.5-od)/.06,2.))*ez((uRun-.86)/.14)*keep;
     W=tl*keep*(x>0.?exp(-xp/1.2)*1.25+exp(-xp/7.)*.55+exp(-xp/30.)*.15:exp(x/.9)*.9)+meet*(x>0.?exp(-xp/12.)*.60+exp(-xp/46.)*.18:0.); }
-  float disc=1.-smoothstep(-.55,.5,x); vec3 col=film(p,I,uHue,uT); if(uRun>0.) col=1.-(1.-col)*(1.-film(p,W*inside(20.),.46,uT));
+  float disc=1.-smoothstep(-.55,.5,x); vec3 col=film(p,I,uHue,uT); if(uRun>0.) col=1.-(1.-col)*(1.-film(p,W*edge,.46,uT));
   col+=COAL*disc*(1.-min(I,1.)); laid(col,disc);
 }`;
 
@@ -65,11 +67,11 @@ void main(){
  * runs along one line. uP how far it has broken out. Drawn as one picture so the front disc really stands in front.
  */
 export const MEET = `${FILM}
-uniform vec2 uC0; uniform vec2 uC1; uniform float uR; uniform vec2 uS; uniform vec2 uHue; uniform float uP; uniform float uReach;
+uniform vec2 uC0; uniform vec2 uC1; uniform float uR; uniform vec2 uS; uniform vec2 uHue; uniform float uP; uniform float uReach; uniform float uFar;
 void main(){
   vec2 v0=p-uC0,v1=p-uC1; float x0=length(v0)-uR,x1=length(v1)-uR;
   float g0=corona(v0,x0,uR,uS.x,1.,0.,0.),g1=corona(v1,x1,uR,uS.y,1.,0.,5.); float in1=1.-smoothstep(-.5,.5,x1),in0=1.-smoothstep(-.5,.5,x0);
-  float I0=g0*(1.-in1); float I1=g1; float H=(uHue.x*I0+uHue.y*I1)/max(I0+I1,1e-4); float I=I0+I1*(x1>0.?mix(1.,.55,in0):1.); I*=inside(40.);
+  float I0=g0*(1.-in1); float I1=g1; float H=(uHue.x*I0+uHue.y*I1)/max(I0+I1,1e-4); float I=I0*(x0>0.?gone(x0,uFar):1.)+I1*(x1>0.?mix(1.,.55,in0)*gone(x1,uFar):1.);
   vec3 col=film(p,I,H,uT); float W=0.; vec2 ax=uC1-uC0; float d=length(ax);
   if(uP>0.&&d<uR*2.&&d>.5){ vec2 n=ax/d,t=vec2(-n.y,n.x); vec2 m=(uC0+uC1)*.5; float h=sqrt(max(0.,uR*uR-d*d*.25));
     for(int i=0;i<2;i++){ float sg=i==0?1.:-1.; vec2 q=p-(m+t*h*sg); float along=dot(q,t)*sg,off=abs(dot(q,n)); float r=length(q);
@@ -86,7 +88,7 @@ void main(){
  * in turn, uOpen closes the disc, uSpin turns the whole ring, uDeep keeps a very large disc dark only near its rim.
  */
 export const RING = `${FILM}
-uniform sampler2D uProf; uniform vec2 uC; uniform float uR; uniform float uL; uniform float uToday; uniform float uBead; uniform float uBeadOn; uniform float uGhost; uniform float uScrub; uniform float uDraw; uniform float uOpen; uniform float uSwell; uniform float uSpin; uniform float uDeep; uniform float uZ;
+uniform sampler2D uProf; uniform vec2 uC; uniform float uR; uniform float uL; uniform float uToday; uniform float uBead; uniform float uBeadOn; uniform float uGhost; uniform float uScrub; uniform float uDraw; uniform float uOpen; uniform float uSwell; uniform float uSpin; uniform float uDeep; uniform float uZ; uniform float uFar;
 vec4 prof(float a){ return texture(uProf,vec2(a,.25)); }
 float dot1(vec2 q,float at,float x){ float a=at*6.2831853; vec2 b=vec2(sin(a),-cos(a))*(uR+.6); float d=length(q-b)/uZ;
   return exp(-pow(d/3.3,2.6))*1.5+(exp(-d/5.5)*.62+exp(-d/20.)*.20+exp(-d/64.)*.075)*(x>0.?1.:.42*exp(x/7.)); }
@@ -111,7 +113,7 @@ void main(){
   vec2 qs=q; float c=cos(uSpin*6.2831853),sn_=sin(uSpin*6.2831853); qs=vec2(q.x*c+q.y*sn_,-q.x*sn_+q.y*c);
   I+=dot1(qs,uBead,x)*uBeadOn*mix(1.,1.12,uScrub);
   if(uGhost>0.) I+=dot1(qs,uToday,x)*uGhost*.34;
-  I*=uOpen*(x>0.?inside(60.):1.);
+  I*=uOpen*(x>0.?gone(x*uZ,uFar):1.);
   vec3 col=film(p,I,hue,uT); float disc=(1.-smoothstep(-.55,.45,x*uZ))*uOpen*hold; col+=COAL*disc*(1.-min(I,1.)); laid(col,disc);
 }`;
 

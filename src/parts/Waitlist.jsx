@@ -43,7 +43,6 @@ export default function Waitlist({ source, children }) {
       {!sent && (
         <div className="ask">
           <div className="line" data-thread={`mail-${source}`} data-on={here ? "mail" : undefined} data-word="mail">
-            <label htmlFor={id}>Your email</label>
             <input
               ref={field}
               id={id}
@@ -55,12 +54,13 @@ export default function Waitlist({ source, children }) {
               autoCorrect="off"
               spellCheck="false"
               enterKeyHint="send"
-              placeholder="you@email.com"
+              placeholder=" "
               aria-invalid={wrong === SAID.look ? "true" : undefined}
               aria-describedby={`note-${source}`}
               onFocus={() => set({ focus: source })}
               onBlur={() => set({ focus: "" })}
             />
+            <label htmlFor={id}>Your email</label>
           </div>
           <div className="trap" aria-hidden="true">
             <label htmlFor={`trap-${source}`}>Leave this field empty</label>

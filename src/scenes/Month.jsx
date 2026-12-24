@@ -1,6 +1,6 @@
 // 1 month: the app's own Calendar on real dates, five weeks that end with this one, so it is a full page on any day.
 import { useEffect, useState } from "react";
-import { monthOf, nightsFor, PERIOD, TODAY } from "../lib/example.js";
+import { monthOf, nightsFor, PERIOD } from "../lib/example.js";
 
 const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const BLANK = Array.from({ length: 35 }, (_, i) => ({ i, ago: i - 100, num: "" }));
@@ -19,6 +19,10 @@ export default function Month() {
       <h2 id="month" className="span span-month">
         1 month
       </h2>
+      <div className="words">
+        <p className="say">Your nights and your cycle, on one calendar.</p>
+        <p className="then">Each kept night is a small light round its date, as strong as it felt. The red line is a period.</p>
+      </div>
       <div
         className="grid"
         data-a="grid"
@@ -36,12 +40,7 @@ export default function Month() {
           </span>
         ))}
       </div>
-      <div className="words">
-        <p className="say">Your nights and your cycle, on one calendar.</p>
-        <p className="then">Each kept night is a small light round its date, as strong as it felt. The red line is a period.</p>
-        <p className="small">An example month: yours starts empty.</p>
-      </div>
+      <p className="small">An example month: yours starts empty.</p>
     </section>
   );
 }
-export { TODAY };

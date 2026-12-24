@@ -66,16 +66,16 @@ h3 {
   letter-spacing: -0.012em;
 }
 .then,
-.about,
-.who p {
+.about {
   font-size: var(--body);
   line-height: 1.4;
   text-wrap: pretty;
 }
+/* Small words are full cream too: the gradient's brightest moments leave a quieter tone under 4.5 to 1. Only on dark
+   paper and inside a dark disc is there room for --quiet. */
 .small {
   font-size: 14px;
   line-height: 1.4;
-  color: var(--quiet);
   text-wrap: pretty;
 }
 .span {
@@ -111,6 +111,9 @@ h3 {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
 }
+html:not(.js) .controls {
+  display: none;
+}
 .is-hidden body main,
 .is-hidden body .foot {
   visibility: hidden;
@@ -120,56 +123,88 @@ h3 {
 .opening {
   min-height: 100vh;
   min-height: 100svh;
-  padding: max(9.5svh, 72px) var(--side) max(5svh, 28px);
+  padding: max(9.5svh, 68px) var(--side) max(3.4svh, 22px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-  grid-template-rows: auto auto 1fr;
-  column-gap: 48px;
-}
-.opening .wordmark-wrap {
-  grid-column: 1 / -1;
-  margin-left: -0.05em;
+  grid-template-rows: auto auto minmax(24px, 1fr) auto auto;
 }
 .first {
-  grid-column: 1 / -1;
-  margin-top: clamp(18px, 7.4svh, 84px);
-  font-size: clamp(52px, 7.6vw, 122px);
-  line-height: 0.98;
-  letter-spacing: -0.026em;
+  margin-top: clamp(20px, 5svh, 44px);
+  font-size: clamp(50px, 15.8vw, 84px);
+  line-height: 0.99;
+  letter-spacing: -0.024em;
 }
 .opening .about {
-  align-self: end;
-  max-width: 21em;
+  grid-row: 4;
+  max-width: 24em;
 }
 .opening .waitlist {
-  align-self: end;
-  width: min(100%, 560px);
+  grid-row: 5;
+  margin-top: 34px;
+}
+@media (min-width: 760px) {
+  .opening {
+    padding: max(9.5svh, 72px) var(--side) max(5svh, 28px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 48px;
+  }
+  .opening .wordmark-wrap,
+  .first {
+    grid-column: 1 / -1;
+  }
+  .first {
+    margin-top: clamp(18px, 7.4svh, 84px);
+    font-size: clamp(52px, 7.6vw, 122px);
+    line-height: 0.98;
+  }
+  .opening .about,
+  .opening .waitlist {
+    grid-row: 3;
+    align-self: end;
+    margin-top: 0;
+  }
+  .opening .about {
+    max-width: 21em;
+  }
 }
 
 /* ---- the one field ---- */
 .ask {
-  display: flex;
-  align-items: flex-end;
-  gap: 20px;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 480px) {
+  .ask {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 20px;
+  }
 }
 .line {
   position: relative;
-  flex: 1 1 auto;
   min-width: 0;
 }
 .line label {
   position: absolute;
   left: 0;
-  top: -14px;
-  font-size: 14px;
-  color: var(--quiet);
+  top: 15px;
+  font-size: 19px;
+  line-height: 26px;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform 160ms var(--out);
+}
+.line input:focus ~ label,
+.line input:not(:placeholder-shown) ~ label {
+  transform: translateY(-24px) scale(0.76);
 }
 .line input {
+  display: block;
   width: 100%;
   height: 56px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid rgba(251, 234, 216, 0.62);
+  border-bottom: 1px solid rgba(251, 234, 216, 0.72);
   border-radius: 0;
   background: none;
   color: var(--cream);
@@ -177,10 +212,6 @@ h3 {
   caret-color: #ffb066;
   outline: none;
   appearance: none;
-}
-.line input::placeholder {
-  color: rgba(251, 234, 216, 0.62);
-  opacity: 1;
 }
 .line input:focus-visible {
   outline: none;
@@ -228,7 +259,6 @@ h3 {
   font-size: var(--clock);
   line-height: 1;
   height: 0.94em;
-  letter-spacing: -0.02em;
   white-space: nowrap;
   user-select: none;
   -webkit-user-select: none;
@@ -367,6 +397,8 @@ h3 {
   transition: opacity 260ms ease;
 }
 .hold {
+  display: block;
+  margin-top: 8px;
   font-weight: 600;
 }
 .opened .two {
@@ -411,7 +443,7 @@ html:not(.js) .sides {
 }
 
 /* a wide screen has room for one clock that stays while its minutes run */
-@media (min-width: 900px) and (min-height: 600px) {
+@media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .js .night {
     height: 240vh;
     height: 240svh;
@@ -448,6 +480,8 @@ html:not(.js) .sides {
   .js .night:not([data-at="a"]) .low {
     pointer-events: none;
   }
+}
+@media (min-width: 900px) {
   .part-a {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
@@ -477,16 +511,16 @@ html:not(.js) .sides {
 
 /* ---- 1 month ---- */
 .month {
-  padding: 24svh var(--side) 0;
+  padding: 22svh var(--side) 0;
 }
 .span-month {
-  font-size: clamp(112px, 19vw, 300px);
+  font-size: clamp(98px, 28.6vw, 150px);
   margin-left: -0.02em;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: clamp(18px, 4svh, 40px) calc(var(--side) * -1 + 8px) 0;
+  margin: 34px calc(var(--side) * -1 + 6px) 0;
   font-variant-numeric: tabular-nums;
 }
 .wd,
@@ -499,42 +533,100 @@ html:not(.js) .sides {
   height: 34px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--quiet);
 }
 .day {
-  height: clamp(58px, 11.4svh, 108px);
-  font-size: clamp(17px, 1.7vw, 24px);
+  height: 62px;
+  font-size: 17px;
 }
 .day.lit {
   font-weight: 600;
 }
 .day.ahead {
-  color: rgba(251, 234, 216, 0.46);
+  color: rgba(251, 234, 216, 0.6);
 }
 .month .words {
   display: grid;
-  gap: 12px;
-  margin-top: 28px;
-  max-width: 620px;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.month > .small {
+  margin-top: 40px;
 }
 
 /* ---- 3 months ---- */
 .months {
   position: relative;
-  padding: 26svh var(--side) 0;
+  padding: 24svh var(--side) 0;
+  --d: min(64vw, 40svh);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  column-gap: 28px;
+}
+.months > * {
+  grid-column: 1 / -1;
 }
 .span-months {
-  font-size: clamp(96px, 14.6vw, 230px);
+  font-size: clamp(88px, 25.6vw, 132px);
   margin-left: -0.02em;
 }
 .by {
-  margin-top: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  min-height: 48px;
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
 }
+.by input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.by input:focus-visible + span {
+  outline: 2px solid var(--cream);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.by-cycle {
+  grid-area: 2 / 1;
+}
+.by-weekday {
+  grid-area: 2 / 2;
+}
+.find {
+  grid-row: 4;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  transition: opacity 240ms ease;
+}
+.js .find:not(.on) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s 160ms;
+}
+html:not(.js) .find-weekday {
+  grid-row: 5;
+  margin-top: 30px;
+}
+.months > .small {
+  margin-top: 30px;
+}
+/* the light of the strongest nights stands below the ring: the words begin where it has ended */
 .ring {
   position: relative;
-  width: min(64vw, 58svh);
+  width: var(--d);
   aspect-ratio: 1;
-  margin: clamp(64px, 9svh, 100px) auto clamp(56px, 8svh, 90px);
+  margin: 82px auto calc(var(--d) * 0.3 + 60px);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -554,96 +646,102 @@ html:not(.js) .sides {
   text-align: center;
   pointer-events: none;
 }
-.in .of {
-  font-size: clamp(15px, 1.2vw, 18px);
+.in .of,
+.in .phase,
+.in .what {
+  font-size: clamp(14px, calc(var(--d) * 0.034), 19px);
+  line-height: 1.35;
 }
 .in .num {
   font-family: var(--serif);
-  font-size: calc(min(64vw, 58svh) * 0.42);
-  line-height: 0.86;
-  letter-spacing: -0.03em;
+  font-size: calc(var(--d) * 0.42);
+  line-height: 0.88;
 }
 .in .phase {
-  margin-top: 10px;
-  font-size: clamp(15px, 1.2vw, 18px);
+  margin-top: calc(var(--d) * 0.02);
   font-weight: 500;
 }
 .in .what {
-  font-size: clamp(15px, 1.2vw, 18px);
   color: var(--quiet);
 }
 .in .name {
   font-family: var(--serif);
-  font-size: calc(min(64vw, 58svh) * 0.2);
+  font-size: calc(var(--d) * 0.19);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 .in.week .what {
   margin-top: 8px;
   max-width: 11em;
 }
-.months .other {
-  margin-top: 40px;
-  display: grid;
-  gap: 10px;
-}
-.months > .small {
-  margin-top: 26px;
-  max-width: 34em;
-}
 
 /* ---- 1 year ---- */
 .year {
-  padding-top: 30svh;
+  padding-top: 34svh;
 }
 .span-year {
   padding: 0 var(--side);
-  font-size: clamp(84px, 11vw, 176px);
+  font-size: clamp(84px, 24vw, 124px);
 }
 .land {
   position: relative;
-  height: clamp(480px, 74svh, 720px);
-  margin-top: 90px;
+  height: clamp(440px, 66svh, 620px);
+  margin-top: 104px;
 }
-.then-a-year {
+.then-a-year,
+.tonight {
   position: absolute;
-  top: -34px;
+  font-family: var(--serif);
 }
-.land.left .then-a-year {
-  right: calc((1 - var(--u)) * 100% + 22px);
+/* they stand clear of their own light, whatever the date (lights/stage.js says where it is) */
+.then-a-year {
+  bottom: calc(100% - var(--ago, 20px) + 46px);
+}
+.tonight {
+  top: calc(100% - 20px - var(--now, 30px) + 30px);
+  font-size: var(--say);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+}
+.land.left .then-a-year,
+.land.left .tonight {
+  right: calc((1 - var(--u)) * 100% - 4px);
   text-align: right;
 }
-.land.right .then-a-year {
-  left: calc(var(--u) * 100% + 22px);
+.land.right .then-a-year,
+.land.right .tonight {
+  left: calc(var(--u) * 100% - 4px);
 }
 .then-a-year button {
   min-height: 48px;
   white-space: nowrap;
 }
 .note {
-  max-width: 17em;
+  font-family: var(--sans);
+  position: absolute;
+  bottom: 100%;
+  width: 15em;
   font-size: var(--body);
   line-height: 1.4;
+  text-wrap: balance;
 }
 .land.left .note {
-  margin-left: auto;
+  right: 0;
 }
 .mark {
   position: absolute;
   left: var(--side);
   font-size: 14px;
-  color: var(--quiet);
 }
 .mark.old {
-  top: 14px;
+  top: 6px;
 }
 .mark.new {
-  bottom: -18px;
+  bottom: -30px;
 }
 .year > .small {
   padding: 0 var(--side);
-  margin-top: 54px;
-  max-width: calc(34em + var(--side) * 2);
+  margin-top: 86px;
 }
 
 /* ---- who can see it ---- */
@@ -651,48 +749,73 @@ html:not(.js) .sides {
   padding: 26svh var(--side) 0;
 }
 .ask-who {
-  font-size: clamp(44px, 6vw, 92px);
+  font-size: clamp(44px, 13vw, 66px);
   line-height: 1;
-  letter-spacing: -0.022em;
-  max-width: 11em;
+  letter-spacing: -0.02em;
 }
 .who h3 {
-  font-size: clamp(26px, 2.4vw, 34px);
-  line-height: 1.15;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
-.drawing {
-  margin-top: 56px;
+.plain {
+  margin-top: 6px;
+  font-size: var(--body);
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 .yours {
-  position: relative;
+  margin-top: 44px;
 }
-.wire-from {
-  position: absolute;
-  width: 2px;
-  height: 2px;
+/* on a phone the visitor's own screen is the phone: the app fills it, edge to edge */
+.app {
+  --w: 100vw;
+  margin: 10px calc(var(--side) * -1) 0;
+}
+/* the diagram: every light on one line, its words beside it */
+.others {
+  --o: 96px;
+  display: grid;
+  gap: 58px 0;
+  margin-top: 150px;
+}
+.ours,
+.none li {
+  display: grid;
+  grid-template-columns: var(--o) minmax(0, 1fr);
+  column-gap: 44px;
+  align-items: center;
 }
 .copy {
   display: block;
-  width: 116px;
-  height: 116px;
+  width: var(--o);
+  height: var(--o);
 }
-.none ul {
-  list-style: none;
+.none {
+  display: grid;
+  gap: 14px;
 }
 .none li {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+  min-height: 48px;
   font-family: var(--serif);
-  font-size: clamp(21px, 1.9vw, 27px);
+  font-size: 27px;
+  line-height: 1;
 }
 .none i {
-  width: 36px;
-  height: 36px;
+  justify-self: center;
+  width: 46px;
+  height: 46px;
+}
+.nothing {
+  margin: -40px 0 0 calc(var(--o) + 44px);
 }
 .yours-too {
   display: grid;
-  gap: 26px;
+  gap: 34px;
+  margin-top: 110px;
+}
+.yours-too .then {
+  margin-top: 12px;
 }
 .inline {
   font: inherit;
@@ -700,6 +823,160 @@ html:not(.js) .sides {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.14em;
+}
+
+/* a desk: every scene is one poster, composed for the width */
+@media (min-width: 900px) {
+  .month {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 72px;
+    align-items: end;
+  }
+  .span-month {
+    font-size: min(19.4vw, 31svh);
+  }
+  .month .words {
+    grid-area: 1 / 2;
+    margin: 0 0 1.2vw;
+    gap: 8px;
+  }
+  .month .words .say {
+    margin-bottom: 4px;
+  }
+  .month .words .then {
+    max-width: 30em;
+  }
+  .month > .small {
+    grid-column: 1 / -1;
+    margin-top: 34px;
+  }
+  .grid {
+    grid-column: 1 / -1;
+    margin-top: clamp(20px, 4svh, 40px);
+  }
+  .day {
+    height: clamp(72px, 10.8svh, 112px);
+    font-size: clamp(18px, 1.6vw, 24px);
+  }
+
+  .months {
+    --d: min(37vw, 60svh);
+    grid-template-columns: minmax(0, 1fr) var(--d);
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 12.4vw;
+    padding-right: calc(var(--side) + 7.4vw);
+  }
+  .months > * {
+    grid-column: 1;
+  }
+  .span-months {
+    font-size: min(11.2vw, 20svh);
+    white-space: nowrap;
+    margin-bottom: 3svh;
+  }
+  .ring {
+    grid-area: 1 / 2 / 7 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  .by-weekday {
+    grid-area: 4 / 1;
+    margin-top: 3.4svh;
+  }
+  .js .find,
+  .js .find:not(.on) {
+    visibility: visible;
+    opacity: 1;
+  }
+  .find-cycle {
+    grid-row: 3;
+  }
+  .find-weekday {
+    grid-row: 5;
+  }
+  .months > .small {
+    align-self: end;
+    max-width: 29em;
+    margin-top: 5svh;
+  }
+
+  .span-year {
+    font-size: min(14.4vw, 24svh);
+  }
+  .land {
+    height: clamp(420px, 66svh, 760px);
+    margin-top: 60px;
+  }
+  .land.left .note,
+  .land.right .note {
+    left: auto;
+    right: auto;
+  }
+  .land.left .note {
+    right: 0;
+  }
+
+  .who {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 7.6vw;
+  }
+  .ask-who {
+    grid-area: 1 / 1;
+    font-size: min(6vw, 10.4svh);
+  }
+  .yours {
+    grid-area: 2 / 1;
+    align-self: end;
+    margin: 0;
+    padding-bottom: 8px;
+  }
+  .app {
+    --w: min(26vw, 35svh);
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
+  }
+  .others {
+    --o: min(9.2vw, 15svh);
+    grid-area: 1 / 3 / 3 / 4;
+    margin: 0;
+    gap: 0;
+    grid-template-rows: auto 1fr auto;
+  }
+  .ours {
+    /* the copy hangs level with the ring it is a copy of */
+    margin-top: calc(min(26vw, 35svh) * 0.7612 - var(--o) / 2);
+  }
+  .ours,
+  .none li {
+    column-gap: 40px;
+  }
+  .who h3 {
+    font-size: clamp(27px, 2.5vw, 38px);
+  }
+  .none {
+    align-self: end;
+    gap: 6px;
+  }
+  .none i {
+    width: calc(var(--o) * 0.38);
+    height: calc(var(--o) * 0.38);
+  }
+  .none li {
+    font-size: clamp(22px, 2vw, 30px);
+    min-height: calc(var(--o) * 0.44);
+  }
+  .nothing {
+    margin: 12px 0 8px calc(var(--o) + 40px);
+  }
+  .yours-too {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 7.6vw;
+    margin-top: 15svh;
+  }
 }
 
 /* the app's Home, in the app's own points */
@@ -847,21 +1124,32 @@ html:not(.js) .sides {
 
 /* ---- now ---- */
 .now {
-  padding-top: 30svh;
+  padding-top: 26svh;
 }
 .leave {
   padding: 0 var(--side);
-  margin-top: 8px;
+  margin-top: 34px;
   display: grid;
-  gap: 10px;
+  gap: 40px;
 }
 .leave .say {
-  font-size: clamp(44px, 6vw, 92px);
+  font-size: clamp(44px, 12.4vw, 64px);
   line-height: 1;
+  letter-spacing: -0.02em;
 }
-.leave .waitlist {
-  margin-top: 34px;
-  max-width: 560px;
+.leave .then {
+  margin-top: 12px;
+}
+@media (min-width: 900px) {
+  .leave {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    column-gap: 64px;
+    align-items: end;
+    margin-top: 7svh;
+  }
+  .leave .say {
+    font-size: min(6.6vw, 11svh);
+  }
 }
 
 /* ---- the end ---- */
@@ -889,5 +1177,4 @@ html:not(.js) .sides {
 .foot p {
   margin-top: 18px;
   font-size: 14px;
-  color: var(--quiet);
 }

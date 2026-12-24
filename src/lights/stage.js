@@ -30,8 +30,28 @@ const nearestTurn = (from, to) => from + ((((to - from) % 1) + 1.5) % 1) - 0.5;
 
 export const YOU = 0.45; // amber: the visitor
 export const SAM = 0.05; // rose: someone else
+const REST = 0.34; // the visitor's light before they have said how it was
 /** Where a day of the month stands along the year's horizons (the first and the last keep clear of the screen's edge). */
 export const alongYear = (day) => 0.07 + 0.86 * ((day - 0.5) / 31);
+/** Words a light may pass behind, but never shine through. (The dates, the numbers in the ring and the app's own screen
+    belong to their lights and are not in this list.) */
+const LINES = ".first, .about, .line, .go, .said, .small, .say, .then, .five label, .span, .by, .side, .mark, .tonight, .ask-who, .who h3, .who li, .who .plain, .foot a, .foot p";
+function linesOf(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const out = [];
+  for (const b of el.matches(".line, .go") ? [el.getBoundingClientRect()] : range.getClientRects()) {
+    if (b.width < 2 || b.height < 2) continue;
+    const air = b.height * 0.14; // a serif's box is taller than its letters
+    const last = out.at(-1);
+    if (last && Math.abs(last.t - air - b.top) < b.height * 0.4) {
+      last.l = Math.min(last.l, b.left);
+      last.r = Math.max(last.r, b.right);
+    } else out.push({ l: b.left, r: b.right, t: b.top + air, b: b.bottom - air });
+  }
+  return out;
+}
+
 /** The finger's exact place on the ring while it is down (0..1 clockwise from the top), null otherwise. */
 export const touch = { angle: null };
 
@@ -61,6 +81,8 @@ export function startStage(host, options = {}) {
   let stageH = 0;
   let threads = [];
   let cells = [];
+  let zones = [];
+  let spoken = [];
   let built = "";
 
   const today = clock();
@@ -113,9 +135,40 @@ export function startStage(host, options = {}) {
     cells = [];
     const grid = document.querySelector('[data-a="grid"]');
     if (grid) grid.querySelectorAll("[data-ago]").forEach((el) => cells.push({ ago: +el.dataset.ago, ...box(el) }));
+    // every line of words on the page: light never runs across one
+    zones = [];
+    document.querySelectorAll(LINES).forEach((el) => {
+      const on = pinned && stage.contains(el);
+      const own = el.closest("[data-part-of]")?.dataset.partOf;
+      for (const b of linesOf(el)) zones.push({ l: b.l, r: b.r, t: b.t + sy - (on ? st.t : 0), b: b.b + sy - (on ? st.t : 0), on, own });
+    });
+    spoken = [];
+    for (const [pick, kind] of [
+      [".months > .span, .by, .find, .months > .small", "ring"],
+      [".year > .span, .then-a-year, .mark.old", "sky"],
+      [".tonight, .mark.new, .year > .small", "ground"],
+    ])
+      document.querySelectorAll(pick).forEach((el) => {
+        const b = box(el);
+        if (b) spoken.push({ el, kind, l: b.l, r: b.l + b.w, t: b.t, b: b.t + b.h, was: null });
+      });
     build();
+    labels();
+    painted = null;
     wake();
   }
+
+  /** The two words of the year stand by their own lights, wherever the date puts them. */
+  function labels() {
+    const land = document.querySelector(".land");
+    if (!land || !months.length) return;
+    const u = alongYear(today.getDate());
+    const amp = yearAmp();
+    land.style.setProperty("--ago", `${(46 - heightAt(months.length - 1, u) * amp * 0.62).toFixed(1)}px`);
+    land.style.setProperty("--now", `${(heightAt(0, u) * amp).toFixed(1)}px`);
+  }
+  const yearAmp = () => Math.min(74, vw * 0.05 + 30);
+  const heightAt = (k, u) => yearBytes.bytes[(k * yearBytes.width + Math.round(clamp(u) * (yearBytes.width - 1))) * 4] / 255;
 
   const stageTop = (sy) => (pinned ? clamp(sy, night.t, night.t + night.h - stageH) : 0);
   const P = (name, sy) => {
@@ -127,6 +180,7 @@ export function startStage(host, options = {}) {
   // ---------------------------------------------------------------- the example's data
   let nights = [];
   let months = [];
+  let yearBytes = { width: 1, bytes: [0, 0, 0, 0] };
   const ringBytes = new Uint8Array(SAMPLES * 2 * 4).fill(255);
   const homeBytes = new Uint8Array(SAMPLES * 2 * 4).fill(255);
 
@@ -146,8 +200,8 @@ export function startStage(host, options = {}) {
     ringRow(homeBytes, mine, livedUntil(TODAY, CYCLE), (a) => phaseHue(a * CYCLE + 1));
     light.data("home", SAMPLES, 2, homeBytes, true);
     months = yearOf(today, tonight).map((m) => ({ ...m, nights: m.nights.map((n) => ({ at: alongYear(n.d), s: n.s, hue: phaseHue(((((TODAY - 1 - n.ago) % CYCLE) + CYCLE) % CYCLE) + 1) })) }));
-    const y = yearRows(months);
-    light.data("year", y.width, y.height, y.bytes);
+    yearBytes = yearRows(months);
+    light.data("year", yearBytes.width, yearBytes.height, yearBytes.bytes);
     ringKey = "";
   }
 
@@ -195,14 +249,15 @@ export function startStage(host, options = {}) {
     const J = {};
     // the light rests while its place stands in the middle of the screen, and is on its way in between
     const rest = (at, from = 0.62, to = 0.32) => [at - vh * from, at - vh * to];
+    const wide = vw >= 900;
     const a = pinned ? [night.t - vh * 0.1, night.t + night.h - stageH + vh * 0.02] : rest(y("a.low"), 0.62, 0.3);
     const b = place["b.low"] ? rest(y("b.low"), 0.62, 0.26) : a;
-    const m = rest(y("grid"), 0.66, 0.4);
-    const r = rest(y("ring"), 0.6, 0.34);
+    const m = rest(y("grid"), 0.68, wide ? 0.4 : 0.36);
+    const r = rest(y("ring"), wide ? 0.6 : 0.64, wide ? 0.3 : 0.12);
     const yr = rest(y("year"), 0.62, 0.36);
-    const ph = rest(y("homeRing") || y("phone"), 0.62, 0.3);
+    const ph = rest(y("homeRing") || y("phone"), wide ? 0.6 : 0.66, 0.3);
     const sv = rest(y("servers"), 0.78, 0.4);
-    const n = rest(y("n.low"), 0.72, -9);
+    const n = rest(y("n.low"), 0.86, -9);
     const run = (from, to) => part(sy, Math.min(from, to - 40), to);
     J.one = part(sy, 4, Math.max(120, a[0]));
     J.clock = place["b.low"] ? run(a[1], b[0]) : 0;
@@ -211,17 +266,20 @@ export function startStage(host, options = {}) {
     J.year = run(r[1], yr[0]);
     J.phone = run(yr[1], ph[0]);
     J.copy = run(Math.min(ph[1], sv[0] - vh * 0.25), sv[0]);
-    J.now = run(Math.max(sv[1], ph[1]), n[0]);
+    // both lights stand in the last clock whenever it can be seen, however one came there
+    J.now = run(Math.max(sv[1], ph[1]), Math.min(n[0], docH - window.innerHeight - 8));
     return J;
   }
 
   // ---------------------------------------------------------------- one frame
   let raf = 0;
   let last = 0;
-  let lastSy = -1;
   let hidden = false;
   let dirty = true;
-  let grainT = 3.1;
+  let painted = null;
+  let paintedAt = 0;
+  let frames = 0;
+  const grainT = 3.1; // the grain holds still, like the picture it belongs to
 
   function wake() {
     dirty = true;
@@ -234,9 +292,11 @@ export function startStage(host, options = {}) {
     last = now;
     const sy = window.scrollY;
     let busy = tick(now);
+    let moved = false;
     const goal = journeys(sy);
     for (const k in goal) {
       const was = E[k] ?? goal[k];
+      if (goal[k] !== was || E[k] == null) moved = true;
       if (calm() || Math.abs(goal[k] - was) < 0.0006) E[k] = goal[k];
       else {
         // the lights have a little weight: they follow the finger, never lead it
@@ -245,10 +305,15 @@ export function startStage(host, options = {}) {
       }
     }
     if (react(sy, now, dt)) busy = true;
-    if (sy !== lastSy || busy || dirty) {
+    // the canvas travels with the page by itself: it is drawn again only when a light changes, or when the page has been
+    // pulled close to the canvas's own edge
+    const near = painted && painted.fixed === isFixed(sy) && (painted.fixed || Math.abs(sy - margin - painted.top) < margin * 0.72 || painted.top === clamp(sy - margin, 0, Math.max(0, docH - tall)));
+    if (busy || moved || dirty || light.waiting || !near || (leaving && sy !== paintedAt)) {
       dirty = false;
-      lastSy = sy;
-      paint(sy, now);
+      leaving = false;
+      paintedAt = sy;
+      paint(sy);
+      frames++;
     }
     if (busy || light.waiting) {
       if (!raf && !hidden) raf = requestAnimationFrame(frame);
@@ -257,6 +322,7 @@ export function startStage(host, options = {}) {
 
   // ---------------------------------------------------------------- what the scenes do by themselves
   const seen = {};
+  let ringSeen = 0;
   function react(sy, now, dt) {
     const s = visit.get();
     let busy = false;
@@ -277,10 +343,17 @@ export function startStage(host, options = {}) {
     // the big clock runs from 23:41 to 00:20 as the page is pulled up
     runClock(sy);
 
-    // the ring sorts itself by weekday when the second sentence arrives, unless the visitor took it in hand
-    if (!s.chose && place.sortLine) {
-      const want = place.sortLine.y - sy < vh * 0.7 ? "weekday" : "cycle";
-      if (want !== s.sort) visit.set({ sort: want, day: null });
+    // the ring sorts itself by weekday when it has been pulled up the screen, unless the visitor took it in hand; the
+    // first sentence always gets its time to be read
+    if (!s.chose && place.ring) {
+      const at = (place.ring.y - sy) / vh;
+      if (at > 0.86 || at < -0.4) ringSeen = 0;
+      else if (!ringSeen) ringSeen = now;
+      const want = at < (vw >= 900 ? 0.44 : 0.37) ? "weekday" : "cycle";
+      if (want !== s.sort) {
+        if (want === "weekday" && !calm() && now - ringSeen < 1700) busy = true;
+        else visit.set({ sort: want, day: null });
+      }
     }
 
     // the bead follows the finger exactly, and lets go with a spring
@@ -314,6 +387,7 @@ export function startStage(host, options = {}) {
       const stretch = night.h - stageH;
       q = part(sy - night.t, stretch * 0.2, stretch * 0.62);
       box = "a";
+      if (calm()) q = q < 0.5 ? 0 : 1;
       visit.set({ part: q >= 1 ? "b" : q > 0 ? "run" : "a" });
     } else {
       const b = P("b.low", sy);
@@ -321,7 +395,7 @@ export function startStage(host, options = {}) {
       q = part(sy, b.y - vh * 1.02, b.y - vh * 0.56);
       box = "b";
     }
-    if (calm() && !pinned) q = 1;
+    if (calm()) q = pinned && q < 0.5 ? 0 : 1;
     const m = (from + Math.round(q * span)) % 1440;
     const text = String(Math.floor(m / 60)).padStart(2, "0") + String(m % 60).padStart(2, "0");
     if (text + box === hands.shown) return;
@@ -354,6 +428,7 @@ export function startStage(host, options = {}) {
       uRim: e.rim ?? 0.4,
       uRun: e.run || 0,
       uSeed: e.seed || 0,
+      uFar: reach,
     });
   }
 
@@ -382,11 +457,57 @@ export function startStage(host, options = {}) {
     return out;
   };
 
+  const isFixed = (sy) => pinned && sy > night.t && sy < night.t + night.h - stageH;
+
+  // ---- words win: a light goes out while it passes behind a line, and comes back on the other side
+  let inView = [];
+  function see(sy, top) {
+    const up = stageTop(sy);
+    const s = visit.get();
+    inView = [];
+    for (const z of zones) {
+      if (z.on && z.own && z.own !== s.part) continue; // the half of the night that is not on stage
+      const t = z.t + (z.on ? up : 0);
+      const b = z.b + (z.on ? up : 0);
+      if (b > top - 60 && t < top + tall + 60) inView.push([z.l, t, z.r, b]);
+    }
+  }
+  function clear(x, y, R) {
+    let d = 1e4;
+    for (const [l, t, r, b] of inView) {
+      const dx = Math.max(l - x, 0, x - r);
+      const dy = Math.max(t - y, 0, y - b);
+      if (dx < d && dy < d) d = Math.min(d, Math.hypot(dx, dy));
+    }
+    return ez(part(d - R, 2, 44));
+  }
+  /** The great ring, on its way to becoming the ground, never crosses a sentence: the ones it has reached step back, and
+      the year's own words come once its rim has gone by. */
+  function speak(arc, g, still) {
+    for (const w of spoken) {
+      let o = 1;
+      if (!still && w.kind === "ground") o = ez(part(g, 0.84, 0.97));
+      else if (!still) {
+        const dx = Math.max(w.l - arc.x, 0, arc.x - w.r);
+        const dy = Math.max(w.t - arc.y, 0, arc.y - w.b);
+        const far = Math.hypot(dx, dy) - arc.R;
+        if (w.kind === "ring") o = g <= 0 ? 1 : ez(part(far, 18, 74));
+        else o = g >= 1 ? 1 : g <= 0 || (w.t + w.b) / 2 > arc.y ? 0 : ez(part(far, 18, 74));
+      }
+      o = Math.round(o * 50) / 50;
+      if (o !== w.was) {
+        w.was = o;
+        w.el.style.opacity = o === 1 ? "" : o;
+        w.el.style.visibility = o === 0 ? "hidden" : "";
+      }
+    }
+  }
+
   function paint(sy) {
     const s = visit.get();
     const still = calm();
     // where the canvas lies: in the page, except while the stage stays put, when it stays with it
-    const fixed = pinned && sy > night.t && sy < night.t + night.h - stageH;
+    const fixed = isFixed(sy);
     let top;
     if (fixed) {
       top = sy - margin;
@@ -397,17 +518,19 @@ export function startStage(host, options = {}) {
       canvas.style.position = "absolute";
       canvas.style.transform = `translate3d(0,${top}px,0)`;
     }
+    painted = { top, fixed };
     light.begin(0, top);
     if (s.hidden) return;
+    see(sy, top);
 
     const e = still ? null : E;
     const near = (b, more = 0) => b && b.y + b.h / 2 + more > top && b.y - b.h / 2 - more < top + tall;
 
     // ---- the places of the two lights
-    const lit = s.raised > 0 ? 0.2 + 0.8 * s.raised : s.kept ? strengthOf(s.kept) : 0;
+    const lit = s.raised > 0 ? REST + (1 - REST) * s.raised : s.kept ? strengthOf(s.kept) : 0;
     const keptNow = value("kept");
-    const own = s.raised > 0 ? lit : mix(0.16, lit || 0.16, s.kept ? Math.max(keptNow, 0.001) : 0);
-    const cover = s.raised > 0 ? mix(0.42, 1, s.raised) : s.kept ? mix(0.42, 1, keptNow) : 0.34;
+    const own = s.raised > 0 ? lit : mix(REST, lit || REST, s.kept ? Math.max(keptNow, 0.001) : 0);
+    const cover = s.raised > 0 ? mix(0.62, 1, s.raised) : s.kept ? mix(0.62, 1, keptNow) : 0.62;
     const dot = place.dot;
     const aLow = P("a.low", sy);
     const aUp = P("a.up", sy);
@@ -426,11 +549,6 @@ export function startStage(host, options = {}) {
     const cellOther = other && cell(other.ago);
     const L = (p, o) => ({ x: p.x, y: p.y, R: p.w / 2, s: 0.6, hue: YOU, at: 0.5, cover: 1, rim: 0.4, a: 1, ...o });
 
-    // the place of a night on the rim of the ring
-    const onRim = (at) => {
-      const t = at * Math.PI * 2;
-      return { x: ring.x + Math.sin(t) * (ring.w / 2), y: ring.y - Math.cos(t) * (ring.w / 2), w: 6, h: 6 };
-    };
     const sorted = value("sort");
     const nightAt = (n) => n.cycleAt + (nearestTurn(n.cycleAt, n.weekAt) - n.cycleAt) * ez(part(sorted, n.order * 0.34, 0.66 + n.order * 0.34));
 
@@ -439,6 +557,7 @@ export function startStage(host, options = {}) {
     const tonightU = alongYear(today.getDate());
     const sunX = tonightU * vw;
     const front = yr ? yr.t + yr.h - 20 : 0;
+    if (ring) speak(arcAt(ring, g, front, sunX), g, still);
     if (ring) ringPicture(ring, g, front, sunX, top, still, s);
     if (yr && near(yr, 200) && (still || g > 0.4)) {
       const draw = still ? 1 : part(g, 0.52, 1);
@@ -452,7 +571,7 @@ export function startStage(host, options = {}) {
           uN: months.length,
           uSpan: [0, yr.t + 46, vw, yr.h - 46],
           uPitch: yr.h / 13,
-          uAmp: Math.min(74, vw * 0.05 + 30),
+          uAmp: yearAmp(),
           uDraw: draw * 1.02,
           uArc: [arc.x, arc.y, arc.R],
           uFlat: still ? 1 : ez(part(g, 0.62, 1)),
@@ -481,7 +600,8 @@ export function startStage(host, options = {}) {
         const c = cell(n.ago);
         if (!c || n.ago === 0 || n === other) continue;
         const up = ez(part(laid, n.order * 0.6, n.order * 0.6 + 0.4));
-        eclipse(journeyToRim({ ...L(c, { R: radius, s: n.s * 0.92, hue: n.hue, at: 0.42 + ((n.day * 7) % 5) * 0.03, cover: 0.5 + 0.5 * n.s, rim: 0.3, a: up }) }, n, ring, onRim, nightAt, still ? 0 : e.ring, n.order));
+        const from = L(c, { R: radius, s: n.s * 0.92, hue: n.hue, at: 0.42 + ((n.day * 7) % 5) * 0.03, cover: 0.5 + 0.5 * n.s, rim: 0.3, a: up });
+        eclipse(still ? from : behind(journeyToRim(from, n, ring, nightAt, e.ring, n.order), e.ring));
       }
     }
 
@@ -503,15 +623,21 @@ export function startStage(host, options = {}) {
       if (nLow) eclipse(L(nLow, { s: 0.8 * pulse }));
       if (nUp) eclipse(L(nUp, { s: 0.74, hue: SAM }));
     } else {
-      twoLights({ sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, onRim, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L });
+      twoLights({ sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L });
     }
 
     // ---- light under a word: the mark of a choice
     for (const t of threads) underWord(t, sy);
   }
 
+  /** On its way (never at rest) a light goes out behind a line of words. */
+  const behind = (light, leg) => {
+    const m = Math.min(1, Math.min(leg, 1 - leg) * 14);
+    return m > 0 ? { ...light, a: light.a * mix(1, clear(light.x, light.y, light.R), m) } : light;
+  };
+
   /** A night on its way from its date to its place on the rim: it curls in round the ring, the short way. */
-  function journeyToRim(from, n, ring, onRim, nightAt, e, order) {
+  function journeyToRim(from, n, ring, nightAt, e, order) {
     if (!ring || e <= 0) return from;
     const x = part(e, 0.04 + order * 0.2, 0.7 + order * 0.24);
     const m = travel(x);
@@ -557,7 +683,7 @@ export function startStage(host, options = {}) {
       ringRow(ringBytes, flares, () => 1, (x) => mix(phaseHue(x * CYCLE + 1), plain, sorted));
       light.data("ring", SAMPLES, 2, ringBytes, true);
     }
-    const reach = Math.min(260, 110 + arc.R * 0.6);
+    const reach = Math.min(340, 60 + arc.R * 1.1);
     const hw = arc.R + reach;
     const l = Math.max(-20, arc.x - hw);
     const r = Math.min(vw + 20, arc.x + hw);
@@ -590,6 +716,7 @@ export function startStage(host, options = {}) {
         uSpin: spin,
         uDeep: g > 0.2 ? mix(arc.R * 1.6, 230, ez(part(g, 0.2, 0.62))) : 1e5,
         uZ: small,
+        uFar: reach,
       },
       "ring",
     );
@@ -602,36 +729,34 @@ export function startStage(host, options = {}) {
       light.draw(
         "ring",
         [at.x - R - 150 * glow, at.y - R - 150 * glow, (R + 150 * glow) * 2, (R + 150 * glow) * 2],
-        { ...T(), uA: on, uC: [at.x, at.y], uR: R, uL: CYCLE, uToday: (TODAY - 1) / CYCLE, uBead: (TODAY - 1) / CYCLE, uBeadOn: 1, uGhost: 0, uScrub: 0, uDraw: 1, uOpen: 1, uSwell: 0, uSpin: 0, uDeep: 1e5, uZ: clamp(R / 122, 0.42, 1) },
+        { ...T(), uA: on, uC: [at.x, at.y], uR: R, uL: CYCLE, uToday: (TODAY - 1) / CYCLE, uBead: (TODAY - 1) / CYCLE, uBeadOn: 1, uGhost: 0, uScrub: 0, uDraw: 1, uOpen: 1, uSwell: 0, uSpin: 0, uDeep: 1e5, uZ: clamp(R / 122, 0.42, 1), uFar: 150 * glow },
         "home",
       );
     if (phone && near(phone, 160)) {
-      if (document.documentElement.clientWidth > 760) eclipse({ x: phone.x, y: phone.y, R: phone.w * 0.137, hw: phone.w / 2, hh: phone.h / 2, s: 0.34, hue: 0.4, at: 0.06, cover: 0.34, rim: 0.55, a: 1, seed: 2 });
+      if (vw >= 900) eclipse({ x: phone.x, y: phone.y, R: phone.w * 0.137, hw: phone.w / 2, hh: phone.h / 2, s: 0.34, hue: 0.4, at: 0.06, cover: 0.34, rim: 0.55, a: 1, seed: 2 });
       if (home) drawHome(home, home.w / 2, still ? 1 : ez(part(E.phone, 0.7, 1)), clamp(home.w / 244, 0.5, 1));
     }
     if (serv && near(serv, 260)) {
-      const from = P("wireFrom", sy);
       const went = ez(part(wire, 0, 0.62));
-      if (from) {
-        const down = Math.abs(serv.y - from.y) > Math.abs(serv.x - from.x);
-        const x1 = down ? serv.x : serv.x - serv.w / 2 - 2;
-        const y1 = down ? serv.y - serv.w / 2 - 2 : serv.y;
-        const x0 = down ? serv.x : from.x;
-        const y0 = from.y;
-        const head = went;
-        thread(x0, y0, mix(x0, x1, head), mix(y0, down ? y1 : y0, head), 0.55 * ez(wire * 4), 0.45, false, 0, 26);
+      if (phone) {
+        const beside = vw >= 900;
+        const x0 = beside ? phone.x + phone.w / 2 + 3 : serv.x;
+        const y0 = beside ? serv.y : phone.y + phone.h / 2 + 4;
+        const x1 = beside ? serv.x - serv.w / 2 - 3 : serv.x;
+        const y1 = beside ? serv.y : serv.y - serv.w / 2 - 3;
+        thread(x0, y0, mix(x0, x1, went), mix(y0, y1, went), 0.7 * ez(wire * 4), 0.45, false, 0, 22);
       }
       drawHome(serv, serv.w / 2, ez(part(wire, 0.5, 1)), clamp(serv.w / 244, 0.42, 1));
       eclipse({ x: serv.x, y: serv.y, R: serv.w / 2, s: 0, hue: 0.4, cover: 0, rim: 0.7, a: 1 - ez(part(wire, 0.5, 1)) });
     }
     for (const k of ["ads", "tools", "buyers"]) {
       const b = P(k, sy);
-      if (b && near(b, 60)) eclipse({ x: b.x, y: b.y, R: b.w / 2, s: 0, hue: 0.3, cover: 0, rim: 0.5, a: 1 });
+      if (b && near(b, 60)) eclipse({ x: b.x, y: b.y, R: b.w / 2, s: 0, hue: 0.3, cover: 0, rim: 1, a: 1 });
     }
   }
 
   function twoLights(o) {
-    const { sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, onRim, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L } = o;
+    const { sy, e, s, dot, aLow, aUp, bLow, bUp, cellToday, cellOther, other, own, cover, travelling, nightAt, ring, yr, home, serv, nLow, nUp, front, tonightU, L } = o;
     const wide = Math.min(vw * 0.1, 120);
     const beat = value("beat");
     // ---- you
@@ -667,8 +792,9 @@ export function startStage(host, options = {}) {
       const burst = value("burst");
       const p = Math.max(ez(part(held, 0.62, 1)) * 0.42, burst);
       const reach = Math.min(vw * 0.5, 760);
-      const span = Math.max(R + 190, p > 0 ? reach + 40 : 0);
-      light.draw("meet", [mx - span, my - gap / 2 - R - 200, span * 2, gap + R * 2 + 400], { ...T(), uC0: [mx, my + gap / 2], uC1: [mx, my - gap / 2], uR: R, uS: [mix(you.s, 0.94, held), mix(sam.s, 0.86, held)], uHue: [YOU, SAM], uP: p, uReach: reach });
+      const far = Math.max(190, R * 1.5);
+      const span = Math.max(R + far, p > 0 ? reach + 40 : 0);
+      light.draw("meet", [mx - span, my - gap / 2 - R - far, span * 2, gap + (R + far) * 2], { ...T(), uC0: [mx, my + gap / 2], uC1: [mx, my - gap / 2], uR: R, uS: [mix(you.s, 0.94, held), mix(sam.s, 0.86, held)], uHue: [YOU, SAM], uP: p, uReach: reach, uFar: Math.max(190, R * 1.5) });
       return;
     }
 
@@ -678,53 +804,43 @@ export function startStage(host, options = {}) {
     if (sam && cellOther) sam = blend(sam, L(cellOther, { R: radius, s: other.s, hue: other.hue, rim: 0.4 }), e.month, wide * 1.1);
     if (e.ring > 0 && ring && cellToday) {
       const mine = nights.find((n) => n.ago === 0);
-      you = journeyToRim(L(cellToday, { R: radius, s: strengthOf(s.kept || 4), hue: 0.62, rim: 0.4 }), mine, ring, onRim, nightAt, e.ring, 0.7);
-      if (cellOther) sam = journeyToRim(L(cellOther, { R: radius, s: other.s, hue: other.hue, rim: 0.4 }), other, ring, onRim, nightAt, e.ring, 0.62);
+      you = journeyToRim(L(cellToday, { R: radius, s: strengthOf(s.kept || 4), hue: 0.62, rim: 0.4 }), mine, ring, nightAt, e.ring, 0.7);
+      if (cellOther) sam = journeyToRim(L(cellOther, { R: radius, s: other.s, hue: other.hue, rim: 0.4 }), other, ring, nightAt, e.ring, 0.62);
     }
-    // ---- out of the year into the phone: two lights that were nights on a horizon
-    if (e.phone > 0 && yr && home) {
-      const wire = value("wire");
-      const sun = { x: tonightU * vw, y: front - 30, w: 7, h: 7 };
-      const old = { x: tonightU * vw, y: yr.t + 34, w: 5, h: 5 };
-      const today0 = { x: home.x, y: home.y + home.w / 2, w: 5, h: 5 };
-      const on = ez(part(e.phone, 0, 0.1));
-      const fly = { R: 15, s: 0.72, rim: 0.3 };
-      const midYou = blend(L(sun, { R: 3.5, s: 0.7, a: on }), L(today0, { R: 3, s: 0.7, a: 1 - ez(part(e.phone, 0.9, 1)) }), e.phone, wide);
-      const midSam = blend(L(old, { R: 2.6, s: 0.6, a: on, hue: SAM }), L(today0, { R: 3, s: 0.6, hue: SAM, a: 1 - ez(part(e.phone, 0.86, 0.98)) }), e.phone, -wide);
-      const swell = Math.sin(Math.PI * clamp(e.phone)) ** 0.7;
-      you = { ...midYou, R: mix(midYou.R, fly.R, swell), rim: 0.3 };
-      sam = { ...midSam, R: mix(midSam.R, fly.R * 0.86, swell), rim: 0.3 };
-      if (e.phone >= 1) {
-        you = null;
-        sam = null;
-      }
-      // ---- and home: one light from the phone, one from the copy, back into the clock
-      if (e.now > 0 && nLow) {
-        const from = { x: home.x, y: home.y + home.w / 2, w: 6, h: 6 };
-        const copy = serv ? { x: serv.x, y: serv.y + serv.w / 2, w: 6, h: 6 } : from;
-        const out = ez(part(e.now, 0, 0.08));
-        you = blend(L(from, { R: 3, s: 0.6, a: out }), L(nLow, { s: 0.82, rim: 0.42 }), e.now, -wide);
-        sam = blend(L(copy, { R: 3, s: 0.6, hue: SAM, a: out }), L(nUp, { s: 0.76, hue: SAM, rim: 0.42 }), e.now, wide);
-        if (e.now >= 0.999) {
-          you.s = 0.82 - 0.2 * beat;
-          sam.s = 0.76 - 0.2 * beat;
-        }
-      }
-      void wire;
-    } else if (g0(e)) {
+    if (e.year > 0) {
       you = null;
       sam = null;
     }
-    if (sam) eclipse({ ...sam, seed: 5 });
-    if (you) {
-      const b = you.breath ? 0 : 0;
-      eclipse({ ...you, s: you.s + b });
+    // ---- out of the year into the phone: two lights that were nights on a horizon
+    const ringFoot = home && { x: home.x, y: home.y + home.w / 2, w: 6, h: 6 };
+    if (e.phone > 0 && e.phone < 1 && yr && home) {
+      const sun = { x: tonightU * vw, y: front - 30, w: 7, h: 7 };
+      const old = { x: tonightU * vw, y: yr.t + 34, w: 5, h: 5 };
+      const on = ez(part(e.phone, 0, 0.1));
+      const midYou = blend(L(sun, { R: 3.5, s: 0.7, a: on }), L(ringFoot, { R: 3, s: 0.7, a: 1 - ez(part(e.phone, 0.9, 1)) }), e.phone, wide);
+      const midSam = blend(L(old, { R: 2.6, s: 0.6, a: on, hue: SAM }), L(ringFoot, { R: 3, s: 0.6, hue: SAM, a: 1 - ez(part(e.phone, 0.86, 0.98)) }), e.phone, -wide);
+      const swell = Math.sin(Math.PI * clamp(e.phone)) ** 0.7;
+      you = { ...midYou, R: mix(midYou.R, 15, swell), rim: 0.3 };
+      sam = { ...midSam, R: mix(midSam.R, 13, swell), rim: 0.3 };
     }
+    // ---- and home: one light from the phone, one from its copy, back into the clock, where both stay lit
+    if (e.now > 0 && nLow && nUp) {
+      const from = ringFoot || nLow;
+      const copy = serv ? { x: serv.x, y: serv.y + serv.w / 2, w: 6, h: 6 } : nUp;
+      const out = ez(part(e.now, 0, 0.08));
+      you = blend(L(from, { R: 3, s: 0.6, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42 }), e.now, -wide);
+      sam = blend(L(copy, { R: 3, s: 0.6, hue: SAM, a: out }), L(nUp, { s: 0.76 - 0.2 * beat, hue: SAM, rim: 0.42 }), e.now, wide);
+    }
+    const leg = [e.one, e.clock, e.month, e.ring, e.phone, e.now].find((v) => v > 0 && v < 1) ?? 0;
+    if (sam) eclipse(behind({ ...sam, seed: 5 }, leg));
+    if (you) eclipse(behind(you, leg));
   }
-  const g0 = (e) => e.year > 0;
+
+
 
   // ---- light under a word
   const words = {};
+  let leaving = false;
   function underWord(t, sy) {
     const el = t.el;
     const on = el.dataset.on || "";
@@ -749,8 +865,13 @@ export function startStage(host, options = {}) {
     const k = value(t.key + ".on");
     if (k <= 0 || w.y == null) return;
     const y = w.y + (t.on ? stageTop(sy) : 0);
+    // it leaves with its word at the top of the screen (parts/veil.js)
+    const seenAt = y - sy;
+    if (seenAt < 140 && seenAt > 0) leaving = true;
+    const top = part(seenAt, 74, 118);
+    if (top <= 0) return;
     const fade = el.closest("[data-part-of]") ? partShown(el.closest("[data-part-of]").dataset.partOf) : 1;
-    thread(value(t.key + ".x0"), y, value(t.key + ".x1"), y, 0.9 * k * fade, 0.42, true);
+    thread(value(t.key + ".x0"), y, value(t.key + ".x1"), y, 0.9 * k * fade * top, 0.42, true);
   }
   const partShown = (p) => (pinned ? value("part." + p) : 1);
 
@@ -842,6 +963,7 @@ export function startStage(host, options = {}) {
   return {
     wake,
     measure,
+    frames: () => frames,
     go,
     value,
     calm,

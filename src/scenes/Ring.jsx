@@ -1,10 +1,9 @@
 // 3 months: the nights leave the calendar and close into the ring. By cycle there is a pattern; the same nights by
 // weekday have none, and the page says so. Both sentences are true of the example's own numbers (lib/example.js).
 import { useEffect, useRef } from "react";
-import Choice from "../parts/Choice.jsx";
 import { touch } from "../lights/stage.js";
 import { hand } from "../lights/hand.js";
-import { CYCLE, NIGHTS, TODAY, WEEKDAYS, WORDS, nightsFor, phaseWord, weekdayOf, wordsOn } from "../lib/example.js";
+import { CYCLE, TODAY, WEEKDAYS, WORDS, nightsFor, phaseWord, weekdayOf, wordsOn } from "../lib/example.js";
 import { get, set, useVisit } from "../lib/store.js";
 
 const angleAt = (el, e) => {
@@ -101,26 +100,20 @@ export default function Ring() {
   const now = day ?? (sort === "weekday" ? null : TODAY);
   const said = sort === "weekday" ? (now ? WEEKDAYS[now - 1] : "Any day of the week") : `Day ${now}. ${phaseWord(now)}. ${wordsOn(now, kept) || "Nothing kept"}`;
 
+  const pick = (k) => set({ sort: k, chose: true, day: null });
   return (
-    <section className="months" aria-labelledby="months">
+    <section className="months" aria-labelledby="months" data-thread="sort" data-on={sort}>
       <h2 id="months" className="span span-months">
         3 months
       </h2>
-      <div className="by">
-        <Choice
-          legend="Sort the nights"
-          name="sort"
-          options={[
-            ["cycle", "By cycle"],
-            ["weekday", "By weekday"],
-          ]}
-          value={sort}
-          onPick={(k) => set({ sort: k, chose: true, day: null })}
-          thread="sort"
-          lift={-1}
-          className="pairs"
-        />
-      </div>
+      <label className="by by-cycle">
+        <input type="radio" name="sort" value="cycle" checked={sort === "cycle"} onChange={() => pick("cycle")} />
+        <span data-word="cycle">By cycle</span>
+      </label>
+      <label className="by by-weekday">
+        <input type="radio" name="sort" value="weekday" checked={sort === "weekday"} onChange={() => pick("weekday")} />
+        <span data-word="weekday">By weekday</span>
+      </label>
       <div
         ref={el}
         className="ring"
@@ -138,15 +131,14 @@ export default function Ring() {
         <Words />
         <span className="pad" aria-hidden="true" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => !drag.current && touch.angle != null && go(500)} />
       </div>
-      <p className={sort === "cycle" ? "say one now" : "say one"}>Your desire has tended to be higher mid-cycle.</p>
-      <div className={sort === "weekday" ? "other now" : "other"}>
-        <p className="say" data-a="sortLine">
-          About the same every day of the week.
-        </p>
+      <div className={sort === "cycle" ? "find find-cycle on" : "find find-cycle"}>
+        <p className="say">Your desire has tended to be higher mid-cycle.</p>
+      </div>
+      <div className={sort === "weekday" ? "find find-weekday on" : "find find-weekday"}>
+        <p className="say">About the same every day of the week.</p>
         <p className="then">When there is no clear pattern, it says so.</p>
       </div>
       <p className="small">An example: three months of nights. Go round the ring to read each day. Without periods, the ring is simply your last 28 nights.</p>
     </section>
   );
 }
-export { NIGHTS };

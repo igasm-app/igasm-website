@@ -57,9 +57,10 @@ export default function Now() {
         </h2>
       </div>
       <div className="leave">
-        <p className="then">{sent ? `Kept at ${sent}.` : "This is now, where you are."}</p>
-        <p className="say">Leave a light on.</p>
-        {!sent && <p className="then">Your invitation arrives before the door opens.</p>}
+        <div>
+          <p className="say">Leave a light on.</p>
+          <p className="then">{sent ? `Kept at ${sent}.` : "Your invitation arrives before the door opens."}</p>
+        </div>
         <Waitlist source="join">
           <p className="small">Just your email, nothing else. Encrypted, never sold, and gone the moment you ask.</p>
         </Waitlist>
