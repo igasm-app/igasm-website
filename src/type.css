@@ -8,6 +8,41 @@
   font-style: normal;
   font-display: swap;
 }
+/* Where web fonts are blocked (Lockdown Mode, some browsers) the system's own serif stands in. Every one of them is wider
+   than ours, so each is set to our width and our height: the clock's numbers stay on the screen and lines break where they
+   should. */
+@font-face {
+  font-family: "Instead Iowan";
+  src: local("IowanOldStyle-Roman"), local("Iowan Old Style Roman");
+  size-adjust: 73%;
+  ascent-override: 135.6%;
+  descent-override: 42.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instead Georgia";
+  src: local("Georgia");
+  size-adjust: 74%;
+  ascent-override: 133.8%;
+  descent-override: 41.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instead Noto";
+  src: local("NotoSerif-Regular"), local("Noto Serif"), local("Droid Serif");
+  size-adjust: 70%;
+  ascent-override: 141.4%;
+  descent-override: 44.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instead Times";
+  src: local("TimesNewRomanPSMT"), local("Times New Roman");
+  size-adjust: 80%;
+  ascent-override: 123.8%;
+  descent-override: 38.8%;
+  line-gap-override: 0%;
+}
 
 :root {
   --cream: #fbead8;
@@ -18,7 +53,7 @@
   --button-ink: #160b07;
   --danger: #ff9a86;
 
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --serif: "Instrument Serif", "Instead Iowan", "Instead Georgia", "Instead Noto", "Instead Times", serif;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --top: env(safe-area-inset-top, 0px);
