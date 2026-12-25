@@ -302,7 +302,7 @@ export function startStage(host, options = {}) {
   // ---------------------------------------------------------------- one frame
   let raf = 0;
   let last = 0;
-  let hidden = false;
+  let hidden = document.hidden; // links are often opened behind the page one is reading
   let dirty = true;
   let painted = null;
   let paintedAt = 0;
@@ -577,6 +577,7 @@ export function startStage(host, options = {}) {
   }
 
   function paint(sy) {
+    if (E.one == null) return; // nobody has looked yet: the first frame measures the journeys, then it paints
     const s = visit.get();
     const still = calm();
     // where the canvas lies: in the page, except while the stage stays put, when it stays with it
@@ -1024,7 +1025,10 @@ export function startStage(host, options = {}) {
       cancelAnimationFrame(raf);
       raf = 0;
       last = 0;
-    } else wake();
+    } else {
+      wake();
+      warmUp();
+    }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onSize);
@@ -1077,18 +1081,28 @@ export function startStage(host, options = {}) {
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", back);
   measure();
-  // every light is made ready while nobody is waiting for it, one at a time
+  // every light is made ready while nobody is waiting for it, one at a time; behind another page it rests, and goes on
+  // when this one is looked at again (onShow)
   const cold = ["eclipse", "thread", "ring", "year", "meet"];
   const later = window.requestIdleCallback || ((f) => setTimeout(f, 120));
-  const ready = () => {
-    if (ended || hidden) return;
-    if (light.warm(cold[0])) {
-      cold.shift();
-      paint(window.scrollY); // the empty draw touched the picture: put it back before anyone sees
-    }
-    if (cold.length) later(ready, { timeout: 900 });
-  };
-  later(ready, { timeout: 1500 });
+  let warming = false;
+  function warmUp(timeout = 1500) {
+    if (warming || ended || hidden || !cold.length) return;
+    warming = true;
+    later(
+      () => {
+        warming = false;
+        if (ended || hidden) return;
+        if (light.warm(cold[0])) {
+          cold.shift();
+          paint(window.scrollY); // the empty draw touched the picture: put it back before anyone sees
+        }
+        warmUp(900);
+      },
+      { timeout },
+    );
+  }
+  warmUp();
 
   return {
     wake,

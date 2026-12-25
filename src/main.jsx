@@ -45,4 +45,5 @@ const enter = () =>
       </Suspense>
     </Safe>,
   );
-requestAnimationFrame(() => setTimeout(enter, 60));
+if (document.hidden) enter(); // opened behind another page: nothing is painted here yet, so it is ready when it is looked at
+else requestAnimationFrame(() => setTimeout(enter, 60));
