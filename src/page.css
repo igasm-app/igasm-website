@@ -1195,8 +1195,13 @@ html:not(.js) .find-weekday {
   gap: calc(var(--u) * 3);
 }
 .app-tabs svg {
-  width: calc(var(--u) * 24);
-  height: calc(var(--u) * 24);
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+  stroke-width: 1.9;
+}
+.app-tabs .full {
+  fill: currentColor;
+  stroke: none;
 }
 .app-tabs .on {
   color: var(--cream);

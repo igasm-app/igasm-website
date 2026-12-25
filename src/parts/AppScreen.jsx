@@ -4,11 +4,37 @@
 import { useEffect, useState } from "react";
 import { longDate } from "../lib/example.js";
 
+// The app's own tab signs, line for line (its assets/tabs, 28 points): the ring with today on it, the days of a month,
+// two eclipses, the land with a light behind it. The first is the chosen one, so it is filled.
 const TABS = [
-  ["Home", <path key="p" d="M12 4.6a7.4 7.4 0 1 0 0 14.8 7.4 7.4 0 0 0 0-14.8Zm0 13.1v0" />],
-  ["Calendar", <path key="p" d="M6.6 5.6h10.8a2 2 0 0 1 2 2v9.8a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2V7.600a2 2 0 0 1 2-2ZM4.600 9.800h14.800M8.400 3.800v3M15.600 3.800v3" />],
-  ["Together", <path key="p" d="M9.300 7a5.200 5.200 0 1 0 0 10.400A5.200 5.200 0 0 0 9.300 7Zm3.200 1.100a5.200 5.200 0 1 1 0 8.200" />],
-  ["Insights", <path key="p" d="M3.800 16.800c3.900 0 4.900-9.200 8.200-9.200s4.300 9.200 8.200 9.200M3.800 19.600h16.400" />],
+  [
+    "Home",
+    <g key="s" className="full">
+      <path d="M23.31 10.488A9.95 9.95 0 1 1 17.512 4.69a4.1 4.1 0 0 0 5.798 5.798Z" />
+      <circle cx="20.364" cy="7.636" r="2.75" />
+    </g>,
+  ],
+  [
+    "Calendar",
+    <g key="s">
+      <path strokeWidth="2.6" d="M5 8h.01M11 8h.01M17 8h.01M23 8h.01M5 14h.01M11 14h.01M23 14h.01M5 20h.01M11 20h.01M17 20h.01M23 20h.01" />
+      <circle strokeWidth="1.75" cx="17" cy="14" r="2.9" />
+    </g>,
+  ],
+  [
+    "Together",
+    <g key="s">
+      <circle cx="10.2" cy="14" r="6.6" />
+      <path d="M17.582 7.479a6.6 6.6 0 1 1 0 13.042" />
+    </g>,
+  ],
+  [
+    "Insights",
+    <g key="s">
+      <path d="M3.4 20.6C7.2 20.1 8.8 13 13.2 13c4.2 0 5.4 5.5 11.4 6.1" />
+      <path d="M14.472 9.816a4.3 4.3 0 1 1 6.725 4.285" />
+    </g>,
+  ],
 ];
 
 export default function AppScreen({ capture }) {
@@ -52,7 +78,7 @@ export default function AppScreen({ capture }) {
         <div className="app-tabs">
           {TABS.map(([name, sign], i) => (
             <span key={name} className={i === 0 ? "on" : undefined}>
-              <svg viewBox="0 0 24 24" width="24" height="24">{sign}</svg>
+              <svg viewBox="0 0 28 28" width="28" height="28">{sign}</svg>
               {name}
             </span>
           ))}
