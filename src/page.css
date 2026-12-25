@@ -121,6 +121,7 @@ h3 {
 
 /* ---- the opening ---- */
 .opening {
+  visibility: hidden; /* until all of it has arrived (App.jsx) */
   min-height: 100vh;
   min-height: 100svh;
   padding: max(9.5svh, 68px) var(--side) max(3.4svh, 22px);

@@ -17,6 +17,8 @@ export default function App() {
       <Controls />
       <main>
         <Opening />
+        {/* the first screen shows itself once all of it has arrived: on a slow line nothing is painted half and then moved */}
+        <style>{".opening{visibility:inherit}"}</style>
         <Night />
         <Month />
         <Ring />

@@ -48,6 +48,8 @@ function firstScreen() {
           return "";
         });
         css = css.replace(/url\([^)]*InstrumentSerif-Regular\.woff2[^)]*\)/g, `url(${face()})`);
+        // the face comes with the words, so there is nothing to wait for: no other face is ever shown in its place
+        css = css.replace(/font-display:\s*swap/g, "font-display:block");
         return out.replace("</head>", `<style>${css}</style></head>`).replace(mark, await rendered());
       },
     },

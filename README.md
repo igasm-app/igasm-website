@@ -35,7 +35,7 @@ Scrolling is time passing. The page is one take that moves from one minute to on
 
 Vite 6 and React 18. No animation library, no smooth scroll library: native scrolling.
 
-- `index.html` is written at build time by the plugin in `vite.config.js`: the whole page's words, its styles and its one typeface are in the file, so the first screen is painted before any script arrives. `src/server.jsx` renders, `src/main.jsx` hydrates.
+- `index.html` is written at build time by the plugin in `vite.config.js`: the whole page's words, its styles and its one typeface are in the file, so the first screen is painted before any script arrives. It shows itself once all of it is there, in its own face: nothing is painted half and then moved. Where web fonts are blocked a system serif stands in, set to our width (`src/type.css`). `src/server.jsx` renders, `src/main.jsx` hydrates.
 - `src/scenes/`: one file for each scene. `src/parts/`: the wordmark, the form, Still and Hide, the app's screen, the footer, and `veil.js` (words leave before they reach the two buttons).
 - `src/lights/`: one WebGL2 canvas for every light on the page. `film.js` the shaders (written from the app's own), `gl.js` the plumbing, `data.js` the nights as small textures, `stage.js` where each light stands at each scroll position. It draws only when something changes, and sleeps when the tab is hidden or no light is on screen. A page opened behind another one begins asleep: it measures, warms up and draws when it is first looked at.
 - `src/lib/example.js`: the example month, cycle and year. Its two sentences are true of its own numbers: days 10 to 16 average 4.17 of 5 against 2.25 for the other days, and every weekday averages 3.0 to 3.3.
