@@ -908,8 +908,12 @@ export function startStage(host, options = {}) {
       const from = ringFoot || nLow;
       const copy = serv ? { x: serv.x, y: serv.y + serv.w / 2, w: 6, h: 6 } : nUp;
       const out = ez(part(e.now, 0, 0.08));
-      you = blend(L(from, { R: 2.2, s: 0.7, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42, run: value("left") }), e.now, -wide);
-      sam = blend(L(copy, { R: 2.2, s: 0.7, a: out }), L(nUp, { s: 0.76 - 0.2 * beat, hue: SAM, rim: 0.42 }), e.now, wide);
+      // it swells to a small eclipse while it is still in the light it comes out of: any smaller, its rim fills it and it
+      // would travel as a dull dot
+      const least = mix(2.2, 9, ez(part(travel(e.now), 0, 0.04)));
+      const bud = (l) => ({ ...l, R: Math.max(l.R, least) });
+      you = bud(blend(L(from, { R: 2.2, s: 0.7, a: out }), L(nLow, { s: 0.82 - 0.2 * beat, rim: 0.42, run: value("left") }), e.now, -wide));
+      sam = bud(blend(L(copy, { R: 2.2, s: 0.7, a: out }), L(nUp, { s: 0.76 - 0.2 * beat, hue: SAM, rim: 0.42 }), e.now, wide));
     }
     const leg = [e.one, e.clock, e.month, e.ring, e.phone, e.now].find((v) => v > 0 && v < 1) ?? 0;
     const near = e.month > 0.5 && e.year <= 0;
