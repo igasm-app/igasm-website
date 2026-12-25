@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { touch } from "../lights/stage.js";
 import { hand } from "../lights/hand.js";
-import { CYCLE, TODAY, WEEKDAYS, WORDS, nightsFor, phaseWord, weekdayOf, wordsOn } from "../lib/example.js";
+import { CYCLE, TODAY, WEEKDAYS, phaseWord, weekdayOf, wordsOn, wordsOnWeekday } from "../lib/example.js";
 import { reach } from "../lib/reach.js";
 import { get, set, useVisit } from "../lib/store.js";
 
@@ -21,11 +21,10 @@ function Words() {
   const kept = useVisit((s) => s.kept) || 4;
   if (sort === "weekday") {
     const wd = day ? day - 1 : null;
-    const nights = wd == null ? [] : nightsFor(new Date(), kept).filter((n) => n.weekday === wd);
     return (
       <div className="in week">
         <p className="name">{wd == null ? "Any day" : WEEKDAYS[wd]}</p>
-        <p className="what">{wd == null ? "of the week" : nights.map((n) => WORDS[n.rating]).join(", ")}</p>
+        <p className="what">{wd == null ? "of the week" : wordsOnWeekday(wd, kept)}</p>
       </div>
     );
   }
@@ -105,7 +104,12 @@ export default function Ring() {
   };
 
   const now = day ?? (sort === "weekday" ? null : TODAY);
-  const said = sort === "weekday" ? (now ? WEEKDAYS[now - 1] : "Any day of the week") : `Day ${now}. ${phaseWord(now)}. ${wordsOn(now, kept) || "Nothing kept"}`;
+  const said =
+    sort === "weekday"
+      ? now
+        ? `${WEEKDAYS[now - 1]}. ${wordsOnWeekday(now - 1, kept)}`
+        : "Any day of the week"
+      : `Day ${now}. ${phaseWord(now)}. ${wordsOn(now, kept) || "Nothing kept"}`;
 
   const pick = (k) => set({ sort: k, chose: true, day: null });
   return (

@@ -73,15 +73,18 @@ export function monthOf(today = new Date()) {
 /** The cycle day of a day `ago` days back (this cycle and the ones before it). */
 export const cycleDay = (ago) => ((((TODAY - 1 - ago) % CYCLE) + CYCLE) % CYCLE) + 1;
 
-/** What the ring says for a day: the words of the nights kept on it, the newest first. */
-export function wordsOn(day, tonight = 4) {
-  const r = NIGHTS[day];
-  if (!r) return "";
-  return r
-    .map((x, back) => (x && !(back === 0 && day > TODAY) ? WORDS[day === TODAY && back === 0 ? tonight : x] : ""))
-    .filter(Boolean)
-    .join(", ");
+/** Nights as words, the oldest first: "Great" / "Great, both times" / "Good, then great" / "Okay, great, okay, good". */
+export function saying(ratings) {
+  const words = ratings.map((r, i) => (i ? WORDS[r].toLowerCase() : WORDS[r]));
+  if (words.length < 2) return words[0] || "";
+  const two = words.length === 2;
+  if (ratings.every((r) => r === ratings[0])) return `${words[0]}, ${two ? "both times" : "every time"}`;
+  return words.join(two ? ", then " : ", ");
 }
+
+/** What the ring says for a day of the cycle, and for a day of the week (0 Monday). */
+export const wordsOn = (day, tonight = 4) => saying(nightsFor(new Date(), tonight).filter((n) => n.day === day).map((n) => n.rating));
+export const wordsOnWeekday = (weekday, tonight = 4) => saying(nightsFor(new Date(), tonight).filter((n) => n.weekday === weekday).map((n) => n.rating));
 
 export const phaseWord = (day) => (day <= PERIOD ? "Period" : day < 12 ? "After your period" : day <= 17 ? "Mid-cycle, estimated" : "Before your period");
 
