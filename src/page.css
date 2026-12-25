@@ -31,11 +31,18 @@ body {
   --clock: min(42vw, 68svh);
   --say: clamp(32px, 3.5vw, 52px);
   --body: clamp(17px, 1.32vw, 20px);
+  --note: 14px;
 }
 @media (min-width: 640px) and (max-width: 899px) {
   :root {
     --say: 42px;
     --body: 19px;
+  }
+}
+/* a desk is read from further away than a phone in the hand */
+@media (min-width: 900px) {
+  :root {
+    --note: clamp(15px, 1.05vw, 17px);
   }
 }
 .say,
@@ -61,7 +68,7 @@ h3 {
 }
 /* Small words are full cream too: only on dark paper and inside a dark disc is there room for --quiet. */
 .small {
-  font-size: 14px;
+  font-size: var(--note);
   line-height: 1.4;
   text-wrap: balance;
 }
@@ -760,7 +767,7 @@ html:not(.js) .find-weekday {
 .mark {
   position: absolute;
   left: var(--side);
-  font-size: 14px;
+  font-size: var(--note);
 }
 .mark.old {
   top: 12px;
@@ -937,6 +944,9 @@ html:not(.js) .find-weekday {
   .day {
     height: clamp(68px, 9.8svh, 112px);
     font-size: clamp(18px, 1.6vw, 24px);
+  }
+  .wd {
+    font-size: var(--note);
   }
 
   .months {
@@ -1243,7 +1253,7 @@ html:not(.js) .find-weekday {
 /* ---- the end ---- */
 .foot {
   padding: 22svh var(--side) max(40px, env(safe-area-inset-bottom));
-  font-size: 15px;
+  font-size: calc(var(--note) + 1px);
 }
 .foot nav > div {
   display: flex;
@@ -1264,7 +1274,7 @@ html:not(.js) .find-weekday {
 }
 .foot p {
   margin-top: 18px;
-  font-size: 14px;
+  font-size: var(--note);
 }
 @media (min-width: 900px) {
   .foot nav {
