@@ -1140,6 +1140,12 @@ html:not(.js) :is(.pass, .more, [data-print]) {
   .thread {
     display: none !important;
   }
+  /* what had dissolved at the top of the screen is there on paper */
+  main *,
+  .foot * {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
   .ask fieldset + fieldset {
     margin-top: 20pt;
   }

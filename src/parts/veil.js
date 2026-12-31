@@ -19,7 +19,8 @@ const soft = (x) => {
   return t * t * (3 - 2 * t);
 };
 
-export function startVeil() {
+/** `blocks`: the words of a page that can be pulled up to the buttons. The first page's are above. */
+export function startVeil(blocks = BLOCKS) {
   if (!("IntersectionObserver" in window)) return () => {};
   const inset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 0;
   const from = FROM + inset;
@@ -57,24 +58,32 @@ export function startVeil() {
         foot.set(e.target, e.target.matches(PIECES) ? "piece" : hangs(e.target));
       } else {
         near.delete(e.target);
-        // gone past the top it stays dark; below the band it is whole
-        const m = e.boundingClientRect.top < from ? "linear-gradient(transparent, transparent)" : "";
+        // gone past the top it stays dark; below the band it is whole, and so is what is not shown at all yet
+        const m = e.boundingClientRect.height && e.boundingClientRect.top < from ? "linear-gradient(transparent, transparent)" : "";
         e.target.style.webkitMaskImage = m;
         e.target.style.maskImage = m;
       }
     }
     ask();
   };
+  // whoever leaps back to the top passes no band: what comes from above it to below it in one step is whole again
+  const back = (all) => {
+    for (const e of all) if (!e.isIntersecting && e.target.style.maskImage) e.target.style.webkitMaskImage = e.target.style.maskImage = "";
+  };
   let eye;
+  let above;
   let tall = 0;
-  const look = () => document.querySelectorAll(BLOCKS).forEach((el) => eye.observe(el));
+  const look = () => document.querySelectorAll(blocks).forEach((el) => (eye.observe(el), above.observe(el)));
   // the observer's band is measured from the bottom of the window, so a new height needs a new observer
   const watch = () => {
     if (window.innerHeight === tall) return ask();
     tall = window.innerHeight;
     eye?.disconnect();
+    above?.disconnect();
     near.clear();
-    eye = new IntersectionObserver(seen, { rootMargin: `40px 0px ${Math.min(0, Math.round(band + 40 - tall))}px 0px` });
+    const low = `${Math.min(0, Math.round(band + 40 - tall))}px`;
+    eye = new IntersectionObserver(seen, { rootMargin: `40px 0px ${low} 0px` });
+    above = new IntersectionObserver(back, { rootMargin: `1000000px 0px ${low} 0px` });
     look();
   };
   watch();
@@ -85,6 +94,7 @@ export function startVeil() {
   window.addEventListener("resize", watch);
   return () => {
     eye.disconnect();
+    above.disconnect();
     more.disconnect();
     window.removeEventListener("scroll", ask);
     window.removeEventListener("resize", watch);

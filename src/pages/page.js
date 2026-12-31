@@ -1,6 +1,7 @@
 // THE ONE SCRIPT of the reading pages (content/, scripts/build-pages.mjs). The words need none of it. It brings the moving sky,
 // Still and Hide in the corner where they are on every page, and the light under the chapter you are in. It keeps nothing and
 // asks nobody for anything.
+import { startVeil } from "../parts/veil.js";
 import { startSky } from "../sky/sky.js";
 import { under } from "./light.js";
 import { code } from "./code.js";
@@ -54,6 +55,9 @@ const sky = startSky();
   });
   ends.forEach((el) => eye.observe(el));
 }
+
+// words on the light dissolve before they reach the two buttons, as on the first page
+startVeil(".name, .lede, .date, .after p, .say p, .say .keys, .foot a, .foot p");
 
 /* ---- where you are ---- */
 {
