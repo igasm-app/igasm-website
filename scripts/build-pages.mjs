@@ -33,14 +33,14 @@ const CONTENT = resolve(process.env.IGASM_CONTENT || join(SITE, "content"));
 
 /** Address, name at the foot, group at the foot, and the second of the gradient at which the page opens: on a phone, on a desk. */
 const PAGES = {
-  privacy: { path: "/privacy/", foot: "Privacy", group: "law", at: "28 10" },
-  "health-data": { path: "/privacy/health-data/", foot: "Consumer Health Data Privacy Policy", group: "law", at: "175 200" },
-  terms: { path: "/terms/", foot: "Terms", group: "law", at: "252 161" },
-  delete: { path: "/delete/", foot: "Delete your account", group: "law", at: "161 25" },
-  support: { path: "/support/", foot: "Support", group: "help", at: "21 12" },
-  safety: { path: "/safety/", foot: "Safety", group: "help", at: "259 61" },
-  desire: { path: "/desire/", foot: "How does your desire work?", group: "read", at: "91 90.5" },
-  patterns: { path: "/patterns/", foot: "How igasm decides a pattern is real", group: "read", at: "287 231" },
+  privacy: { path: "/privacy/", foot: "Privacy", group: "law", at: "582 8" },
+  "health-data": { path: "/privacy/health-data/", foot: "Consumer Health Data Privacy Policy", group: "law", at: "509 198" },
+  terms: { path: "/terms/", foot: "Terms", group: "law", at: "46 365" },
+  delete: { path: "/delete/", foot: "Delete your account", group: "law", at: "173 25" },
+  support: { path: "/support/", foot: "Support", group: "help", at: "476 53" },
+  safety: { path: "/safety/", foot: "Safety", group: "help", at: "198 228" },
+  desire: { path: "/desire/", foot: "How does your desire work?", group: "read", at: "89 97" },
+  patterns: { path: "/patterns/", foot: "How igasm decides a pattern is real", group: "read", at: "25 160" },
 };
 const ORDER = ["read", "help", "law"];
 /** Other names a file may come with. */

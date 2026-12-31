@@ -33,6 +33,7 @@ html {
   --read: #e5d6c5;
   --side: max(clamp(20px, 5.4vw, 88px), env(safe-area-inset-left), env(safe-area-inset-right), calc((100vw - 1420px) / 2));
   --halo: 0 0 5px rgba(12, 5, 3, 0.75), 0 0 9px rgba(12, 5, 3, 0.75), 0 0 16px rgba(12, 5, 3, 0.75);
+  --halo-large: 0 0 0.07em rgba(12, 5, 3, 0.5), 0 0 0.2em rgba(12, 5, 3, 0.42);
   --column: 32rem;
 }
 body {
@@ -82,6 +83,7 @@ html:not(.js) .sky,
   font: 400 32px/44px var(--serif);
   letter-spacing: -0.02em;
   text-decoration: none;
+  text-shadow: var(--halo);
 }
 .name {
   align-self: end;
@@ -95,6 +97,7 @@ html:not(.js) .sky,
   text-wrap: balance;
   overflow-wrap: break-word;
   hyphens: auto;
+  text-shadow: var(--halo-large);
 }
 .name.long {
   font-size: min(clamp(2.9rem, 14.4vw, 4.3rem), 18.6vw, 92px);
@@ -553,6 +556,9 @@ html:not(.js) .sky,
 .after p + p {
   margin-top: 0.8rem;
 }
+.after a {
+  white-space: nowrap;
+}
 .alone + .foot {
   min-height: 22svh;
 }
@@ -563,6 +569,7 @@ html:not(.js) .sky,
   display: block;
   min-height: 0;
   padding-bottom: 5.4rem;
+  overflow: hidden; /* the light of the discs reaches further than a phone */
   isolation: isolate;
 }
 .bed .name {
@@ -1032,6 +1039,7 @@ html:not(.js) :is(.pass, .more, [data-print]) {
     --paper: #fff;
     --hair: #bbb;
     --halo: none;
+    --halo-large: none;
   }
   html {
     font-size: 10.5pt;

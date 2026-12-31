@@ -27,13 +27,13 @@ const SURE = { strong: "Well supported.", moderate: "Fairly well supported.", mi
 
 /** The sets, in the order a cycle runs, then those for other bodies. `at` is the moment of the sky, on a phone and on a desk. */
 const GROUPS = [
-  { group: "menstrual", slug: "your-period", at: "112 200", lede: "Comfort, protection and pain during a period, and when pain is worth raising with a clinician." },
-  { group: "follicular", slug: "after-your-period", at: "28 25", lede: "The days after a period, when many people notice desire building, and plenty notice no change at all." },
-  { group: "ovulatory", slug: "mid-cycle", at: "175 10", lede: "Desire in the middle of the cycle on average, why that is only ever an estimate, and the one-sided twinge some people feel." },
-  { group: "luteal", slug: "before-your-period", at: "252 161", lede: "The days before a period: a common dip in desire, lighter sleep, a tender chest, and a mood that repeats." },
-  { group: "any", slug: "any-day", at: "21 12", lede: "What holds on every day of the month, for every body: desire that answers, pain, pleasure, lube and drinks." },
-  { group: "hormonal", slug: "hormonal-methods", at: "259 61", lede: "On the pill, patch, ring, implant, injection or a hormonal IUD: why the names of a cycle stop fitting, and what to watch." },
-  { group: "perimenopause", slug: "changing-rhythm", at: "49 231", lede: "Perimenopause and a changing rhythm: dryness, desire, and bleeding that deserves a check." },
+  { group: "menstrual", slug: "your-period", at: "582 198", lede: "Comfort, protection and pain during a period, and when pain is worth raising with a clinician." },
+  { group: "follicular", slug: "after-your-period", at: "46 53", lede: "The days after a period, when many people notice desire building, and plenty notice no change at all." },
+  { group: "ovulatory", slug: "mid-cycle", at: "476 8", lede: "Desire in the middle of the cycle on average, why that is only ever an estimate, and the one-sided twinge some people feel." },
+  { group: "luteal", slug: "before-your-period", at: "173 25", lede: "The days before a period: a common dip in desire, lighter sleep, a tender chest, and a mood that repeats." },
+  { group: "any", slug: "any-day", at: "198 509", lede: "What holds on every day of the month, for every body: desire that answers, pain, pleasure, lube and drinks." },
+  { group: "hormonal", slug: "hormonal-methods", at: "89 97", lede: "On the pill, patch, ring, implant, injection or a hormonal IUD: why the names of a cycle stop fitting, and what to watch." },
+  { group: "perimenopause", slug: "changing-rhythm", at: "25 228", lede: "Perimenopause and a changing rhythm: dryness, desire, and bleeding that deserves a check." },
 ];
 const CYCLE = new Set(["menstrual", "follicular", "ovulatory", "luteal"]);
 const BULL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6710244/";
@@ -66,7 +66,7 @@ for (const g of GROUPS) {
 
 page(
   "worth-knowing",
-  { at: "126 124" },
+  { at: "476 159" },
   "# Things worth knowing",
   "Six well described findings about desire and cycles, each with its source. They are about people in general, never about you in particular.",
   `Last updated ${UPDATED}.`,
@@ -77,7 +77,7 @@ if (LEARN_CARDS.length !== 6) throw new Error("things worth knowing: the lede sa
 
 page(
   "before-your-appointment",
-  { at: "287 90.5", layout: "tool", class: "lines" },
+  { at: "20 22", layout: "tool", class: "lines" },
   "# Before your appointment",
   "One page to fill in before you talk to a clinician about sex, pain or your cycle. Print it, and take it with you.",
   `Last updated ${UPDATED}.`,
@@ -109,7 +109,7 @@ page(
 
 page(
   "cycle-length",
-  { at: "231 215", layout: "tool", script: "cycles" },
+  { at: "198 60", layout: "tool", script: "cycles" },
   "# Your cycle length",
   "Enter the first day of your last few periods and see how long each cycle ran.",
   `Last updated ${UPDATED}.`,
@@ -125,7 +125,7 @@ const door = (href, title, about) => `- [${title}](${href}) ${about}`;
 const sets = (list) => list.map((g) => door(`/learn/${g.slug}/`, GROUP_TITLE[g.group], g.lede)).join("\n");
 page(
   "index",
-  { at: "126 90.5", layout: "tool" },
+  { at: "510 365", layout: "tool" },
   "# Learn",
   "Short answers about intimacy, desire and comfort. Each says how sure it is, and where it comes from.",
   `Last updated ${UPDATED}.`,

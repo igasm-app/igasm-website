@@ -1,5 +1,5 @@
 ---
-at: 175 10
+at: 476 8
 ---
 <!-- Written by scripts/build-learn.mjs from the app's own files. Change the words there. -->
 # Mid-cycle (estimated)
