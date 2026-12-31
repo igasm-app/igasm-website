@@ -1,0 +1,793 @@
+/* THE BOOK: every page of igasm.in that is read (content/, set by scripts/build-pages.mjs). Stands on src/type.css.
+
+   A page opens in the light: its name on the bare moving gradient. Then a straight dark edge, and behind that edge the light
+   goes out: the words lie on paper. At the end the paper ends too and the light is there again, with every other page.
+   Nothing lies on the gradient but words, and small ones wear their own soft dark halo, as in the app.
+
+   1rem is the size of what is read: 17 on a phone, or what the person chose for all text in iOS; 19 on anything larger. */
+html {
+  font-size: 106.25%;
+  scroll-padding-top: 0;
+}
+@media (min-width: 40em) {
+  html {
+    font-size: 118.75%;
+  }
+}
+@supports (font: -apple-system-body) {
+  @media (hover: none) and (pointer: coarse) and (max-width: 40em) {
+    html {
+      font: -apple-system-body;
+    }
+  }
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+:root {
+  --read: #e5d6c5;
+  --side: max(clamp(20px, 5.4vw, 88px), env(safe-area-inset-left), env(safe-area-inset-right), calc((100vw - 1420px) / 2));
+  --halo: 0 0 5px rgba(12, 5, 3, 0.75), 0 0 9px rgba(12, 5, 3, 0.75), 0 0 16px rgba(12, 5, 3, 0.75);
+  --column: 32rem;
+}
+body {
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--cream);
+}
+
+/* ---- the sky ---- */
+.sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.sky.up canvas {
+  opacity: 1;
+}
+/* without a script, or where the light cannot be drawn: one still of the same gradient */
+html:not(.js) .sky,
+.no-light .sky {
+  background: #000 url(/sky.webp) center top / cover no-repeat;
+}
+
+/* ---- where a page begins ---- */
+.head {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 58vh;
+  min-height: 58svh;
+  padding: calc(var(--top) + 9px) var(--side) 1.9rem;
+}
+.home {
+  justify-self: start;
+  padding-right: 14px;
+  font: 400 32px/44px var(--serif);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.name {
+  align-self: end;
+  max-width: 9.6em;
+  padding-top: 2.6rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: min(clamp(3.4rem, 17.6vw, 4.9rem), 21.5vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.name.long {
+  font-size: min(clamp(2.9rem, 14.4vw, 4.3rem), 18.6vw, 92px);
+}
+.lede {
+  max-width: 24em;
+  margin-top: 1.05rem;
+  font-size: 1.16rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+  text-shadow: var(--halo);
+}
+.date {
+  max-width: 30em;
+  margin-top: 0.7rem;
+  font-size: 0.89rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  text-shadow: var(--halo);
+}
+
+/* ---- the paper ---- */
+.paper {
+  position: relative;
+  padding: 3.4rem var(--side) 5.4rem;
+  background: var(--paper);
+  color: var(--read);
+}
+.words {
+  max-width: var(--column);
+}
+.paper h2 {
+  position: relative;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: min(2.1rem, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.014em;
+  color: var(--cream);
+  text-wrap: balance;
+  break-after: avoid;
+}
+.paper h3 {
+  margin-top: 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cream);
+  text-wrap: balance;
+  break-after: avoid;
+}
+.paper h3 + * {
+  margin-top: 0.3rem;
+}
+.paper :is(p, li, td, blockquote) {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  hanging-punctuation: first;
+}
+.paper p + :is(p, ul, ol, table),
+.paper :is(ul, ol, table, blockquote) + :is(p, ul, ol),
+.paper table + p {
+  margin-top: 0.92rem;
+}
+.paper strong {
+  font-weight: 600;
+  color: var(--cream);
+}
+.paper em {
+  font-style: normal;
+  color: var(--cream);
+}
+.paper a {
+  color: var(--cream);
+}
+
+/* the short version, for those who read nothing else */
+.short .words {
+  margin-top: 1.15rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--cream);
+  max-width: calc(var(--column) + 2rem);
+}
+.short h3 {
+  margin-top: 1.7rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: min(1.46rem, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.006em;
+}
+.short h3:first-child {
+  margin-top: 0;
+}
+.short h3 + * {
+  margin-top: 0.36rem;
+}
+.before + .part,
+.short + .whole {
+  margin-top: 4.2rem;
+}
+
+/* a chapter */
+.whole section {
+  scroll-margin-top: calc(var(--top) + 72px);
+}
+.whole section + section {
+  margin-top: 3.9rem;
+}
+.whole h2 + * {
+  margin-top: 1rem;
+}
+.whole h2 .n {
+  margin-right: 0.18em;
+}
+
+/* lists: the mark hangs in the margin, so the words keep their edge */
+.paper :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.paper li {
+  position: relative;
+}
+.paper li + li {
+  margin-top: 0.62rem;
+}
+.paper .named > li + li {
+  margin-top: 0.92rem;
+}
+.paper ul:not(.named) > li {
+  padding-left: 1.05rem;
+}
+.paper ul:not(.named) > li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: 0.12rem;
+  width: 0.24rem;
+  height: 0.24rem;
+  border-radius: 50%;
+  background: rgba(251, 234, 216, 0.5);
+}
+.paper ol {
+  counter-reset: step;
+}
+.paper ol > li {
+  counter-increment: step;
+  padding-left: 1.6rem;
+}
+.paper ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
+/* where a sentence comes from, and how sure it is */
+.paper .from {
+  margin-top: 0.55rem;
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: #c9bbab;
+}
+.paper .from a {
+  color: inherit;
+}
+
+/* a table is a table where there is room, and a list of its rows on a phone */
+.paper table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.paper :is(th, td) {
+  padding: 0.7rem 1.1rem 0.7rem 0;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.paper th {
+  border-top: 0;
+  color: var(--cream);
+  font-weight: 600;
+}
+.paper td:first-child {
+  color: var(--cream);
+}
+@media (max-width: 39.99em) {
+  .paper table,
+  .paper table :is(tbody, tr, td) {
+    display: block;
+  }
+  .paper thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .paper tr {
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--hair);
+  }
+  .paper td {
+    padding: 0;
+    border: 0;
+  }
+  .paper td:first-child {
+    font-weight: 600;
+  }
+  .paper td + td {
+    margin-top: 0.35rem;
+  }
+  .paper td + td::before {
+    content: attr(data-of) ": ";
+    color: #c9bbab;
+  }
+}
+
+/* ---- the chapters, to jump to ---- */
+.chapters {
+  position: relative;
+  margin-bottom: 3.4rem;
+}
+.chapters li + li {
+  margin: 0 !important;
+}
+.chapters li {
+  padding: 0 !important;
+}
+.chapters li::before {
+  content: none !important;
+}
+.chapters a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.3rem 0;
+  font-family: var(--serif);
+  font-size: min(1.32rem, 30px);
+  line-height: 1.16;
+  letter-spacing: -0.004em;
+  text-decoration: none;
+}
+.chapters .n {
+  flex: none;
+  width: 1.95rem;
+}
+/* a thread of light under a word: what is chosen, or where you are (src/pages/light.js draws it) */
+.thread {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* ---- the running head of a phone: the chapter you are in, and the words go out under it ---- */
+.run {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: calc(var(--top) + 76px);
+  padding: calc(max(10px, var(--top))) var(--side) 0;
+  background: linear-gradient(var(--paper) 74%, rgba(11, 7, 6, 0));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+.reading .run {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease;
+}
+.run a {
+  display: block;
+  max-width: calc(100% - 96px);
+  overflow: hidden;
+  font: 400 20px/44px var(--serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  color: var(--cream);
+  pointer-events: auto;
+}
+
+/* ---- Still and Hide, as on the home page ---- */
+.controls {
+  position: fixed;
+  z-index: 10;
+  top: max(10px, var(--top));
+  right: max(calc(var(--side) - 16px), env(safe-area-inset-right));
+  display: flex;
+  border-radius: 22px;
+  background: var(--paper);
+}
+.controls button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 22px;
+}
+.controls .still {
+  padding-right: 8px;
+  color: var(--quiet);
+}
+.controls .still.on {
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+.controls .still[hidden] {
+  display: none;
+}
+.is-hidden body > :is(main, .foot, .run) {
+  visibility: hidden !important;
+}
+
+/* ---- the end: the light again, and every other page ---- */
+.foot {
+  display: grid;
+  align-content: end;
+  min-height: 52vh;
+  min-height: 52svh;
+  padding: 4rem var(--side) calc(1.7rem + env(safe-area-inset-bottom, 0px));
+  font-size: min(0.94rem, 26px);
+  line-height: 1.5;
+  text-shadow: var(--halo);
+}
+.foot nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+.foot a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.foot a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.foot p {
+  max-width: 34em;
+  margin-top: 1.2rem;
+  font-size: 0.86rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .foot a:hover,
+  .home:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* ---- a key: the one thing to press on a page ---- */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.5rem 1.8rem;
+  border-radius: 28px;
+  background: var(--button);
+  color: var(--button-ink) !important;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none;
+  transition: transform 120ms var(--out), background-color 160ms ease;
+}
+.key:active {
+  transform: scale(0.97);
+}
+.key:focus-visible {
+  border-radius: 28px;
+}
+.quiet-key {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(251, 234, 216, 0.4);
+  text-underline-offset: 0.22em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .key:hover {
+    background: #fffaf3;
+  }
+  .quiet-key:hover {
+    text-decoration-color: currentColor;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ---- a page that is only light: 404 ---- */
+.alone {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 78vh;
+  min-height: 78svh;
+  padding: calc(var(--top) + 9px) var(--side) 0;
+}
+.after {
+  max-width: 24em;
+  margin-top: 1.05rem;
+  font-size: 1.16rem;
+  line-height: 1.45;
+  text-shadow: var(--halo);
+}
+.after p + p {
+  margin-top: 0.8rem;
+}
+.alone + .foot {
+  min-height: 22svh;
+}
+
+/* ---- wider than a phone ---- */
+@media (min-width: 40em) {
+  .paper {
+    padding-block: 4.6rem 7rem;
+  }
+  .paper h2 {
+    font-size: min(2.35rem, 60px);
+  }
+  .short .words {
+    font-size: 1.28rem;
+    line-height: 1.44;
+  }
+  .short + .whole {
+    margin-top: 5.6rem;
+  }
+  .whole section + section {
+    margin-top: 4.8rem;
+  }
+}
+
+/* ---- a desk: names in the left margin, words in one column ---- */
+@media (min-width: 62em) {
+  .head,
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, var(--column)) minmax(0, 1.7fr);
+  }
+  .head {
+    align-content: normal;
+    padding-bottom: 2.9rem;
+  }
+  .home,
+  .name {
+    grid-column: 1 / -1;
+  }
+  .home {
+    font-size: 36px;
+  }
+  .name {
+    max-width: 9em;
+    font-size: min(8.6vw, 7.2rem, 176px);
+    line-height: 0.93;
+  }
+  .name.long {
+    max-width: 10.5em;
+    font-size: min(6.9vw, 5.7rem, 150px);
+  }
+  .lede {
+    grid-column: 2;
+    grid-row: 3;
+    margin-top: 1.9rem;
+    font-size: 1.28rem;
+    line-height: 1.4;
+  }
+  .date {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 1.9rem;
+    max-width: 17em;
+    padding-top: 0.32rem;
+  }
+  .paper {
+    padding-block: 5.6rem 8.4rem;
+  }
+  .words {
+    grid-column: 2;
+  }
+  .part > h2 {
+    grid-column: 1;
+    max-width: 8em;
+  }
+  .short .words {
+    margin-top: 0.1rem;
+    max-width: none;
+  }
+  .short + .whole {
+    margin-top: 7.6rem;
+  }
+  .whole section {
+    scroll-margin-top: 4.4rem;
+  }
+  .whole section + section {
+    margin-top: 5.4rem;
+  }
+  .whole h2 .n {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.42em;
+  }
+  .chapters {
+    position: sticky;
+    top: 4.4rem;
+    align-self: start;
+    grid-column: 1;
+    max-width: 19rem;
+    margin: 0;
+  }
+  .chapters a {
+    min-height: 0;
+    padding: 0.36rem 0;
+    font-size: min(1.16rem, 30px);
+  }
+  .run {
+    display: none;
+  }
+  .foot {
+    min-height: 56svh;
+    padding-bottom: 2.4rem;
+  }
+  .foot nav {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .foot nav > div:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+  .foot nav > div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+/* a low window has no room for a list that stands still */
+@media (min-width: 62em) and (max-height: 40em) {
+  .chapters {
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --read: #fbead8;
+    --hair: rgba(255, 236, 214, 0.4);
+  }
+  .paper .from,
+  .controls .still {
+    color: var(--cream);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky canvas {
+    transition-duration: 300ms;
+  }
+}
+
+/* ---- on white paper, for those who print ---- */
+@media print {
+  @page {
+    margin: 20mm 22mm 18mm;
+  }
+  :root {
+    --read: #111;
+    --cream: #000;
+    --paper: #fff;
+    --hair: #bbb;
+    --halo: none;
+  }
+  html {
+    font-size: 10.5pt;
+    background: #fff;
+    color-scheme: light;
+  }
+  body {
+    color: #111;
+    line-height: 1.5;
+  }
+  .sky,
+  .controls,
+  .run,
+  .home,
+  .chapters,
+  .foot nav,
+  .no-print {
+    display: none !important;
+  }
+  .head,
+  .part {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .name,
+  .name.long {
+    max-width: none;
+    padding: 0;
+    font-size: 34pt;
+  }
+  .lede {
+    max-width: none;
+    margin-top: 6pt;
+    font-size: 12.5pt;
+  }
+  .date {
+    max-width: none;
+    margin-top: 5pt;
+    padding: 0;
+    font-size: 9pt;
+  }
+  .paper {
+    padding: 0;
+    margin-top: 20pt;
+    background: none;
+  }
+  .words,
+  .short .words {
+    max-width: none;
+  }
+  .paper h2 {
+    font-size: 18pt;
+  }
+  .short .words {
+    margin-top: 6pt;
+    font-size: 11.5pt;
+    line-height: 1.45;
+  }
+  .short h3 {
+    margin-top: 9pt;
+    font-size: 13pt;
+  }
+  .short + .whole,
+  .whole section + section {
+    margin-top: 20pt;
+  }
+  .whole h2 + * {
+    margin-top: 5pt;
+  }
+  .whole h2 .n {
+    position: static;
+    margin-right: 0.18em;
+  }
+  .paper :is(p, li) {
+    orphans: 3;
+    widows: 3;
+  }
+  .paper li,
+  .paper tr {
+    break-inside: avoid;
+  }
+  .paper .from {
+    color: #333;
+    font-size: 9pt;
+  }
+  /* a link on paper is only words, so the ones that lead away say where */
+  .paper a[href^="https://"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+  .foot {
+    display: block;
+    min-height: 0;
+    padding: 18pt 0 0;
+  }
+  .foot p {
+    max-width: none;
+    margin: 0;
+    font-size: 8.5pt;
+  }
+}
