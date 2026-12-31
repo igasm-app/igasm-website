@@ -265,6 +265,32 @@ html:not(.js) .sky,
   color: inherit;
 }
 
+/* a list of doors: where it leads, large, and what is behind it */
+.paper .doors > li {
+  padding: 0 !important;
+}
+.paper .doors > li::before {
+  content: none !important;
+}
+.paper .doors > li + li {
+  margin-top: 1.5rem;
+}
+.paper .doors a {
+  display: block;
+  font: 400 min(1.7rem, 38px) / 1.12 var(--serif);
+  letter-spacing: -0.008em;
+  text-decoration-color: transparent;
+}
+.paper .doors span {
+  display: block;
+  margin-top: 0.3rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .paper .doors a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 /* a table is a table where there is room, and a list of its rows on a phone */
 .paper table {
   width: 100%;
@@ -531,6 +557,288 @@ html:not(.js) .sky,
   min-height: 22svh;
 }
 
+/* ---- the page of a code: two warm discs under one lit sheet (src/pages/code.js draws them) ---- */
+.bed .head {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding-bottom: 5.4rem;
+  isolation: isolate;
+}
+.bed .name {
+  max-width: 7.4em;
+  padding-top: 0.7rem;
+  font-size: min(13.6vw, 4.2rem, 76px);
+}
+.bed :is(.pair, .sheet) {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+.bed .lit :is(.pair, .sheet) {
+  opacity: 1;
+}
+.letters {
+  --r: min(21.6vw, 104px);
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.letters[disabled] {
+  cursor: default;
+}
+.letters:focus-visible {
+  outline: 0;
+}
+.letters:focus-visible .four {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+.disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  border-radius: 50%;
+}
+.disc + .disc {
+  --r: min(19.6vw, 94px);
+  margin: calc(var(--r) * 0.3) 0 0 calc(var(--r) * -0.06);
+}
+.four {
+  font-family: var(--serif);
+  font-size: calc(var(--r) * 0.672);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  margin-right: -0.03em;
+  white-space: nowrap;
+}
+/* one code on one line, though the two never lie at the same height */
+.letters .disc + .disc .four {
+  font-size: calc(var(--r) * 0.74);
+  transform: translateY(calc(var(--r) * -0.198));
+}
+/* where the light cannot be drawn the two are there all the same, plain and warm */
+.no-light .disc,
+html:not(.js) .disc {
+  background: #4a1113;
+}
+.say {
+  max-width: 24.5em;
+  margin-top: 5.7rem;
+  line-height: 1.5;
+}
+.say p + *,
+.say .keys {
+  margin-top: 0.8rem;
+}
+.say .keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.4rem;
+}
+.say .hint {
+  margin-top: 0.9rem;
+}
+.say .said {
+  min-height: 1.5em;
+}
+.code:not([data-state="code"]) .with,
+.code:not([data-state="wrong"]) .wrong,
+.code:not([data-state="none"]) .none,
+.code.is-out .early,
+.code:not(.is-out) .out {
+  display: none;
+}
+
+/* ---- three questions (/desire): words to choose from, and a light under the one that is chosen ---- */
+.ask {
+  position: relative;
+}
+.ask fieldset {
+  position: relative;
+  scroll-margin-top: calc(var(--top) + 72px);
+}
+.ask fieldset + fieldset {
+  margin-top: 4.6rem;
+}
+.ask legend {
+  padding: 0;
+}
+.ask .which {
+  display: block;
+  font-size: 0.89rem;
+  color: #c9bbab;
+}
+.ask .q {
+  display: block;
+  margin-top: 0.5rem;
+  font: 400 min(2.1rem, 46px) / 1.08 var(--serif);
+  letter-spacing: -0.014em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.ask label {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0.62rem 0;
+  font: 400 min(1.55rem, 36px) / 1.14 var(--serif);
+  letter-spacing: -0.006em;
+  color: rgba(251, 234, 216, 0.78);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ask legend + label {
+  margin-top: 0.9rem;
+}
+.ask label span {
+  transition: color 160ms ease;
+}
+.ask input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ask input:checked + span {
+  color: var(--cream);
+}
+html:not(.js) .ask input:checked + span,
+.no-thread .ask input:checked + span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.24em;
+}
+.ask input:focus-visible + span {
+  outline: 2px solid var(--cream);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask label:hover span {
+    color: var(--cream);
+  }
+}
+.found {
+  margin-top: 4.6rem;
+}
+.found > * {
+  display: none;
+}
+.found h2 {
+  font-size: min(3.1rem, 72px) !important;
+  line-height: 1;
+}
+.found h2 + p {
+  margin-top: 0.9rem;
+  font-size: 1.16rem;
+  line-height: 1.46;
+  color: var(--cream);
+}
+.js .ask[data-found="own"] .own,
+.js .ask[data-found="close"] .close,
+.js .ask[data-found="both"] .both {
+  display: block;
+}
+.js .ask:not([data-found=""]) :is(.then, .said) {
+  display: flex;
+}
+.found .then {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.7rem;
+}
+.found .said {
+  min-height: 1.6em;
+  margin-top: 0.6rem;
+  font-size: 0.89rem;
+}
+/* without a script the browser itself counts: two of the three, or both ways */
+@supports selector(:has(a)) {
+  html:not(.js) .ask:has([name="q1"]:checked):has([name="q2"]:checked):has([name="q3"]:checked) :is(.both, .then) {
+    display: flow-root;
+  }
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q2"][value="own"]:checked):has([name="q3"]:checked) .own,
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q3"][value="own"]:checked):has([name="q2"]:checked) .own,
+  html:not(.js) .ask:has([name="q2"][value="own"]:checked):has([name="q3"][value="own"]:checked):has([name="q1"]:checked) .own,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q2"][value="close"]:checked):has([name="q3"]:checked) .close,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q3"][value="close"]:checked):has([name="q2"]:checked) .close,
+  html:not(.js) .ask:has([name="q2"][value="close"]:checked):has([name="q3"][value="close"]:checked):has([name="q1"]:checked) .close {
+    display: block;
+  }
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q2"][value="own"]:checked) .both,
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q3"][value="own"]:checked) .both,
+  html:not(.js) .ask:has([name="q2"][value="own"]:checked):has([name="q3"][value="own"]:checked) .both,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q2"][value="close"]:checked) .both,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q3"][value="close"]:checked) .both,
+  html:not(.js) .ask:has([name="q2"][value="close"]:checked):has([name="q3"][value="close"]:checked) .both {
+    display: none;
+  }
+}
+html:not(.js) :is(.pass, .more, [data-print]) {
+  display: none;
+}
+
+/* ---- the days of /learn/cycle-length: words on a line that lights up while it has the keyboard ---- */
+.days .rows p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 60px;
+  margin: 0;
+  border-bottom: 1px solid var(--hair);
+  transition: border-color 160ms ease;
+}
+.days .rows p:focus-within {
+  border-color: var(--cream);
+}
+.days input {
+  min-width: 9.4em;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  text-align: right;
+  color: var(--cream);
+  color-scheme: dark;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.days input::-webkit-date-and-time-value {
+  text-align: right;
+}
+.days .more {
+  margin-top: 0.5rem;
+}
+.days .ran {
+  margin-top: 1.8rem;
+  font: 400 min(2.1rem, 48px) / 1.08 var(--serif);
+  letter-spacing: -0.014em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.days .ran:empty {
+  display: none;
+}
+.days .so {
+  margin-top: 0.6rem;
+}
+
 /* ---- wider than a phone ---- */
 @media (min-width: 40em) {
   .paper {
@@ -654,6 +962,42 @@ html:not(.js) .sky,
     grid-column: 1 / -1;
   }
 }
+@media (min-width: 62em) {
+  .bed .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    column-gap: 3rem;
+    padding-bottom: 7rem;
+  }
+  .bed .code {
+    display: contents;
+  }
+  .bed .name {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    padding: 0 0 4.6rem;
+    font-size: min(7.6vw, 7rem, 168px);
+  }
+  .bed .letters {
+    --r: min(11.6vw, 11.2rem, 25vh);
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    width: auto;
+    margin: 0 3vw 0 0;
+  }
+  .bed .disc + .disc {
+    --r: min(10.4vw, 10rem, 22.4vh);
+  }
+  .bed .say {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 26em;
+    margin-top: 2.2rem;
+  }
+}
 /* a low window has no room for a list that stands still */
 @media (min-width: 62em) and (max-height: 40em) {
   .chapters {
@@ -699,12 +1043,16 @@ html:not(.js) .sky,
     line-height: 1.5;
   }
   .sky,
+  .pair,
+  .sheet,
   .controls,
   .run,
   .home,
   .chapters,
   .foot nav,
-  .no-print {
+  .no-print,
+  .keys,
+  .days {
     display: none !important;
   }
   .head,
@@ -773,6 +1121,13 @@ html:not(.js) .sky,
   .paper .from {
     color: #333;
     font-size: 9pt;
+  }
+  /* a page to fill in: room to write under every line */
+  .lines li::after {
+    content: "";
+    display: block;
+    height: 8.5mm;
+    border-bottom: 0.4pt solid #888;
   }
   /* a link on paper is only words, so the ones that lead away say where */
   .paper a[href^="https://"]::after {

@@ -1,3 +1,4 @@
+/* global __SAFETY__ -- true once content/safety.md is there (vite.config.js) */
 export default function Foot() {
   return (
     <footer className="foot">
@@ -8,6 +9,7 @@ export default function Foot() {
         </div>
         <div>
           <a href="/support/">Support</a>
+          {__SAFETY__ && <a href="/safety/">Safety</a>}
           <a href="https://www.instagram.com/igasmapp" target="_blank" rel="noopener noreferrer">
             Instagram
           </a>
@@ -17,7 +19,7 @@ export default function Foot() {
           <a href="/privacy/">Privacy</a>
           <a href="/terms/">Terms</a>
           <a href="/delete/">Delete your account</a>
-          <a href="/privacy/#consumer-health-data">Consumer Health Data Privacy Policy</a>
+          <a href="/privacy/health-data/">Consumer Health Data Privacy Policy</a>
         </div>
       </nav>
       <p>Informational wellness, never a diagnosis. For adults, 18 and over. igasm by Venex Labs, 2026.</p>

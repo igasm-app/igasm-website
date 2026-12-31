@@ -9,7 +9,7 @@ export const VERT = `#version 300 es
 in vec2 a; out vec2 p; uniform vec2 uView; uniform vec2 uOrg; uniform vec4 uBox;
 void main(){ p=uBox.xy+a*uBox.zw; vec2 c=(p-uOrg)/uView*2.-1.; gl_Position=vec4(c.x,-c.y,0.,1.); }`;
 
-const FILM = `#version 300 es
+export const FILM = `#version 300 es
 precision highp float; in vec2 p; out vec4 o; uniform vec4 uBox; uniform float uT; uniform float uA;
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }

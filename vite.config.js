@@ -1,11 +1,13 @@
 import { build, defineConfig } from "vite";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { setPages, writePages } from "./scripts/build-pages.mjs";
 
 const here = (p) => resolve(import.meta.dirname, p);
+/** The foot of the first page names /safety once that page has its text. */
+const define = { __SAFETY__: JSON.stringify(existsSync(here("content/safety.md"))) };
 
 /**
  * The home page is written into index.html when the site is built: its words (src/server.jsx), its styles and its one
@@ -24,6 +26,7 @@ function firstScreen() {
       cacheDir: here(".vite/cache"),
       logLevel: "error",
       plugins: [react()],
+      define,
       css: { postcss: { plugins: [] } },
       build: { ssr: here("src/server.jsx"), write: false },
     });
@@ -84,6 +87,7 @@ function readingPages() {
 export default defineConfig({
   base: "./",
   plugins: [react(), firstScreen(), readingPages()],
+  define,
   // node_modules may be shared between worktrees, so the cache lives here (git-ignored).
   cacheDir: ".vite/cache",
   // Pin PostCSS here so a stray postcss.config above the repo (e.g. in the home folder) is never picked up.

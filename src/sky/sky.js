@@ -14,7 +14,8 @@ export function startSky() {
   const canvas = document.createElement("canvas");
   const none = () => (canvas.remove(), root.classList.add("no-light"));
   let light = null;
-  let seconds = +root.dataset.at || 10;
+  const [phone, desk = phone] = (root.dataset.at || "10").split(" ").map(Number);
+  let seconds = innerWidth < 760 ? phone : desk;
   let wide = 0;
   let high = 0;
   let raf = 0;

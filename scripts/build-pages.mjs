@@ -14,7 +14,9 @@
 //   ## The short version             set large, before everything else
 //   ## 1. Who we are {#who}          a chapter: its number hangs in the margin, {#who} is its address when it needs a fixed one
 //   ### a smaller heading, paragraphs, lists, tables, **strong**, [links](/terms/)
-// At the top there may be settings between two lines of ---: path, at (the moment of the sky), about (for search), share.
+//   - [A page](/learn/) and a sentence about it: a list of nothing but these becomes a list of doors.
+// At the top there may be settings between two lines of ---: path, at (the moment of the sky, on a phone and on a desk),
+// about (for search), share, class.
 //
 // The build stops at: a dash longer than a hyphen, a link to a page or a chapter that is not there, a link that is not
 // https, markup that is not markdown, a [FOUNDER: ...] inside a sentence. A [FOUNDER: ...] on a line of its own is left out
@@ -27,20 +29,22 @@ import { build, transformWithEsbuild } from "vite";
 import { STORE } from "../content/store.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CONTENT = join(SITE, "content");
+const CONTENT = resolve(process.env.IGASM_CONTENT || join(SITE, "content"));
 
-/** Address, name at the foot, group at the foot, and the second of the gradient at which the page opens. */
+/** Address, name at the foot, group at the foot, and the second of the gradient at which the page opens: on a phone, on a desk. */
 const PAGES = {
-  privacy: { path: "/privacy/", foot: "Privacy", group: "law", at: 10 },
-  "health-data": { path: "/privacy/health-data/", foot: "Consumer Health Data Privacy Policy", group: "law", at: 15.5 },
-  terms: { path: "/terms/", foot: "Terms", group: "law", at: 200 },
-  delete: { path: "/delete/", foot: "Delete your account", group: "law", at: 90.5 },
-  support: { path: "/support/", foot: "Support", group: "help", at: 25 },
-  safety: { path: "/safety/", foot: "Safety", group: "help", at: 262 },
-  desire: { path: "/desire/", foot: "How does your desire work?", group: "read", at: 12 },
-  patterns: { path: "/patterns/", foot: "How igasm decides a pattern is real", group: "read", at: 203 },
+  privacy: { path: "/privacy/", foot: "Privacy", group: "law", at: "28 10" },
+  "health-data": { path: "/privacy/health-data/", foot: "Consumer Health Data Privacy Policy", group: "law", at: "175 200" },
+  terms: { path: "/terms/", foot: "Terms", group: "law", at: "252 161" },
+  delete: { path: "/delete/", foot: "Delete your account", group: "law", at: "161 25" },
+  support: { path: "/support/", foot: "Support", group: "help", at: "21 12" },
+  safety: { path: "/safety/", foot: "Safety", group: "help", at: "259 61" },
+  desire: { path: "/desire/", foot: "How does your desire work?", group: "read", at: "91 90.5" },
+  patterns: { path: "/patterns/", foot: "How igasm decides a pattern is real", group: "read", at: "287 231" },
 };
 const ORDER = ["read", "help", "law"];
+/** Other names a file may come with. */
+const SAME = { "privacy/health-data": "health-data", "privacy-health-data": "health-data", "consumer-health-data": "health-data", "delete-account": "delete", "delete-your-account": "delete", "privacy-policy": "privacy", "terms-of-use": "terms" };
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** Typewriter marks become the ones a book has. */
@@ -54,6 +58,13 @@ const curly = (s) =>
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*|\\/g, "");
 
+/** A link to another file of content/ is a link to its page. */
+const leads = (href) =>
+  href.replace(/^(?:\.\.?\/)*([\w/-]+)\.md(#[\w-]+)?$/, (all, name, chapter = "") => {
+    const key = SAME[name] || name;
+    return `${PAGES[key]?.path || `/${key.replace(/(^|\/)index$/, "$1")}/`.replace("//", "/")}${chapter}`;
+  });
+
 /* ---- markdown ---- */
 
 function inline(text, where) {
@@ -66,7 +77,7 @@ function inline(text, where) {
     if (m[1]) out.push(`<strong>${inline(m[1], where)}</strong>`);
     else if (m[5]) out.push(`<em>${esc(curly(m[5]))}</em>`);
     else {
-      const href = m[3] || m[4];
+      const href = leads(m[3] || m[4]);
       const out_ = /^https:/.test(href);
       where.links.push(href);
       out.push(`<a href="${esc(href)}"${out_ ? ' rel="noopener"' : ""}>${m[2] ? inline(m[2], where) : esc(m[4])}</a>`);
@@ -153,8 +164,11 @@ function set(list, where) {
       }
       // a list whose lines each begin with their own name in bold needs no marks
       const named = b.items.every((x) => x[0]?.kind === "p" && x[0].text.startsWith("**"));
-      const items = b.items.map((x) => `<li>${x.length === 1 && x[0].kind === "p" ? inline(x[0].text, where) : set(x, where)}</li>`).join("");
-      return `<${b.kind}${named ? ' class="named"' : ""}>${items}</${b.kind}>`;
+      // and one whose lines each begin with a link is a list of doors: where it leads, and what is there
+      const doors = b.items.every((x) => x.length === 1 && x[0].kind === "p" && /^\[[^\]]+\]\([^)]+\)\s+\S/.test(x[0].text));
+      const door = (t) => t.replace(/^(\[[^\]]+\]\([^)]+\))\s+(.*)$/, (all, a, rest) => `${inline(a, where)}<span>${inline(rest, where)}</span>`);
+      const items = b.items.map((x) => `<li>${doors ? door(x[0].text) : x.length === 1 && x[0].kind === "p" ? inline(x[0].text, where) : set(x, where)}</li>`).join("");
+      return `<${b.kind}${doors ? ' class="doors"' : named ? ' class="named"' : ""}>${items}</${b.kind}>`;
     })
     .join("\n");
 }
@@ -195,7 +209,8 @@ function read(file) {
   const tag = text.match(/<\/?[a-z][^>]*>/i);
   if (tag && !/^<https:/.test(tag[0])) throw new Error(`${where.file}: only markdown here, not ${tag[0]}`);
 
-  const name = relative(CONTENT, file).replace(/\.md$/, "");
+  const own = relative(CONTENT, file).replace(/\.md$/, "");
+  const name = SAME[own] || own;
   const known = PAGES[name] || {};
   const list = blocks(text.split("\n"), where);
   const page = {
@@ -204,11 +219,13 @@ function read(file) {
     path: meta.path || known.path || `/${name}/`,
     foot: known.foot,
     group: known.group,
-    at: +(meta.at || known.at || 10),
+    at: meta.at || known.at || "28 10",
     layout: meta.layout || "book",
     noindex: meta.search === "no" || /^learn\//.test(name),
     share: meta.share,
+    kind: meta.class || "",
     script: meta.script,
+    text,
     title: "",
     lede: "",
     date: "",
@@ -222,7 +239,7 @@ function read(file) {
     else if (b.kind === "h" && b.level === 2) {
       const n = b.text.match(/^(\d+)[.)]\s+(.*)$/);
       const words = n ? n[2] : b.text;
-      if (!page.short && !page.chapters.length && /^(the short version|in short)/i.test(words)) here = page.short = { title: words, list: [] };
+      if (!page.short && !page.chapters.length && /^((the )?short version|in short|(a )?summary|at a glance)\b/i.test(words)) here = page.short = { title: words, list: [] };
       else {
         let id = b.id || slug(plain(words));
         while (where.ids.has(id)) id += "-2";
@@ -232,11 +249,12 @@ function read(file) {
     } else if (here) {
       if (b.kind === "h" && b.id) where.ids.add(b.id);
       here.list.push(b);
-    } else if (b.kind === "p" && /^last (updated|changed)/i.test(b.text)) page.date = b.text;
+    } else if (b.kind === "p" && /^\W*(last (updated|changed)|effective|in force)\b/i.test(b.text)) page.date = b.text.replace(/\*\*/g, "");
     else if (b.kind === "p" && !page.lede) page.lede = b.text;
     else page.before.push(b);
   }
   if (!page.title) throw new Error(`${where.file}: no "# Title"`);
+  if (!page.date && meta.updated) page.date = `Last updated ${meta.updated}.`;
   page.about = meta.about || plain(page.lede) || plain(page.title);
   page.tab = meta.tab || plain(page.title);
   return page;
@@ -296,7 +314,7 @@ ${foot(page, all)}`;
   const words = (list, cls = "words") => `<div class="${cls}">${set(list, where)}</div>`;
   const chapters = page.chapters;
   const listed = chapters.length > 3 && page.layout !== "tool";
-  return `<main>
+  return `<main${page.layout === "code" ? ' class="bed"' : page.kind ? ` class="${page.kind}"` : ""}>
 <header class="head">
 <a class="home" href="/">igasm</a>
 ${title}
@@ -388,12 +406,21 @@ export function readPages() {
   const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "parts" ? [] : files(join(dir, e.name))) : e.name.endsWith(".md") ? [join(dir, e.name)] : []));
   const pages = files(CONTENT).map(read);
   for (const p of pages) if (p.name.startsWith("learn/")) p.path = p.name === "learn/index" ? "/learn/" : `/${p.name}/`;
+  for (const p of pages) for (const q of pages) if (p !== q && p.path === q.path) throw new Error(`${p.where.file} and ${q.where.file} are the same page, ${p.path}`);
   return pages;
 }
+
+/** What /learn may never say (the app's scripts/cycleGuide.test.ts), but for the one standing line about pregnancy. */
+export const BANNED =
+  /\b(fertile|fertility|ovulation day|safe days?|low-risk days?|can'?t get pregnant|pregnan\w*|conceiv\w*|conception|contracept\w*|endometriosis|pmdd|diagnos\w*|you will feel|cures?|guarantee\w*|always works)\b/i;
 
 function check(pages) {
   const at = new Map(pages.map((p) => [p.path, p]));
   for (const p of pages) {
+    if (p.name.startsWith("learn/")) {
+      const m = p.text.split("\n").filter((l) => !l.startsWith("Pregnancy is possible on any day")).join("\n").match(BANNED);
+      if (m) throw new Error(`${p.where.file}: "${m[0]}" may not be said here`);
+    }
     for (const href of p.where.links) {
       if (/^(mailto:|#$)/.test(href) || href === "/" || href.startsWith("/#") || /^\{\{/.test(href)) continue;
       if (/^https:\/\//.test(href)) continue;
@@ -412,10 +439,17 @@ const fileOf = (path) => (path === "/404.html" ? "404.html" : `${path.slice(1)}i
 export async function setPages({ script, dev = false }) {
   const pages = readPages();
   const css = await styles();
-  const out = pages.map((page) => ({ path: page.path, file: fileOf(page.path), html: html(page, pages, css, script, dev) }));
+  const out = pages.map((page) => ({ path: page.path, noindex: page.noindex, file: fileOf(page.path), html: html(page, pages, css, script, dev) }));
   check(pages);
   return out;
 }
+
+/** For search engines: the first page and every page that may be found (not /learn, not the page of a code). */
+const sitemap = (pages) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${["/", ...pages.filter((p) => !p.noindex).map((p) => p.path).sort()].map((p) => `  <url><loc>https://igasm.in${p}</loc></url>`).join("\n")}
+</urlset>
+`;
 
 /** The one script of these pages, on its own: { name, code }. */
 async function scriptOf() {
@@ -440,6 +474,7 @@ export async function writePages(out) {
   const put = (f, t) => (mkdirSync(dirname(join(out, f)), { recursive: true }), writeFileSync(join(out, f), t));
   put(js.name, js.code);
   for (const p of pages) put(p.file, p.html);
+  put("sitemap.xml", sitemap(pages));
   console.log(`reading pages: ${pages.length}, and one script of ${(js.code.length / 1024).toFixed(1)} KB`);
 }
 

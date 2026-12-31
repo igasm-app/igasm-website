@@ -1,11 +1,14 @@
-// SMALL LIGHTS among the words: a thread of light under a word, an eclipse in a line. The same film as on the home page and in
+// SMALL LIGHTS among the words: a thread of light under a word, the sheet and the two discs on the page of a code. The same film as on the home page and in
 // the app (src/lights/film.js). One canvas that nobody sees draws them all; what it drew is copied where it belongs and is
 // then a still that costs nothing.
-import { ECLIPSE, THREAD, VERT } from "../lights/film.js";
+import { THREAD, VERT } from "../lights/film.js";
 
 let gl; // undefined: not asked for yet, null: not here
 let sheet;
 const made = {};
+const texts = { thread: THREAD };
+/** One more picture this canvas can draw. */
+export const teach = (name, text) => void (texts[name] = text);
 
 function open() {
   if (gl !== undefined) return gl;
@@ -22,7 +25,7 @@ function open() {
 function program(name) {
   if (made[name]) return made[name];
   const id = gl.createProgram();
-  for (const [kind, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, name === "thread" ? THREAD : ECLIPSE]]) {
+  for (const [kind, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, texts[name]]]) {
     const s = gl.createShader(kind);
     gl.shaderSource(s, text);
     gl.compileShader(s);
@@ -30,15 +33,19 @@ function program(name) {
   }
   gl.bindAttribLocation(id, 0, "a");
   gl.linkProgram(id);
-  return (made[name] = gl.getProgramParameter(id, gl.LINK_STATUS) ? id : null);
+  if (!gl.getProgramParameter(id, gl.LINK_STATUS)) {
+    if (import.meta.env?.DEV) console.error(name, gl.getProgramInfoLog(id), ...gl.getAttachedShaders(id).map((s) => gl.getShaderInfoLog(s)));
+    return (made[name] = null);
+  }
+  return (made[name] = id);
 }
 
-/** Draw one light on `to`, a canvas of w by h css pixels. False where there is no light to be had. */
-export function draw(to, w, h, name, values) {
+/** Draw one light on `to`, a canvas of w by h css pixels, no sharper than `sharp`. False where there is no light to be had. */
+export function draw(to, w, h, name, values, sharp = 3) {
   if (!open()) return false;
   const p = program(name);
   if (!p) return false;
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const dpr = Math.min(sharp, window.devicePixelRatio || 1);
   const W = Math.ceil(w * dpr);
   const H = Math.ceil(h * dpr);
   if (sheet.width < W || sheet.height < H) {
@@ -75,7 +82,7 @@ const UNDER = 34;
 export const thread = (to, w, much = 1, hue = 0.42) =>
   draw(to, w + SIDE * 2, OVER + UNDER, "thread", { uP0: [SIDE, OVER], uP1: [SIDE + w, OVER], uS: much, uHue: hue, uFloor: 1, uGo: 0, uSoft: 10 });
 
-const still = () => document.documentElement.classList.contains("is-still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const still = () => document.documentElement.classList.contains("is-still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * THE LIGHT UNDER ONE WORD OF SEVERAL. `to(word)` moves it there: it slides from where it is, front edge first, or, for those
