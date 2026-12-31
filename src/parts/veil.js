@@ -30,16 +30,18 @@ export function startVeil(blocks = BLOCKS) {
   let raf = 0;
   const draw = () => {
     raf = 0;
+    // at rest every word is whole, however high it stands: the line comes down with the first pull
+    const line = from - Math.max(0, 1 - window.scrollY / 56) * band;
     // read everything, then write
     const list = [...near].map((el) => [el, el.getBoundingClientRect()]);
     for (const [el, b] of list) {
-      const a = from - b.top;
+      const a = line - b.top;
       let m = "";
       if (foot.get(el) === "piece") {
-        const k = soft((b.top - from) / 56);
+        const k = soft((b.top - line) / 56);
         if (k < 1) m = `linear-gradient(rgba(0,0,0,${k.toFixed(3)}),rgba(0,0,0,${k.toFixed(3)}))`;
       } else if (a > -SOFT && b.top < band) {
-        const k = foot.get(el) == null ? 1 : soft((b.bottom - foot.get(el) - from - 10) / 44);
+        const k = foot.get(el) == null ? 1 : soft((b.bottom - foot.get(el) - line - 10) / 44);
         m = `linear-gradient(to bottom, transparent ${a.toFixed(1)}px, rgba(0,0,0,${k.toFixed(3)}) ${(a + SOFT).toFixed(1)}px)`;
       }
       if (el.style.maskImage !== m) {

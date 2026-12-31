@@ -488,6 +488,7 @@ html:not(.js) .sky,
   text-decoration-thickness: 1px;
 }
 .foot p {
+  text-wrap: balance;
   max-width: 34em;
   margin-top: 1.2rem;
   font-size: 0.86rem;
