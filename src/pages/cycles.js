@@ -33,7 +33,15 @@ export function cycles({ $, make }) {
   const add = () => {
     const n = rows.children.length + 1;
     const input = make("input", { type: "date", id: `day${n}`, max: today });
-    rows.append(make("p", {}, make("label", { htmlFor: input.id, textContent: `Period ${n} began on` }), input));
+    // under a finger the whole line is the key, and it says the day itself: an iPhone shows an empty date as nothing at all
+    const day = make("span", { className: "day", textContent: "choose the day" });
+    day.setAttribute("aria-hidden", "true");
+    const row = make("p", {}, make("label", { htmlFor: input.id, textContent: `Period ${n} began on` }), day, input);
+    input.addEventListener("input", () => {
+      row.className = input.value ? "has" : "";
+      day.textContent = input.value ? new Date(`${input.value}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "choose the day";
+    });
+    rows.append(row);
     if (n >= 13) more.hidden = true;
     return input;
   };

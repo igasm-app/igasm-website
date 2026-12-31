@@ -44,6 +44,7 @@ export function code({ $, make }) {
     fours.forEach((el, i) => (el.textContent = halves[i]));
     spoken.textContent = mine ? `Code: ${[...mine].join(", ")}. Copy it` : "";
     letters.disabled = !mine;
+    letters.setAttribute("aria-hidden", String(!mine)); // without a code it is a picture
     said.textContent = "";
     for (const a of box.querySelectorAll(".open")) a.href = mine ? appLink(mine) : "/";
     come = mine && still() ? 1 : 0;

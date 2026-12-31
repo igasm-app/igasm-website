@@ -122,7 +122,7 @@ html:not(.js) .sky,
 /* ---- the paper ---- */
 .paper {
   position: relative;
-  padding: 3.4rem var(--side) 5.4rem;
+  padding: 4.3rem var(--side) 5.4rem;
   background: var(--paper);
   color: var(--read);
 }
@@ -815,6 +815,7 @@ html:not(.js) :is(.pass, .more, [data-print]) {
 
 /* ---- the days of /learn/cycle-length: words on a line that lights up while it has the keyboard ---- */
 .days .rows p {
+  position: relative;
   display: flex;
   flex-wrap: wrap; /* large text puts the day under its words */
   align-items: center;
@@ -829,6 +830,7 @@ html:not(.js) :is(.pass, .more, [data-print]) {
   border-color: var(--cream);
 }
 .days input {
+  flex: 1 1 9.4em;
   min-width: min(9.4em, 100%);
   min-height: 44px;
   padding: 0;
@@ -845,6 +847,25 @@ html:not(.js) :is(.pass, .more, [data-print]) {
 }
 .days input::-webkit-date-and-time-value {
   text-align: right;
+}
+.days .day {
+  display: none;
+  margin-left: auto;
+}
+.days .has .day {
+  color: var(--cream);
+}
+@media (hover: none) and (pointer: coarse) {
+  .days .day {
+    display: block;
+  }
+  .days input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
 }
 .days .more {
   margin-top: 0.5rem;
@@ -1114,6 +1135,37 @@ html:not(.js) :is(.pass, .more, [data-print]) {
   }
   .paper h2 {
     font-size: 18pt;
+  }
+  /* on paper the three questions are answered with a pen */
+  .thread {
+    display: none !important;
+  }
+  .ask fieldset + fieldset {
+    margin-top: 20pt;
+  }
+  .ask .which {
+    color: #444;
+  }
+  .ask .q {
+    font-size: 18pt;
+  }
+  .ask label {
+    min-height: 0;
+    padding: 3.5pt 0;
+    font-size: 14pt;
+    color: #111;
+  }
+  .ask label span::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.6em;
+    border: 1px solid #000;
+    border-radius: 50%;
+  }
+  .ask input:checked + span {
+    text-decoration: underline;
   }
   .short .words {
     margin-top: 6pt;
