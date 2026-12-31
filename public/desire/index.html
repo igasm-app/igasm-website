@@ -25,14 +25,13 @@
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<style>@font-face { font-family: "Instrument Serif"; src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }</style>
 <style>
   :root { --bg: #140c0d; --fg: #fbead8; --muted: rgba(251,234,216,0.72); --subtle: rgba(251,234,216,0.5); --line: rgba(255,240,226,0.12); --amber: #e8985e; --ease: cubic-bezier(0.23, 1, 0.32, 1); }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-  body { margin: 0; background: radial-gradient(1200px 600px at 50% -10%, #3a1712 0%, var(--bg) 60%) fixed; color: var(--fg); font: 17px/1.6 Inter, system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -10%, #3a1712 0%, var(--bg) 60%) fixed; color: var(--fg); font: 17px/1.6 -apple-system, system-ui, sans-serif; }
   main { max-width: 640px; margin: 0 auto; padding: 56px 20px 96px; }
   a { color: var(--amber); }
   .back { font-size: 15px; text-decoration: none; display: inline-block; padding: 10px 0; }
@@ -45,7 +44,7 @@
   .opt:active { transform: scale(0.98); }
   .opt[aria-pressed="true"] { background: rgba(232,152,94,0.18); border-color: rgba(232,152,94,0.7); }
   .opt:focus-visible, .btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-  .btn { display: inline-block; font: 500 16px Inter, sans-serif; border: 0; border-radius: 999px; padding: 14px 24px; margin: 22px 10px 0 0; cursor: pointer; background: var(--amber); color: #1b1012; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
+  .btn { display: inline-block; font: 500 16px -apple-system, system-ui, sans-serif; border: 0; border-radius: 999px; padding: 14px 24px; margin: 22px 10px 0 0; cursor: pointer; background: var(--amber); color: #1b1012; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
   .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
   .btn:active { transform: scale(0.97); }
   .btn[disabled] { opacity: 0.4; cursor: default; }
@@ -170,11 +169,11 @@ document.getElementById('save').onclick = function () {
   var g2 = ctx.createRadialGradient(1080, 1350, 0, 1080, 1350, 900); g2.addColorStop(0, 'rgba(192,64,91,0.5)'); g2.addColorStop(1, 'rgba(192,64,91,0)');
   ctx.fillStyle = g2; ctx.fillRect(0, 0, 1080, 1350);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
-    ctx.fillStyle = 'rgba(251,234,216,0.6)'; ctx.font = '500 34px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(251,234,216,0.6)'; ctx.font = '500 34px -apple-system, system-ui, sans-serif';
     ctx.fillText('MY DESIRE STYLE', 96, 360);
     ctx.fillStyle = '#fbead8'; ctx.font = '150px "Instrument Serif", Georgia, serif';
     ctx.fillText(current.name, 90, 520);
-    ctx.font = '44px Inter, sans-serif'; ctx.fillStyle = 'rgba(251,234,216,0.88)';
+    ctx.font = '44px -apple-system, system-ui, sans-serif'; ctx.fillStyle = 'rgba(251,234,216,0.88)';
     wrap(ctx, current.line, 96, 640, 888, 64);
     ctx.font = '400 40px "Instrument Serif", Georgia, serif'; ctx.fillStyle = 'rgba(251,234,216,0.7)';
     ctx.fillText('igasm.in/desire', 96, 1240);

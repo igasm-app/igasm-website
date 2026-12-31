@@ -1,8 +1,16 @@
 /* =========================================================================
    igasm - coming soon. Warm, intimate, richly animated.
-   Candlelight palette (matches the app), Instrument Serif + Inter, a light
+   Candlelight palette (matches the app), Instrument Serif from our own domain + the system's own face, a light
    that passes through the wordmark, grain over everything, strict grid.
    ========================================================================= */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 :root {
   /* warm app palette */
@@ -23,7 +31,7 @@
   --follicular: #6fc2a1;
 
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sans: -apple-system, system-ui, BlinkMacSystemFont, sans-serif;
 
   /* spacing scale (base 4) - internal < external is the law */
   --s2: 8px;

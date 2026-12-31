@@ -199,7 +199,7 @@ function Invite() {
             <p className="inv-sub">Ask for the link again, or ask for the code itself. {WHERE}</p>
           </>
         )}
-        <p className="inv-soon">igasm is coming soon to iOS and Android.</p>
+        <p className="inv-soon">igasm is coming soon to iPhone.</p>
         <a className="inv-home" href="/">igasm.in</a>
       </main>
     </>

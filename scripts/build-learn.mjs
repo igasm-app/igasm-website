@@ -52,14 +52,14 @@ const STYLE = `
   :root { --bg: #140c0d; --fg: #fbead8; --muted: rgba(251,234,216,0.72); --subtle: rgba(251,234,216,0.5); --line: rgba(255,240,226,0.12); --amber: #e8985e; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-  body { margin: 0; background: radial-gradient(1200px 600px at 50% -10%, #3a1712 0%, var(--bg) 60%) fixed; color: var(--fg); font: 17px/1.6 Inter, system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -10%, #3a1712 0%, var(--bg) 60%) fixed; color: var(--fg); font: 17px/1.6 -apple-system, system-ui, sans-serif; }
   main { max-width: 720px; margin: 0 auto; padding: 56px 20px 96px; }
   a { color: var(--amber); }
   .back { font-size: 15px; text-decoration: none; }
   h1 { font: 400 52px/1.05 "Instrument Serif", Georgia, serif; margin: 28px 0 8px; letter-spacing: -0.01em; }
   h2 { font: 400 30px/1.15 "Instrument Serif", Georgia, serif; margin: 48px 0 8px; }
   h3 { font-weight: 500; font-size: 17px; margin: 0 0 4px; color: var(--fg); }
-  h2.card-h { font: 500 17px/1.6 Inter, system-ui, -apple-system, sans-serif; margin: 0 0 4px; color: var(--fg); letter-spacing: normal; }
+  h2.card-h { font: 500 17px/1.6 -apple-system, system-ui, sans-serif; margin: 0 0 4px; color: var(--fg); letter-spacing: normal; }
   p, li { color: var(--muted); }
   ul { padding-left: 20px; }
   .meta { color: var(--subtle); font-size: 15px; }
@@ -78,7 +78,7 @@ const STYLE = `
   footer { margin-top: 64px; color: var(--subtle); font-size: 14px; }
   label { display: block; font-size: 15px; color: var(--muted); margin: 10px 0 4px; }
   input[type=date] { font: inherit; color: var(--fg); background: rgba(255,244,232,0.06); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; max-width: 260px; color-scheme: dark; }
-  button { font: 500 16px/1 Inter, system-ui, sans-serif; color: #1a1416; background: var(--amber); border: 0; border-radius: 999px; padding: 12px 20px; margin-top: 16px; cursor: pointer; }
+  button { font: 500 16px/1 -apple-system, system-ui, sans-serif; color: #1a1416; background: var(--amber); border: 0; border-radius: 999px; padding: 12px 20px; margin-top: 16px; cursor: pointer; }
   button.ghost { background: transparent; color: var(--amber); border: 1px solid var(--line); }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 16px; }
   td, th { text-align: left; padding: 8px 4px; border-top: 1px solid var(--line); color: var(--muted); font-weight: 400; }
@@ -115,9 +115,8 @@ function page({ title, description, body, path }) {
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<style>@font-face { font-family: "Instrument Serif"; src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }</style>
 <style>${STYLE}
 </style>
 </head>
