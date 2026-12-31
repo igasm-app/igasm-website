@@ -76,34 +76,50 @@ npm run build     # dist/, static files with relative paths
 npm run preview
 ```
 
-`npm run dev` does not serve folder indexes under `public/` (`/privacy/`, `/learn/` and so on): look at those on the built `dist/`.
-
 **Never test with the live form.** Catch the request in the browser instead.
 
 ## Deploy
 
 A push to `main` goes live on Vercel. Headers are in `vercel.json`.
 
-## The other pages
+## Every other page
 
-- `public/privacy`, `terms`, `support`, `delete`: the legal and store pages. Do not change a word without a reason.
-- `public/desire`, `patterns`: how desire works, and how the app decides that a pattern is real.
-- `public/learn`: the cited pages, see below.
-- `c/index.html` with `src/invite.jsx`: the invite page, see below.
+Plain html, made at build time from markdown. Each page is one file with its words, its styles and its typeface in it, and one script that all of them share. Without that script every page can be read, printed and used; it adds the moving light.
 
-These pages still wear the look from before the redesign (`src/styles.css` for the invite page, a style block in each static page) and load their fonts from Google. They move to the new look next.
+| Address | File | What it is |
+| --- | --- | --- |
+| `/privacy/`, `/privacy/health-data/`, `/terms/`, `/support/`, `/delete/` | `content/privacy.md`, `health-data.md`, `terms.md`, `support.md`, `delete.md` | the legal and store pages. Do not change a word without a reason |
+| `/safety/` | `content/safety.md`, not written yet | the page and its links at every foot appear as soon as the file is there |
+| `/learn/` and ten pages under it | `content/learn/*.md`, written by `scripts/build-learn.mjs` | the sourced pages, see below |
+| `/patterns/`, `/desire/` | `content/patterns.md`, `desire.md` | how the app decides that a pattern is real; three questions about desire, the app's own |
+| `/c/` | `content/c.md`, `content/parts/code.html` | the page of a code, see below |
+| anything else | `content/404.md` | "Nothing here but the light." |
 
-## Learn: the cited pages (igasm.in/learn)
+The app opens `/privacy`, `/terms`, `/support`, `/learn`, `/learn/worth-knowing` and `/c`: these addresses never change.
 
-Eleven static pages under `public/learn/`, **generated** by `scripts/build-learn.mjs` from the app's own cited files (`features/learn/cycleGuide.ts` and `features/learn/cards.ts`), so the site says exactly what the app says. After either file changes, or the template does:
+**To change a page, change its file.** The top of `scripts/build-pages.mjs` says what a file may hold: a title, one sentence, the date, a short version, chapters, lists, tables. A new legal text is copied over the old file and needs nothing else: other usual file names (`privacy-policy.md`), links from file to file (`terms.md`), GitHub's chapter addresses, a "Contents" chapter and lettered lists are understood. A line of its own that says `[FOUNDER: ...]` is left out of the page and said aloud in the build. The build stops at a dash longer than a hyphen, a link that leads nowhere, markup in place of markdown, two files for one page, and at a `[FOUNDER: ...]` inside a sentence.
 
 ```bash
-IGASM_APP=<path to the app repo> node scripts/build-learn.mjs      # default: ../igasm
+node scripts/build-pages.mjs                      # checks the texts, says what every file becomes
+IGASM_CONTENT=<folder> npm run build              # the same site from another folder of texts, for a trial
 ```
 
-and commit the pages: the hub, the seven cycle-guide sets, things worth knowing, a printable "before your appointment" list and a cycle-length calculator that runs only in the browser (no network, no storage, no prediction). The build fails on the app's banned words (checked over each page's whole visible text; the one standing pregnancy line is the only exception), on any em or en dash, and on a source that is not https.
+- `src/pages/book.css`: the one hand of these pages. The gradient stands over the first words as it is; everything long lies on our dark below it. Prints on white, with the addresses of the sources.
+- `src/pages/page.js`: Still, Hide, the running head on a phone, the thread of light under the chapter you are in. `questions.js` (`/desire/`), `cycles.js` (`/learn/cycle-length/`), `code.js` (`/c/`). It keeps nothing and asks nobody: the browser itself is told so (`connect-src 'none'` in every page).
+- `src/sky/`: the locked gradient, drawn by a small engine of our own in place of the library, for these pages only: 33 KB of script where the library needs 900. It draws only while it is seen. `data-at` on a page is the second at which its gradient begins, one for a phone and one for a desk (`PAGES` in `scripts/build-pages.mjs`). Without WebGL or without a script a still picture of it stands there (`public/sky.webp`).
+- `src/lights/bed.js`: the two warm discs and the lit sheet of `/c/`, from the app's own.
 
-**Clinician review is pending.** Every page says so and carries `noindex`, and the hub is not linked from the home page. When a reviewer signs off: put their name and date in `REVIEW` in the generator, drop the `noindex` line, regenerate, and add a Learn link to the footer.
+## Learn: the sourced pages (igasm.in/learn)
+
+Eleven pages, **generated** by `scripts/build-learn.mjs` from the app's own files (`features/learn/cycleGuide.ts` and `features/learn/cards.ts`), so the site says exactly what the app says. After either file changes:
+
+```bash
+IGASM_APP=<path to the app repo> node scripts/build-learn.mjs      # default: ../igasm; it only reads there
+```
+
+and commit `content/learn/`: the first page, the seven sets of the cycle guide, things worth knowing, a list to print before an appointment, and a calculator that runs only in the browser (no network, no storage, no prediction). How sure a sentence is stands in words ("Well supported.", "Fairly well supported.", "Studies are few, or do not agree."). Each page says who wrote it and from what, and promises no reviewer. Every build stops at the app's banned words on these pages; the one standing line about pregnancy is the only exception.
+
+They carry `noindex` and are not linked from the home page until the founder says otherwise. Then: take `/^learn\//` out of `noindex` in `scripts/build-pages.mjs`, and add a Learn link to `src/parts/Foot.jsx`.
 
 ## Waitlist: reading the signups
 
@@ -117,20 +133,25 @@ npm run waitlist:csv > waitlist.csv   # everything
 
 The key is read from `$SUPABASE_SERVICE_ROLE_KEY` or `../igasm-creds/service_role_key.txt`, never committed (`scripts/waitlist-export.mjs`).
 
-## Invite links (igasm.in/c#CODE)
+## The page of a code (igasm.in/c#CODE)
 
-`c/index.html` with `src/invite.jsx` (a second Vite entry). The app shares `https://igasm.in/c#K7Q2-M9XA` (a room code) or `https://igasm.in/c#<24-character invite code>`; any case or grouping works (`src/lib/inviteCode.js` mirrors the app's `features/partners/codeShape.ts`). The code lives only in the part of the address after `#`, which browsers never send to a server; the page makes no request with it, logs nothing, sends no referrer, and is `noindex`. It offers "Open in igasm" (`igasm://rooms/join?code=CODE`) and, below, the code in groups of four with a Copy button and the way to enter it by hand. No names, and nothing about the room.
+`content/c.md`, `content/parts/code.html` and `src/pages/code.js`. The app shares `https://igasm.in/c#K7Q2-M9XA`; any case or grouping works (`src/lib/inviteCode.js` mirrors the app's `features/partners/codeShape.ts`), and a 24-character invite is taken too. The code lives only in the part of the address after `#`, which a browser never sends; the page can ask nobody for anything, keeps nothing, sends no referrer, and is `noindex`.
 
-## Share image
+Two warm discs under one lit sheet, each with half of the code: whoever sent it, and you. Touch it to copy. A code that is not whole says so; without a code the page says what one is.
 
-`public/og.jpg` (1200x630, under 200 KB) is the card for every indexed page: a still of the site itself, the gradient and the wordmark as the built page draws them, and "Some nights are worth keeping." To take it again: `scripts/capture-og.mjs` (the recipe is at its top). The learn pages, `/c` and the 404 are noindex and carry none.
+**On the day igasm is in the store** write the App Store address into `content/store.mjs`. The page then offers "Open igasm" (`igasm://rooms/join?code=CODE`) and "Get igasm for iPhone" in place of "You are early".
+
+## Share pictures
+
+`public/og.jpg` (the first page and most others), `og-code.jpg` (`/c/`), `og-desire.jpg` (`/desire/`): 1200x630, under 200 KB, the gradient and the wordmark with one sentence. The first is a still of the site itself. The other two, and `public/sky.webp`, are drawn by `scripts/share-pictures.mjs` (the recipe is at its top). The learn pages carry none.
 
 ## Checks worth repeating
 
 - **Gradient and wordmark unchanged:** `scripts/pixel-compare.mjs` compares two builds at the same moments of a virtual clock. The page before the redesign against this one: no pixel of the gradient differs at 1440 and 390, at 2, 8 and 20 seconds (2026-12-24).
+- **The reading pages (2027-01-01):** all twenty at 390, 768 and 1440, at 200 percent text, without a script and printed; no console errors, no request to another domain, no sideways scrolling. The worst contrast of any word over ten minutes of the gradient is 5.3 to 1. 57 to 61 KB for a whole page, first paint included.
 - **Live audit (2026-11-13):** every page and link answered, no console errors, no sideways scrolling at 375 px, titles, descriptions and share tags on every indexed page, security headers in place, no cookies or analytics. Apple's support address (`/support/`) and the account deletion address (`/delete/`) meet the store rules.
 - **Open:** `www.igasm.in` points at Vercel but is not added to the project, so `https://www.igasm.in` fails its certificate. Add it in Vercel, Domains, as a redirect to `igasm.in`.
-- **Dependencies:** Vite 6.4.6 since 2026-11-18, for the dev server advisories; the full comparison is in this file's history. `npm audit` still listed one picomatch advisory in build tooling then, with no fixed release. The home page does not use `gsap`, `lenis`, `@react-three/drei` or `@paper-design/shaders-react` any more: they can leave `package.json` once the invite page has moved.
+- **Dependencies:** Vite 6.4.6 since 2026-11-18, for the dev server advisories; the full comparison is in this file's history. `npm audit` still listed one picomatch advisory in build tooling then, with no fixed release. No page uses `gsap`, `lenis`, `@react-three/drei` or `@paper-design/shaders-react` any more (only the unused `src/components/LiquidSeam.jsx` still imports the last one): they can leave `package.json`.
 - **The app's copy of the gradient** is built from this repo: `gradient.html`, `vite.gradient.config.js`, `scripts/sync-app-gradient.mjs`.
 
 ## Repo

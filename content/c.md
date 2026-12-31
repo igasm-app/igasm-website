@@ -22,7 +22,7 @@ The name you chose, who invited you, and when you came. Nothing else. Your log s
 
 ## If you would rather not
 
-Then do nothing. The code ends by itself after three days, and whoever sent it does not learn that you opened this page. And if you do join, you can leave at any time, without a reason.
+Then do nothing. The code ends by itself after a few days, and whoever sent it does not learn that you opened this page. And if you do join, you can leave at any time, without a reason.
 
 ## What igasm is
 

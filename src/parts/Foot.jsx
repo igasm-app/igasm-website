@@ -22,7 +22,7 @@ export default function Foot() {
           <a href="/privacy/health-data/">Consumer Health Data Privacy Policy</a>
         </div>
       </nav>
-      <p>Informational wellness, never a diagnosis. For adults, 18 and over. igasm by Venex Labs, 2026.</p>
+      <p>Informational wellness, never a diagnosis. For adults, 18 and over. igasm by Venex Labs.</p>
     </footer>
   );
 }

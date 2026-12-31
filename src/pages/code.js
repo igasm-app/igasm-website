@@ -33,11 +33,14 @@ export function code({ $, make }) {
   /* ---- what the address says ---- */
   const read = () => {
     const found = readFragment(location.hash);
-    mine = found?.kind === "room" ? found.code : null;
+    mine = found?.code || null;
+    const long = found?.kind === "invite"; // 24 letters: a partner's invite, for as long as the app makes them
     const state = mine ? "code" : location.hash.length > 1 ? "wrong" : "none";
     box.dataset.state = state;
+    box.dataset.kind = found?.kind || "";
+    $(".long", box).textContent = long ? groups(mine).join(" ") : "";
     title.textContent = { code: name, wrong: "This code is not whole.", none: "A code opens a room." }[state];
-    const halves = mine ? groups(mine) : ["", ""];
+    const halves = mine && !long ? groups(mine) : ["", ""];
     fours.forEach((el, i) => (el.textContent = halves[i]));
     spoken.textContent = mine ? `Code: ${[...mine].join(", ")}. Copy it` : "";
     letters.disabled = !mine;

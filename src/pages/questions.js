@@ -6,7 +6,7 @@ export function questions({ $, under }) {
   const found = $(".found", form);
   const said = $(".said", form);
   const calm = () => document.documentElement.classList.contains("is-still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lights = sets.map((s) => under(s));
+  const lights = sets.map(() => under(form)); // not in the fieldset: a browser measures what floats in one from below its legend
   const told = () => {
     const picked = sets.map((s) => $("input:checked", s)?.value);
     const count = (k) => picked.filter((v) => v === k).length;

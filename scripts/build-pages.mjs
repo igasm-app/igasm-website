@@ -15,6 +15,8 @@
 //   ## 1. Who we are {#who}          a chapter: its number hangs in the margin, {#who} is its address when it needs a fixed one
 //   ### a smaller heading, paragraphs, lists, tables, **strong**, [links](/terms/)
 //   - [A page](/learn/) and a sentence about it: a list of nothing but these becomes a list of doors.
+//   (a) lettered lists, two spaces at the end of a line to break it, bare addresses (admin@igasm.in), other files by name
+//   (terms.md), chapters the way GitHub writes them (#2-what-we-collect). A "Contents" chapter is left out: the page has its own.
 // At the top there may be settings between two lines of ---: path, at (the moment of the sky, on a phone and on a desk),
 // about (for search), share, class.
 //
@@ -67,23 +69,28 @@ const leads = (href) =>
 
 /* ---- markdown ---- */
 
-function inline(text, where) {
+const BREAK = "\u0001";
+/** Words between the marks: a backslash protects a sign, `these` become quotation marks, a line may be broken by hand. */
+const said = (s) => esc(curly(s.replace(/`([^`]+)`/g, '"$1"')).replace(/\\([\\*_{}[\]()#+.!|>~-])/g, "$1")).replaceAll(BREAK, "<br />");
+
+function inline(text, where, bare = true) {
   const out = [];
-  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|<(https:\/\/[^>\s]+)>|(?<![\w*])[*_](?=\S)([^*_]+?)[*_](?![\w*])/g;
+  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|<(https:\/\/[^>\s]+|[^>\s@<]+@[^>\s]+)>|(?<![\w*\\])[*_](?=\S)([^*_]+?)[*_](?![\w*])|(?<![\w@/.:])([\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})|(https:\/\/[^\s<>()"]*[^\s<>()".,;:!?])/g;
   let last = 0;
   for (const m of text.matchAll(re)) {
-    out.push(esc(curly(text.slice(last, m.index))));
+    if ((m[6] || m[7]) && !bare) continue;
+    out.push(said(text.slice(last, m.index)));
     last = m.index + m[0].length;
-    if (m[1]) out.push(`<strong>${inline(m[1], where)}</strong>`);
-    else if (m[5]) out.push(`<em>${esc(curly(m[5]))}</em>`);
+    if (m[1]) out.push(`<strong>${inline(m[1], where, bare)}</strong>`);
+    else if (m[5]) out.push(`<em>${said(m[5])}</em>`);
     else {
-      const href = leads(m[3] || m[4]);
-      const out_ = /^https:/.test(href);
+      const to = m[3] || m[4] || m[6] || m[7];
+      const href = leads(!m[3] && to.includes("@") ? `mailto:${to}` : to);
       where.links.push(href);
-      out.push(`<a href="${esc(href)}"${out_ ? ' rel="noopener"' : ""}>${m[2] ? inline(m[2], where) : esc(m[4])}</a>`);
+      out.push(`<a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${m[2] ? inline(m[2], where, false) : esc(to.replace(/^https:\/\/(www\.)?|\/$/g, ""))}</a>`);
     }
   }
-  out.push(esc(curly(text.slice(last))));
+  out.push(said(text.slice(last)));
   return out.join("");
 }
 
@@ -91,7 +98,7 @@ function inline(text, where) {
 function blocks(lines, where) {
   const list = [];
   let i = 0;
-  const flat = (l) => l.trim();
+  const flat = (l) => (/(\S {2,}|\\)$/.test(l) ? `${l.trim().replace(/\\$/, "")}${BREAK}` : l.trim());
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim() || /^\s*(-{3,}|\*{3,})\s*$/.test(line)) {
@@ -118,13 +125,14 @@ function blocks(lines, where) {
       const inner = [];
       for (; i < lines.length && /^\s*>/.test(lines[i]); i++) inner.push(lines[i].replace(/^\s*>\s?/, ""));
       list.push({ kind: "quote", inner: blocks(inner, where) });
-    } else if ((m = line.match(/^(\s*)([-*+]|\d+[.)])\s+/))) {
+    } else if ((m = line.match(/^(\s*)([-*+]|\d+[.)]|\(?[a-z]\))\s+/))) {
       const pad = m[1].length;
-      const ordered = /\d/.test(m[2]);
+      const sort = (t) => (/\d/.test(t) ? "ol" : /[a-z]/.test(t) ? "abc" : "ul");
+      const kind = sort(m[2]);
       const items = [];
       while (i < lines.length) {
-        const n = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
-        if (!n || n[1].length !== pad || /\d/.test(n[2]) !== ordered) break;
+        const n = lines[i].match(/^(\s*)([-*+]|\d+[.)]|\(?[a-z]\))\s+(.*)$/);
+        if (!n || n[1].length !== pad || sort(n[2]) !== kind) break;
         const own = [n[3]];
         const deep = pad + n[2].length + 1;
         for (i++; i < lines.length; i++) {
@@ -133,17 +141,17 @@ function blocks(lines, where) {
             if (/^\s+\S/.test(lines[i + 1] || "") && lines[i + 1].search(/\S/) >= deep) own.push("");
             else break;
           } else if (lines[i].search(/\S/) >= Math.min(deep, pad + 2)) own.push(lines[i].slice(Math.min(deep, lines[i].search(/\S/))));
-          else if (/^\s*([-*+]|\d+[.)])\s+/.test(lines[i]) || /^#{1,4}\s/.test(lines[i])) break;
+          else if (/^\s*([-*+]|\d+[.)]|\(?[a-z]\))\s+/.test(lines[i]) || /^#{1,4}\s/.test(lines[i])) break;
           else own.push(lines[i].trim());
         }
         items.push(blocks(own, where));
-        while (i < lines.length && !lines[i].trim() && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i + 1] || "") && lines[i + 1].search(/\S/) === pad) i++;
+        while (i < lines.length && !lines[i].trim() && /^\s*([-*+]|\d+[.)]|\(?[a-z]\))\s+/.test(lines[i + 1] || "") && lines[i + 1].search(/\S/) === pad) i++;
       }
-      list.push({ kind: ordered ? "ol" : "ul", items });
+      list.push({ kind, items });
     } else {
       const own = [];
-      for (; i < lines.length && lines[i].trim() && !/^(#{1,4}\s|::\s|\{\{|\s*>|\s*\|.*\|\s*$)/.test(lines[i]) && !(own.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])); i++) own.push(flat(lines[i]));
-      list.push({ kind: "p", text: own.join(" ") });
+      for (; i < lines.length && lines[i].trim() && !/^(#{1,4}\s|::\s|\{\{|\s*>|\s*\|.*\|\s*$)/.test(lines[i]) && !(own.length && /^\s*([-*+]|\d+[.)]|\(?[a-z]\))\s+/.test(lines[i])); i++) own.push(flat(lines[i]));
+      list.push({ kind: "p", text: own.join(" ").replaceAll(`${BREAK} `, BREAK).replace(new RegExp(`${BREAK}$`), "") });
     }
   }
   return list;
@@ -168,7 +176,7 @@ function set(list, where) {
       const doors = b.items.every((x) => x.length === 1 && x[0].kind === "p" && /^\[[^\]]+\]\([^)]+\)\s+\S/.test(x[0].text));
       const door = (t) => t.replace(/^(\[[^\]]+\]\([^)]+\))\s+(.*)$/, (all, a, rest) => `${inline(a, where)}<span>${inline(rest, where)}</span>`);
       const items = b.items.map((x) => `<li>${doors ? door(x[0].text) : x.length === 1 && x[0].kind === "p" ? inline(x[0].text, where) : set(x, where)}</li>`).join("");
-      return `<${b.kind}${doors ? ' class="doors"' : named ? ' class="named"' : ""}>${items}</${b.kind}>`;
+      return `<${b.kind === "abc" ? 'ol type="a"' : b.kind}${doors ? ' class="doors"' : named ? ' class="named"' : ""}>${items}</${b.kind === "abc" ? "ol" : b.kind}>`;
     })
     .join("\n");
 }
@@ -185,8 +193,11 @@ function part(name, where) {
 
 /* ---- one file, read ---- */
 
+const MONTHS = "January February March April May June July August September October November December".split(" ");
+const DATE = /^\W*(last (updated|changed)|effective|in force)\b/i;
+
 function read(file) {
-  const where = { file: relative(SITE, file), links: [], ids: new Set(), left: [] };
+  const where = { file: relative(SITE, file), links: [], ids: new Set(), left: [], moved: new Map() };
   let text = readFileSync(file, "utf8").replace(/\r/g, "").replace(/<!--[\s\S]*?-->/g, "");
   const meta = {};
   const front = text.match(/^\s*---\n([\s\S]*?)\n---\n/);
@@ -207,7 +218,7 @@ function read(file) {
   const dash = text.match(/.{0,30}[\u2012-\u2015\u2212].{0,20}/);
   if (dash) throw new Error(`${where.file}: a dash longer than a hyphen: ${dash[0]}`);
   const tag = text.match(/<\/?[a-z][^>]*>/i);
-  if (tag && !/^<https:/.test(tag[0])) throw new Error(`${where.file}: only markdown here, not ${tag[0]}`);
+  if (tag && !/^<(https:|[^\s<>@]+@[^\s<>]+>)/.test(tag[0])) throw new Error(`${where.file}: only markdown here, not ${tag[0]}`);
 
   const own = relative(CONTENT, file).replace(/\.md$/, "");
   const name = SAME[own] || own;
@@ -235,10 +246,18 @@ function read(file) {
   };
   let here = null;
   for (const b of list) {
-    if (b.kind === "h" && b.level === 1) page.title = b.text;
-    else if (b.kind === "h" && b.level === 2) {
+    if (b.kind === "p" && !page.date && DATE.test(b.text) && b.text.length < 200) {
+      page.date = b.text.replace(/\*\*|^[*_]|[*_]$/g, "").replace(/^(last (?:updated|changed)):\s*/i, "$1 ").replace(/(\d{4})$/, "$1.");
+      continue;
+    }
+    if (b.kind === "h" && b.level === 1 && !page.title) page.title = b.text;
+    else if (b.kind === "h" && b.level < 3) {
       const n = b.text.match(/^(\d+)[.)]\s+(.*)$/);
       const words = n ? n[2] : b.text;
+      if (/^((table of )?contents|on this page|chapters)$/i.test(words)) {
+        here = { list: [], own: true }; // a list of chapters in the file: the page makes its own
+        continue;
+      }
       if (!page.short && !page.chapters.length && /^((the )?short version|in short|(a )?summary|at a glance)\b/i.test(words)) here = page.short = { title: words, list: [] };
       else {
         let id = b.id || slug(plain(words));
@@ -247,15 +266,19 @@ function read(file) {
         page.chapters.push((here = { n: n ? n[1] : "", title: words, id, list: [] }));
       }
     } else if (here) {
-      if (b.kind === "h" && b.id) where.ids.add(b.id);
+      if (b.kind === "h") {
+        let id = b.id || slug(plain(b.text));
+        while (where.ids.has(id)) id += "-2";
+        where.ids.add((b.id = id));
+      }
       here.list.push(b);
-    } else if (b.kind === "p" && /^\W*(last (updated|changed)|effective|in force)\b/i.test(b.text)) page.date = b.text.replace(/\*\*/g, "");
-    else if (b.kind === "p" && !page.lede) page.lede = b.text;
+    } else if (b.kind === "p" && !page.lede && b.text.length < 260) page.lede = b.text;
     else page.before.push(b);
   }
+  page.title ||= meta.title || "";
   if (!page.title) throw new Error(`${where.file}: no "# Title"`);
-  if (!page.date && meta.updated) page.date = `Last updated ${meta.updated}.`;
-  page.about = meta.about || plain(page.lede) || plain(page.title);
+  if (!page.date && meta.updated) page.date = `Last updated ${meta.updated.replace(/^(\d{4})-(\d\d)-(\d\d)$/, (all, y, m, d) => `${+d} ${MONTHS[m - 1]} ${y}`)}.`;
+  page.about = meta.about || meta.description || plain(page.lede) || plain(page.title);
   page.tab = meta.tab || plain(page.title);
   return page;
 }
@@ -276,7 +299,6 @@ const SHARE = {
   desire: ["/og-desire.jpg", "The igasm wordmark over a dark red and amber gradient, with the line: How does your desire work?"],
 };
 
-const MONTHS = "January February March April May June July August September October November December".split(" ");
 function dated(text, where) {
   return inline(text, where).replace(/(\d{1,2}) ([A-Z][a-z]+) (\d{4})/, (all, d, m, y) => {
     const i = MONTHS.indexOf(m);
@@ -294,7 +316,7 @@ function foot(page, all) {
 <nav aria-label="igasm">
 ${groups.map((g) => `<div>${g.join("\n")}</div>`).join("\n")}
 </nav>
-<p>Informational wellness, never a diagnosis. For adults, 18 and over. igasm by Venex Labs, 2026.</p>
+<p>Informational wellness, never a diagnosis. For adults, 18 and over. igasm by Venex Labs.</p>
 </footer>`;
 }
 
@@ -427,7 +449,12 @@ function check(pages) {
       const m = href.match(/^(\/[^#?]*)?(?:#([\w-]+))?$/);
       const to = m && (m[1] ? at.get(m[1].endsWith("/") ? m[1] : `${m[1]}/`) : p);
       if (!to) throw new Error(`${p.where.file}: the link ${href} goes nowhere`);
-      if (m[2] && !to.where.ids.has(m[2])) throw new Error(`${p.where.file}: ${href} has no such chapter`);
+      if (!m[2] || to.where.ids.has(m[2])) continue;
+      // "#2-what-we-collect", as GitHub would write the address of "2. What we collect"
+      const bare = (id) => id.replace(/^\d+-/, "").replace(/-/g, "");
+      const id = [...to.where.ids].find((x) => bare(x) === bare(m[2]));
+      if (!id) throw new Error(`${p.where.file}: ${href} has no such chapter`);
+      p.where.moved.set(href, href.replace(/#.*$/, `#${id}`));
     }
     for (const l of p.where.left) console.warn(`  left out of ${p.path} until the founder says it: ${l}`);
   }
@@ -441,6 +468,7 @@ export async function setPages({ script, dev = false }) {
   const css = await styles();
   const out = pages.map((page) => ({ path: page.path, noindex: page.noindex, file: fileOf(page.path), html: html(page, pages, css, script, dev) }));
   check(pages);
+  pages.forEach((p, i) => p.where.moved.forEach((to, href) => (out[i].html = out[i].html.replaceAll(`href="${href}"`, `href="${to}"`))));
   return out;
 }
 
