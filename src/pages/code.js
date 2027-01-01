@@ -10,7 +10,8 @@ export function code({ $, bed }) {
   const spoken = $(".sr", letters);
   const said = $(".said", box);
   const title = $(".name");
-  const name = title.textContent;
+  /** The page's name in each of its states, and how wide it is (--w, as scripts/build-pages.mjs works it out for the first). */
+  const NAMES = { code: [title.textContent, ""], wrong: ["This code is not whole.", "7.25"], none: ["A code opens a room.", "6.85"] };
   let mine = null; // the code, once it is there
   box.classList.toggle("is-out", /^https:/.test($(".out .second").getAttribute("href")));
 
@@ -31,7 +32,8 @@ export function code({ $, bed }) {
     const state = mine ? "code" : location.hash.length > 1 ? "wrong" : "none";
     box.dataset.state = state;
     box.dataset.kind = found?.kind || "";
-    title.textContent = { code: name, wrong: "This code is not whole.", none: "A code opens a room." }[state];
+    title.textContent = NAMES[state][0];
+    title.style.setProperty("--w", NAMES[state][1]);
     const parts = mine ? groups(mine) : [];
     fours.forEach((el, i) => (el.textContent = long ? parts.slice(i * 3, i * 3 + 3).join(" ") : parts[i] || ""));
     spoken.textContent = mine ? `Code: ${[...mine].join(", ")}. Copy it` : "";

@@ -476,7 +476,7 @@ html:not(.js) .sky,
   z-index: 1;
   padding: 4.6rem var(--in) max(20px, env(safe-area-inset-bottom));
   text-align: left;
-  font-size: min(15px, 1rem);
+  font-size: clamp(15px, 0.79rem, 26px); /* as at home, and larger for whoever reads everything larger */
 }
 .foot nav {
   justify-content: flex-start;
@@ -862,6 +862,9 @@ html:not(.js) :is(.pass, .more, [data-print]) {
   }
   .words .from {
     font-size: 9pt;
+  }
+  .words a {
+    text-decoration-color: #888;
   }
   /* a link on paper is only words, so the ones that lead away say where */
   .words a[href^="https://"]::after {
