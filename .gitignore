@@ -1,4 +1,5 @@
-node_modules/
+# a folder, or the link to one that a second worktree has: neither belongs in the history
+node_modules
 .DS_Store
 dist/
 .vercel/
