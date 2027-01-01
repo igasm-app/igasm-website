@@ -165,7 +165,7 @@ export function startStage() {
       if (words) {
         r.top = parseFloat(getComputedStyle(words).top);
         r.hem = r.top - head;
-        r.leaves = y + parseFloat(getComputedStyle(el).paddingBottom);
+        r.leaves = y + el.offsetHeight - parseFloat(getComputedStyle(el).paddingTop) - words.offsetHeight;
         r.gone = r.leaves + words.offsetHeight + head - SEWN + 6;
       }
       return r;
@@ -173,7 +173,8 @@ export function startStage() {
     const fifth = Math.round(win.h * 0.2);
     const door = rests.find((r) => r.name === "door");
     door.hem = rests[rests.length - 1].hem = fifth;
-    shutAt = door.y - (win.h * 0.93 - door.top);
+    // the covers go over everything when the door's sentence comes, and the one before it has gone under the hem
+    shutAt = Math.min(Math.max(door.y - (win.h * 0.93 - door.top), rests[rests.indexOf(door) - 1].gone), door.y - win.h * 0.14);
     blocks = [
       { el: $(".go-on"), hem: 0 },
       ...rests.filter((r) => r.words).map((r) => ({ el: r.words, hem: r.hem })),
@@ -650,7 +651,21 @@ export function startStage() {
   };
   addEventListener("wheel", stops, { passive: true });
   addEventListener("touchstart", stops, { passive: true });
-  addEventListener("keydown", (e) => ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key) && stops());
+  // Space, Page Down and Page Up go from place to place: a window's worth of scrolling would come to rest between two
+  // sentences. Where a button has the focus Space is the button's, and behind the last place they are the browser's.
+  const turns = (e) => {
+    const on = e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+    if (!(on || e.key === "PageUp" || e.key === " ") || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || get().hidden) return false;
+    if (e.key === " " && e.target.closest?.("button, input, textarea, select")) return false;
+    const from = glide ? glide.b : scrollY;
+    const to = on ? rests.find((r) => r.y > from + 8) : [...rests].reverse().find((r) => r.y < from - 8);
+    if (!to) return false;
+    e.preventDefault();
+    touched();
+    glideTo(to.y, 900, settles);
+    return true;
+  };
+  addEventListener("keydown", (e) => ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key) && !turns(e) && stops());
   document.addEventListener("visibilitychange", () => {
     show.look(false);
     quiet = performance.now();
