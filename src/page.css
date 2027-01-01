@@ -608,3 +608,34 @@ html:not(.js) .door {
     transition-duration: 200ms;
   }
 }
+
+/* ---- a thumb: every flick comes to rest on a line ---- */
+@media (pointer: coarse) {
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 0; /* type.css keeps 112 points free for the other pages */
+  }
+  /* a hand on the hem, or the page on its way to a place: nothing pulls it elsewhere (bed/stage.js) */
+  html.is-led {
+    scroll-snap-type: none;
+  }
+  /* a point and not the scene: a scene is taller than the window, and a thing that is taller may rest anywhere in itself */
+  [data-scene]:not(.end)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .first,
+  .scene {
+    position: relative;
+  }
+  /* the end may be taller than a small window: then it scrolls freely in itself, down to the foot */
+  .end {
+    scroll-snap-align: start;
+  }
+}

@@ -189,7 +189,12 @@ export function startStage() {
   let told = "";
   let lies = null;
 
-  const scrollTo = (y) => window.scrollTo({ top: y, behavior: "instant" });
+  // On a phone every flick comes to rest on a line (page.css); what we move ourselves must not be pulled there on its way.
+  const led = (on) => document.documentElement.classList.toggle("is-led", on);
+  const scrollTo = (y) => {
+    led(true);
+    window.scrollTo({ top: y, behavior: "instant" });
+  };
   const slipped = (now) => {
     if (!slip.on) return 0;
     const t = (now - slip.on) / 1000;
@@ -232,6 +237,7 @@ export function startStage() {
         then?.();
       } else busy = true;
     }
+    if (!glide && !hand) led(false);
     const s = clamp(scrollY, 0, 1e6);
     const was = base;
     const shutNow = s > shutAt + (shut ? -10 : 10);
@@ -583,7 +589,10 @@ export function startStage() {
     },
     { passive: true },
   );
-  const stops = () => (glide = null);
+  const stops = () => {
+    glide = null;
+    led(false);
+  };
   addEventListener("wheel", stops, { passive: true });
   addEventListener("touchstart", stops, { passive: true });
   addEventListener("keydown", (e) => ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key) && stops());
