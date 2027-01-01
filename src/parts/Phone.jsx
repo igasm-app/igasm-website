@@ -13,7 +13,7 @@ export default function Phone() {
               <div key={name} className={i ? "shot" : "shot on"} data-shot={name} data-film={__FILMS__.films.includes(name) ? "yes" : undefined} data-last={__FILMS__.lasts.includes(name) ? "yes" : undefined}>
                 {i === 0 && (
                   <noscript>
-                    <img src="/film/home.jpg" width="720" height="1564" alt="" />
+                    <img src="/film/home.webp" width="720" height="1564" alt="" />
                   </noscript>
                 )}
               </div>

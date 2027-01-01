@@ -17,13 +17,13 @@ export function films(glass, { calm }) {
   const ends = (shot) => {
     shot.over = true;
     if (!shot.last || shot.ended) return;
-    shot.ended = picture(shot, `/film/${shot.name}-last.jpg`);
+    shot.ended = picture(shot, `/film/${shot.name}-last.webp`);
     shot.el.append(shot.ended);
   };
   const bring = (shot) => {
     if (!shot || shot.here) return;
     shot.here = true;
-    if (!shot.el.querySelector("img")) shot.el.append(picture(shot, `/film/${shot.name}.jpg`));
+    if (!shot.el.querySelector("img")) shot.el.append(picture(shot, `/film/${shot.name}.webp`));
     if (!shot.film) return;
     if (calm.matches || spare) return ends(shot);
     const v = (shot.video = document.createElement("video"));
