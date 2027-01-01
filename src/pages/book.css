@@ -163,6 +163,11 @@ html:not(.js) .sky,
 }
 
 /* ---- over the hem: whose page it is, and its name ---- */
+/* letters somebody has made larger in their browser: what is read grows, what is large already keeps its room */
+:is(.name, .home, .letters) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 .head {
   position: fixed;
   z-index: 4;
@@ -460,10 +465,6 @@ html:not(.js) .sky,
   }
   .key.second:hover {
     background: rgba(255, 132, 124, 0.24);
-  }
-  .foot a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
   }
 }
 [hidden] {

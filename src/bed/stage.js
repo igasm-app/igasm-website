@@ -34,15 +34,17 @@ export function startStage() {
   let canvas = null;
   let cloth = null;
   let alive = false; // it has taken the still picture's place
+  let over = false; // and covers it completely
   const plain = () => {
     canvas?.remove();
     canvas = cloth = null;
-    alive = false;
+    alive = over = false;
     root.classList.add("plain");
-    laid.style.opacity = "";
+    root.classList.remove("living");
   };
   const open = () => {
     canvas = document.createElement("canvas");
+    Object.assign(canvas.style, { width: `${win.w}px`, height: `${win.tall}px` });
     bed.append(canvas);
     try {
       cloth = openCloth(canvas);
@@ -50,10 +52,27 @@ export function startStage() {
       cloth = null;
     }
     if (!cloth) return plain();
-    canvas.addEventListener("webglcontextlost", () => {
+    drew = 0;
+    canvas.addEventListener("webglcontextlost", (e) => {
+      if (e.target !== canvas) return;
+      taken = true;
       plain();
       go();
+      anew();
     });
+  };
+  // A phone takes a page's graphics away when it needs them itself, mostly while the page is in the background. Then the still
+  // picture lies in the cloth's place, and the cloth is made anew as soon as somebody is here.
+  let taken = false;
+  let chances = 4;
+  const anew = () => {
+    if (!taken || !chances || document.hidden) return;
+    setTimeout(() => {
+      if (cloth || !chances || document.hidden) return;
+      chances--;
+      open();
+      go();
+    }, 400);
   };
 
   // ---- the window and the places -----------------------------------------------------------------------------------------
@@ -100,12 +119,18 @@ export function startStage() {
   };
   const measure = () => {
     const w = root.clientWidth;
-    const inner = innerHeight;
-    // on a phone the bars of the browser come and go: the page keeps the height it began with, and nothing in it jumps
     const turned = w !== win.w;
-    if (turned || fine.matches || Math.abs(inner - win.h) > win.h * 0.34) {
+    // where two fingers have brought the page nearer Safari counts only what is still seen of it
+    const near = Math.max(1, w / innerWidth);
+    if (!turned && near > 1.05) return;
+    const inner = Math.round(innerHeight * near);
+    // on a phone the bars of the browser come and go: the page keeps the height it has with them, and nothing in it jumps
+    const other = turned || fine.matches || inner < win.h - 1 || inner > win.h * 1.34;
+    if (other) {
       win.w = w;
       win.h = fine.matches ? inner : Math.min(inner, probe("100svh") || inner);
+    }
+    if (other || inner > win.tall) {
       const big = probe("100lvh") || inner;
       const glass = !fine.matches && screen.height > inner && (screen.height > screen.width) === (inner > w) ? Math.min(screen.height, inner * 1.4) : inner;
       win.tall = Math.ceil(fine.matches ? inner : Math.max(inner, big, glass));
@@ -114,9 +139,21 @@ export function startStage() {
       root.style.setProperty("--tall", `${win.tall}px`);
       canvas && Object.assign(canvas.style, { width: `${w}px`, height: `${win.tall}px` });
     }
+    const scenes = [...document.querySelectorAll("[data-scene]")];
+    const sizes = () => [win.w, win.h, $("main").offsetHeight, ...scenes.map((el) => el.querySelector(".words")?.offsetHeight)].join();
+    if (sizes() === known) return;
     const at = scrollY;
     head = parseFloat(getComputedStyle(root).getPropertyValue("--head")) || 58;
-    rests = [...document.querySelectorAll("[data-scene]")].map((el) => {
+    // letters somebody has made larger, or a very low window: there the covers lie higher, until every word has its room
+    for (const el of scenes) {
+      const words = el.querySelector(".words");
+      if (!words) continue;
+      el.style.removeProperty("--t");
+      const top = parseFloat(getComputedStyle(words).top);
+      const more = top + words.offsetHeight - win.h;
+      if (more > 0) el.style.setProperty("--t", `${Math.max(win.h * 0.2 + head, top - more).toFixed(1)}px`);
+    }
+    rests = scenes.map((el) => {
       const words = el.querySelector(".words");
       const y = Math.round(el.getBoundingClientRect().top + at);
       const r = { name: el.dataset.scene, y, el, words, hem: win.h * 0.5, leaves: 0, gone: 0 };
@@ -138,8 +175,10 @@ export function startStage() {
       ...[...document.querySelectorAll(".ask-for > *, .foot")].map((el) => ({ el, hem: fifth })),
     ];
     for (const b of blocks) b.mask = null;
+    known = sizes();
   };
   let blocks = [];
+  let known = "";
 
   /** Where the hem lies when the page is here and nobody pulls, and how much of the first pull is done. */
   const hemAt = (s) => {
@@ -293,7 +332,8 @@ export function startStage() {
 
     // words go out under the sewn hem
     for (const [i, b] of blocks.entries()) {
-      const cut = Math.max(b.hem, hem) + SEWN - tops[i];
+      // the first line has gone when the second has come, also where the covers hardly went down (a very low window)
+      const cut = Math.max(b.hem, hem) + SEWN - tops[i] + (i ? 0 : 90 * ease((p - 0.7) / 0.3));
       const m = cut + GONE <= 0 || tops[i] > win.tall ? "" : `linear-gradient(to bottom, transparent ${cut.toFixed(1)}px, #000 ${(cut + GONE).toFixed(1)}px)`;
       if (m !== b.mask) {
         b.mask = m;
@@ -308,6 +348,11 @@ export function startStage() {
     if (breathes) breath += dt;
     const b = breathes || still ? Math.sin(breath * 1.12 + 0.35 * Math.sin(breath * 1.12)) * (1 - ease(p / 0.6)) : 0;
 
+    // until the living cloth lies over it, the still picture goes with the hem
+    if (!over) {
+      laid.style.transform = `translate3d(0,${(hem - rests[0].hem).toFixed(1)}px,0)`;
+      laid.classList.toggle("made", p > 0.35 || covered);
+    }
     if (cloth) {
       if (!alive) {
         try {
@@ -315,6 +360,7 @@ export function startStage() {
           else if (first || !drew) cloth.size(win.w, win.tall, win.dense, ...falls(win.w));
         } catch {
           plain();
+          anew();
         }
       }
       if (cloth?.ready()) {
@@ -348,15 +394,15 @@ export function startStage() {
           if (!alive) {
             alive = true;
             canvas.classList.add("up");
-            // it comes over its own still; further down the page there is none to come from
-            if (s > 6) root.classList.add("living");
-            else setTimeout(() => root.classList.add("living"), 700);
+            setTimeout(() => {
+              if (!alive) return;
+              over = true;
+              root.classList.add("living");
+              root.classList.remove("plain");
+            }, 700);
           }
         }
       }
-    } else {
-      laid.style.transform = `translate3d(0,${(hem - rests[0].hem).toFixed(1)}px,0)`;
-      laid.classList.toggle("made", p > 0.35 || covered);
     }
     first = false;
     onHem?.(hem, hidden);
@@ -464,7 +510,8 @@ export function startStage() {
   const release = (g, cancelled) => {
     if (!g.own) return false;
     touched();
-    const v = g.v ?? 0;
+    // a hand that lay still before it let go throws nothing
+    const v = performance.now() - g.moves[g.moves.length - 1][0] > 90 ? 0 : g.v ?? 0;
     hand = null;
     if (get().hidden) {
       if (!cancelled && (g.far > win.h * 0.14 || v > 500)) set({ hidden: false });
@@ -484,9 +531,12 @@ export function startStage() {
   // Fingers. Only a pull down is ours, and only where the covers can go further down: on all the silk of the first screen, and
   // at the hem when the phone has just come out. Every other way a thumb can go is the page's own scrolling, wherever it begins.
   const start = (e) => {
+    // where a second finger comes the first one has let go; and a page somebody has brought nearer is moved by nobody but them
+    if (held) release(held, true);
+    held = null;
     const first = scrollY < 6;
     const again = e.currentTarget === grip && sceneAt(scrollY) === rests[1];
-    if (e.touches.length > 1 || !(first || again || get().hidden)) return void (held = null);
+    if (e.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1.05 || !(first || again || get().hidden)) return;
     const t = e.touches[0];
     held = take(t.clientX, t.clientY, e.currentTarget === grip ? "hem" : "silk");
   };
@@ -596,15 +646,18 @@ export function startStage() {
   document.addEventListener("visibilitychange", () => {
     show.look(false);
     quiet = performance.now();
+    anew();
     go();
   });
   let fits = 0;
   const again = () => {
-    const tall = win.tall;
-    const wide = win.w;
+    const was = { ...win };
     measure();
+    // Only another window puts everything into its place at once. The bars of a phone's browser come and go in the middle of a
+    // pull, and there nothing may leap.
+    if (win.w !== was.w || win.h !== was.h) first = true;
     // while somebody drags the corner of the window the sheet is only stretched; it is laid again when they let go
-    if (drew && (win.tall !== tall || win.w !== wide)) {
+    if (drew && (win.tall !== was.tall || win.w !== was.w)) {
       clearTimeout(fits);
       fits = setTimeout(() => {
         if (cloth) cloth.size(win.w, win.tall, win.dense, ...falls(win.w));
@@ -613,7 +666,6 @@ export function startStage() {
       }, 120);
     }
     told = "";
-    first = true;
     go();
   };
   addEventListener("resize", again);

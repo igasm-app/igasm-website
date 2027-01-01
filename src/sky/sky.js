@@ -11,8 +11,7 @@ export function startSky({ rows: seen, each = 31 }) {
   const box = document.querySelector(".sky");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const spare = navigator.connection?.saveData === true;
-  const canvas = document.createElement("canvas");
-  const none = () => (canvas.remove(), root.classList.add("no-light"));
+  let canvas = null;
   let light = null;
   const [phone, desk = phone] = (root.dataset.at || "10").split(" ").map(Number);
   let seconds = innerWidth < 760 ? phone : desk;
@@ -34,13 +33,18 @@ export function startSky({ rows: seen, each = 31 }) {
     last = now;
     light.draw(seconds, ...(moving ? rows : [0, high]));
     whole = !moving;
-    box.classList.add("up");
+    if (!box.classList.contains("up")) {
+      box.classList.add("up");
+      // the still that stood for it goes once it is there again
+      setTimeout(() => light && root.classList.remove("no-light"), 1000);
+    }
     if (moving) go();
   };
   const go = () => {
     if (light && !raf) raf = requestAnimationFrame(frame);
   };
   const size = () => {
+    if (!light) return;
     const w = box.clientWidth;
     const h = box.clientHeight;
     if (!w || !h || (w === wide && h === high)) return;
@@ -50,19 +54,43 @@ export function startSky({ rows: seen, each = 31 }) {
     light.size(w, h);
     go();
   };
-  const begin = () => {
-    light = gradient(canvas);
-    if (!light) return none();
+  /** A still picture of it stands there while there is none: no WebGL, or the phone has taken the graphics away. */
+  const none = () => {
+    cancelAnimationFrame(raf);
+    canvas.remove();
+    light = null;
+    raf = wide = high = 0;
+    box.classList.remove("up");
+    root.classList.add("no-light");
+  };
+  let chances = 5;
+  const open = () => {
+    if (light || !chances || document.hidden) return;
+    chances--;
+    canvas = document.createElement("canvas");
+    try {
+      light = gradient(canvas);
+    } catch {
+      light = null;
+    }
+    if (!light) {
+      chances = 0;
+      return none();
+    }
     box.append(canvas);
     size();
-    canvas.addEventListener("webglcontextlost", () => {
-      cancelAnimationFrame(raf);
-      light = null;
+    // taken away, mostly while the page is in the background: it comes back as soon as somebody is here
+    canvas.addEventListener("webglcontextlost", (e) => {
+      if (e.target !== canvas) return;
       none();
+      setTimeout(open, 400);
     });
+  };
+  const begin = () => {
+    open();
     new ResizeObserver(size).observe(box);
     calm.addEventListener?.("change", go);
-    document.addEventListener("visibilitychange", go);
+    document.addEventListener("visibilitychange", () => (light ? go() : open()));
   };
   // the words first: the light is asked for once they have been painted
   requestAnimationFrame(() => setTimeout(begin));

@@ -156,18 +156,20 @@ html:not(.js) .sky {
     --drawn: max(100%, 1920px) auto;
   }
 }
-/* where there is no living cloth, the light under it goes out as the phone comes out, and a made bed is left */
-.plain .laid::after {
+/* where there is no living cloth, or not yet, the light under it goes out as the phone comes out, and a made bed is left */
+.laid::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    var(--made) 50% 0 / var(--drawn) no-repeat,
-    linear-gradient(transparent 70px, #2b080e 240px);
   opacity: 0;
   transition: opacity 600ms ease;
 }
-.plain .laid.made::after {
+:is(.plain .laid, .laid.made)::after {
+  background:
+    var(--made) 50% 0 / var(--drawn) no-repeat,
+    linear-gradient(transparent 70px, #2b080e 240px);
+}
+.laid.made::after {
   opacity: 1;
 }
 .living .laid {
@@ -268,6 +270,13 @@ main {
 .line span {
   display: block;
 }
+/* Letters somebody has made larger in their browser: what is small grows, what is large already stays as it is, and so
+   everything keeps its room (where that is not enough the covers lie higher, bed/stage.js). */
+.line,
+.wordmark {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 .small {
   max-width: 21.5em;
   margin: 0 auto;
@@ -342,13 +351,24 @@ main {
   --t: calc(var(--tops) + var(--phone) * 0.93 + var(--head));
 }
 .night {
-  --t: calc(var(--tops) + var(--phone) * 0.7 + var(--head));
+  --t: calc(var(--tops) + var(--phone) * 0.708 + var(--head));
 }
 .when {
   --t: calc(var(--tops) + var(--phone) * 0.69 + var(--head));
 }
 .door {
   --t: calc(var(--h) * 0.42);
+}
+/* Whoever is down here has the bars of the browser out of the way, and the window is higher than --h. The last page is as high
+   as it can get, or its name would lie behind the covers; what it has more is sheet under the foot. And it begins so much
+   further down, or the tops of its letters would be seen under the door. */
+@supports (height: 100lvh) {
+  :root {
+    --more: max(0px, 100lvh - var(--h));
+  }
+  .door {
+    margin-bottom: calc(var(--gap) - var(--t) + var(--more));
+  }
 }
 
 /* ---- the end ---- */
@@ -357,8 +377,8 @@ main {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-height: var(--h);
-  padding: 0 var(--side) max(14px, env(safe-area-inset-bottom));
+  min-height: calc(var(--h) + var(--more, 0px));
+  padding: 0 var(--side) calc(var(--more, 0px) + max(14px, env(safe-area-inset-bottom)));
 }
 .end .wordmark-wrap {
   position: absolute;
@@ -505,6 +525,28 @@ main {
   }
 }
 
+/* ---- a phone whose browser shows every page at twice its size ---- */
+@media (max-width: 300px) {
+  .go-on {
+    font-size: 42px;
+  }
+  .end .wordmark {
+    font-size: 36px;
+  }
+  .foot p {
+    padding: 7px 0 48px;
+  }
+  .show .go {
+    min-width: 0;
+    padding: 0 20px;
+  }
+  .holds {
+    top: auto;
+    bottom: 0;
+    right: calc(50% - 22px);
+  }
+}
+
 /* ---- without a script: the first screen as it is, and below it the phone and every sentence lie on the same sheet, one after
    the other ---- */
 html:not(.js) :is(.hide, .holds) {
@@ -532,6 +574,7 @@ html:not(.js) .laid::after {
   inset: calc(var(--h) * 0.66 - var(--hem) + 30px) 0 0;
   background: linear-gradient(transparent, #2b080e calc(var(--h) * 0.34));
   background-size: 100% 100%;
+  opacity: 1;
 }
 html:not(.js) .way {
   inset: calc(var(--h) + 24px) 0 auto;

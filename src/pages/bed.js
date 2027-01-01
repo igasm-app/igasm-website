@@ -45,7 +45,7 @@ export function startBed({ pulled }) {
   const plain = () => {
     canvas?.remove();
     over?.remove();
-    cloth = null;
+    canvas = over = cloth = null;
     alive = false;
     root.classList.remove("living");
     root.classList.add("plain");
@@ -59,12 +59,28 @@ export function startBed({ pulled }) {
       cloth = null;
     }
     if (!cloth) return plain();
-    canvas.addEventListener("webglcontextlost", () => {
+    canvas.addEventListener("webglcontextlost", (e) => {
+      if (e.target !== canvas) return;
+      taken = true;
       plain();
       go();
+      anew();
     });
     bed.append(canvas);
     front.append(over);
+  };
+  // A phone takes a page's graphics away when it needs them itself, mostly while the page is in the background. Then the still
+  // picture lies in the cloth's place, and the cloth is made anew as soon as somebody is here.
+  let taken = false;
+  let chances = 4;
+  const anew = () => {
+    if (!taken || !chances || document.hidden) return;
+    setTimeout(() => {
+      if (cloth || !chances || document.hidden) return;
+      chances--;
+      open();
+      again();
+    }, 400);
   };
   const measure = () => {
     win.w = root.clientWidth;
@@ -165,7 +181,11 @@ export function startBed({ pulled }) {
             alive = true;
             canvas.classList.add("up");
             over.classList.add("up");
-            setTimeout(() => cloth && root.classList.add("living"), 700);
+            setTimeout(() => {
+              if (!alive) return;
+              root.classList.add("living");
+              root.classList.remove("plain");
+            }, 700);
           }
         }
       } else if (cloth) busy = true;
@@ -210,6 +230,8 @@ export function startBed({ pulled }) {
   let held = null;
   silk.addEventListener("pointerdown", (e) => {
     if (e.button) return;
+    // where a second finger comes the first one has let go
+    if (held) return void ((held = hand = null), go());
     held = { y: e.clientY, far: 0, v: 0, moves: [[performance.now(), e.clientY]] };
     silk.setPointerCapture(e.pointerId);
   });
@@ -229,7 +251,9 @@ export function startBed({ pulled }) {
     silk.addEventListener(kind, () => {
       const g = held;
       held = hand = null;
-      if (g && kind === "pointerup" && (g.far > innerHeight * 0.14 || g.v > 500)) pulled();
+      // a hand that lay still before it let go throws nothing
+      const v = g && performance.now() - g.moves[g.moves.length - 1][0] < 90 ? g.v : 0;
+      if (g && kind === "pointerup" && (g.far > innerHeight * 0.14 || v > 500)) pulled();
       go();
     });
   let wheeled = 0;
@@ -261,7 +285,10 @@ export function startBed({ pulled }) {
   }).observe(bed);
   calm.addEventListener?.("change", again);
   contrast.addEventListener?.("change", again);
-  document.addEventListener("visibilitychange", go);
+  document.addEventListener("visibilitychange", () => {
+    anew();
+    go();
+  });
   addEventListener("scroll", () => (thing || lights.some((l) => l.to)) && go(), { passive: true });
 
   const api = {
