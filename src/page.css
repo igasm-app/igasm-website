@@ -216,14 +216,17 @@ main {
   /* Safari keeps round corners round over a playing film only when they have a layer of their own */
   transform: translateZ(0);
 }
+/* a page comes over the one before it, which goes only then: two that fade at once let the dark glass through */
 .shot {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 420ms ease;
+  transition: opacity 0s 420ms;
 }
 .shot.on {
+  z-index: 1;
   opacity: 1;
+  transition: opacity 420ms ease;
 }
 .shot img,
 .shot video {
@@ -243,6 +246,7 @@ main {
 .wakes,
 .ember {
   position: absolute;
+  z-index: 2;
   inset: 0;
   opacity: 0;
 }
@@ -326,13 +330,20 @@ main {
   -webkit-user-drag: none;
 }
 
+/* So long a sentence stands still to be read, and so far behind it the next one comes. The hold is a thing in the scene and
+   not its padding: what is sticky stays within the content of its box and leaves where the padding begins. */
 .scene {
   --hold: calc(var(--h) * 0.34);
   --gap: calc(var(--h) * 0.44);
-  padding: var(--t) var(--side) var(--hold);
+  padding: var(--t) var(--side) 0;
   margin-bottom: calc(var(--gap) - var(--t));
   pointer-events: none;
   outline: none;
+}
+.js .scene::after {
+  content: "";
+  display: block;
+  height: var(--hold);
 }
 .words {
   position: sticky;
@@ -607,7 +618,7 @@ html:not(.js) .door {
 @media (prefers-reduced-motion: reduce) {
   .cloth canvas,
   .sky canvas,
-  .shot {
+  .shot.on {
     transition-duration: 200ms;
   }
 }
@@ -639,9 +650,10 @@ html:not(.js) .door {
   .scene {
     position: relative;
   }
-  /* where a flick rests by itself a sentence needs no long way to be read on: half the window is a turn, not all of it */
+  /* where a flick rests by itself a sentence needs no way to be read on: it goes with the finger from the first point */
   .scene {
-    --hold: calc(var(--h) * 0.08);
+    --hold: 0px;
+    --gap: calc(var(--h) * 0.52);
   }
   /* the end may be taller than a small window: then it scrolls freely in itself, down to the foot */
   .end {
