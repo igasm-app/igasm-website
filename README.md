@@ -40,7 +40,7 @@ Vite 6 and React 18 for the words, WebGL2 of our own for the cloth and the gradi
 - **`src/bed/`, the covers.** `stage.js` reads the page's place and says where the hem lies, how the phone stands and what it shows; a hand on the hem moves the page's place. `motion.js`: springs that come to rest without a bounce. `cloth.js` and `shaders.js`: the app's own silk, carried over line by line from its shaders; folds, threads and how the cloth lies over the thing are worked out once for a window, and the light part that is drawn again only reads them. `blush.js`: the warm place under a finger. `film.js`: what the phone shows.
 - **Nothing runs for nothing.** The cloth is drawn again only when something in it has changed, the gradient only while it is seen, neither while the tab is away. A phone that cannot draw so many dots sixty times a second gets fewer dots, by itself.
 - **The height is kept.** On a phone the page keeps the height it began with (`--h`), so nothing jumps when the browser's bars go.
-- **The first picture** is a still of the cloth, taken from the living page (`public/bed/`, 18 to 35 KB, one for each shape of window: which one is said in `src/page.css`, `--still`, and in the same words in the preload lines of `index.html`), preloaded from the first lines of the page; the living cloth then comes in its place without a jump. After a change in `src/bed/` they are made again: `scripts/stills.mjs`. It also makes `public/og.jpg`.
+- **The first picture** is a still of the cloth, taken from the living page (`public/bed/`, 18 to 35 KB, one for each shape of window: which one is said in `src/page.css`, `--still`, and in the same words in the preload lines of `index.html`), preloaded from the first lines of the page; the living cloth then comes in its place without a jump. After a change in `src/bed/` they are made again: `scripts/stills.mjs`, and then the cards (`scripts/share-pictures.mjs`).
 - **What the phone shows** lies in `public/film/`: `<name>.jpg` is a page's first picture, `<name>.mp4` (if there is one) the film that plays once while it is looked at, `<name>-last.jpg` its last picture, for whoever sees no film. Real pages of the app, 720 x 1564, with made-up names and nights. Put a file there under the right name and build: no code changes. The first page comes once the sheet lies there, every other one a sentence before it is needed: whoever does not pull loads no film.
 - `src/type.css`: the typeface (Instrument Serif, roman, from `public/fonts/`, its licence beside it), the colours and the sizes. Everything else is the system's own font.
 
@@ -84,16 +84,18 @@ A push to `main` goes live on Vercel. Headers are in `vercel.json`.
 
 ## Every other page
 
-Plain html, made at build time from markdown. Each page is one file with its words, its styles and its typeface in it, and one script that all of them share. Without that script every page can be read, printed and used; it adds the moving light.
+Plain html, made at build time from markdown. Each page is one file with its words, its styles and its typeface in it, and one script that all of them share. Without that script every page can be read, printed and used; it adds the moving sky, the living cloth and Hide.
+
+Each is built like a page of the app: above, the gradient with the small wordmark (the one way home) and the page's name; from a fifth of the window down the home page's cloth, calmer, with the words on it. They go out softly at the hem.
 
 | Address | File | What it is |
 | --- | --- | --- |
 | `/privacy/`, `/privacy/health-data/`, `/terms/`, `/support/`, `/delete/` | `content/privacy.md`, `health-data.md`, `terms.md`, `support.md`, `delete.md` | the legal and store pages. Do not change a word without a reason |
-| `/safety/` | `content/safety.md`, not written yet | the page and its links at every foot appear as soon as the file is there |
+| `/safety/` | `content/safety.md`, not written yet | the page and its link at every foot appear as soon as the file is there |
 | `/learn/` and ten pages under it | `content/learn/*.md`, written by `scripts/build-learn.mjs` | the sourced pages, see below |
 | `/patterns/`, `/desire/` | `content/patterns.md`, `desire.md` | how the app decides that a pattern is real; three questions about desire, the app's own |
 | `/c/` | `content/c.md`, `content/parts/code.html` | the page of a code, see below |
-| anything else | `content/404.md` | "Nothing here but the light." |
+| anything else | `content/404.md`, `content/parts/home.html` | "Nothing here." and the way to the first page |
 
 The app opens `/privacy`, `/terms`, `/support`, `/learn`, `/learn/worth-knowing` and `/c`: these addresses never change.
 
@@ -104,10 +106,11 @@ node scripts/build-pages.mjs                      # checks the texts, says what 
 IGASM_CONTENT=<folder> npm run build              # the same site from another folder of texts, for a trial
 ```
 
-- `src/pages/book.css`: the one hand of these pages. The gradient stands over the first words as it is; everything long lies on our dark below it. Prints on white, with the addresses of the sources.
-- `src/pages/page.js`: Still, Hide, the running head on a phone, the thread of light under the chapter you are in. `questions.js` (`/desire/`), `cycles.js` (`/learn/cycle-length/`), `code.js` (`/c/`). It keeps nothing and asks nobody: the browser itself is told so (`connect-src 'none'` in every page).
-- `src/sky/`: the locked gradient, drawn by a small engine of our own in place of the library, on every page since January 2027: 3 KB where the library needs 300 with React and three.js. It draws only while it is seen. `data-at` on a page is the second at which its gradient begins, one for a phone and one for a desk (`PAGES` in `scripts/build-pages.mjs`). Without WebGL or without a script a still picture of it stands there (`public/sky.webp`).
-- `src/lights/bed.js`: the two warm discs and the lit sheet of `/c/`, from the app's own.
+- `src/pages/book.css`: the one hand of these pages. From back to front: the cloth, the words, and over the words the gradient and the hem once more (`.hem`), masked away at its foot. So a word goes out at the hem without a script, and nothing of ours runs while somebody reads. A page's name stands on one line: `--w` is how wide it is, worked out from its letters in `scripts/build-pages.mjs`. A page that is printed is black on white, with the addresses of the sources.
+- `src/pages/page.js`: Hide, the mark that holds the picture still, and the pages that do something: `questions.js` (`/desire/`), `cycles.js` (`/learn/cycle-length/`), `code.js` (`/c/`). It keeps nothing and asks nobody: the browser itself is told so (`connect-src 'none'` in every page).
+- `src/pages/bed.js`: the cloth of `src/bed/` for these pages (there is no second one): where the hem lies, the warm place under a finger or a pointer, the light under words that were chosen, the thing that shines under a code, the pull after Hide. It draws only when something in the cloth has changed. Its first picture is a still, as at home: `public/bed/page-phone.webp`, `page-pad.webp`, `page-wide.webp`, made by `scripts/stills.mjs`. Without WebGL the stills stay.
+- `src/parts/parts.css`, `src/parts/notes.js`: what the home page and these pages have in common: the eye, the foot, the page called "Notes".
+- `src/sky/`: the locked gradient, drawn by a small engine of our own in place of the library, on every page since January 2027: 3 KB where the library needs 300 with React and three.js. It draws only while it is seen. `data-at` on a page is the second at which its gradient begins, one for a phone and one for a desk (`PAGES` in `scripts/build-pages.mjs`): moments at which the strip over the hem is alive. Without WebGL or without a script a still picture of it stands there (`public/sky.webp`).
 
 ## Learn: the sourced pages (igasm.in/learn)
 
@@ -117,7 +120,7 @@ Eleven pages, **generated** by `scripts/build-learn.mjs` from the app's own file
 IGASM_APP=<path to the app repo> node scripts/build-learn.mjs      # default: ../igasm; it only reads there
 ```
 
-and commit `content/learn/`: the first page, the seven sets of the cycle guide, things worth knowing, a list to print before an appointment, and a calculator that runs only in the browser (no network, no storage, no prediction). How sure a sentence is stands in words ("Well supported.", "Fairly well supported.", "Studies are few, or do not agree."). Each page says who wrote it and from what, and promises no reviewer. Every build stops at the app's banned words on these pages; the one standing line about pregnancy is the only exception.
+and commit `content/learn/`. The first page has what is for everybody first; what is about a cycle stands together under "If you have a cycle" (a rule of the founder: nobody meets a period first). Then the seven sets of the cycle guide, things worth knowing, a list to print before an appointment, and a calculator that runs only in the browser (no network, no storage, no prediction). How sure a sentence is stands in words ("Well supported.", "Fairly well supported.", "Studies are few, or do not agree."). Each page says who wrote it and from what, and promises no reviewer. Every build stops at the app's banned words on these pages; the one standing line about pregnancy is the only exception.
 
 The foot of the home page leads to them since January 2027. They still carry `noindex`: to let search engines in, take `/^learn\//` out of `noindex` in `scripts/build-pages.mjs`.
 
@@ -137,19 +140,20 @@ The key is read from `$SUPABASE_SERVICE_ROLE_KEY` or `../igasm-creds/service_rol
 
 `content/c.md`, `content/parts/code.html` and `src/pages/code.js`. The app shares `https://igasm.in/c#K7Q2-M9XA`; any case or grouping works (`src/lib/inviteCode.js` mirrors the app's `features/partners/codeShape.ts`), and a 24-character invite is taken too. The code lives only in the part of the address after `#`, which a browser never sends; the page can ask nobody for anything, keeps nothing, sends no referrer, and is `noindex`.
 
-Two warm discs under one lit sheet, each with half of the code: whoever sent it, and you. Touch it to copy. A code that is not whole says so; without a code the page says what one is.
+Something small shines under the silk, with the letters of the code over it. Touch it to copy. A code that is not whole says so; without a code the page says what one is.
 
 **On the day igasm is in the store** write the App Store address into `content/store.mjs`. The page then offers "Open igasm" (`igasm://rooms/join?code=CODE`) and "Get igasm for iPhone" in place of "You are early".
 
 ## Share pictures
 
-`public/og.jpg` (the first page and most others), `og-code.jpg` (`/c/`), `og-desire.jpg` (`/desire/`): 1200x630, under 200 KB. The first is the first screen of the home page, taken from the living page by `scripts/stills.mjs`. The other two, and `public/sky.webp`, are drawn by `scripts/share-pictures.mjs` (the recipes are at their tops). The learn pages carry none.
+`public/og.jpg` (the first page and most others), `og-code.jpg` (`/c/`), `og-desire.jpg` (`/desire/`): 1200x630, under 200 KB, drawn by `scripts/share-pictures.mjs` with the site's own gradient, wordmark and cloth. All three say "Go on, look." and none says what lies there: something glows, something small glows, a hand has left a warm trace. What matters stands in the square in the middle, which is all some chats show. The same file makes `public/sky.webp`. If a picture changes, its words change with it: `SHARE` in `scripts/build-pages.mjs` and `og:image:alt` in `index.html`.
 
 ## Checks worth repeating
 
 - **Gradient and wordmark unchanged:** `scripts/pixel-compare.mjs` compares two builds at the same moments of a virtual clock. The page before the redesign against this one: no pixel of the gradient differs at 1440 and 390, at 2, 8 and 20 seconds (2026-12-24).
 - **The home page (2027-01-02):** looked at from 320 x 460 to 2560 x 1440 in Chromium, at 390 x 664 and 375 x 553 in WebKit too; as it moves, by thumb, mouse, wheel and keyboard, with Hide, without WebGL, without a script, with Reduce Motion, in a browser that gives neither share sheet nor clipboard, where no film may play, and on the way back from Privacy. No console errors, no request to another address. The worst contrast of any word at rest is 7.5 to 1. On a processor four times slower than this Mac, with 1.6 Mbit/s and 150 ms, four runs on a crowded evening: first paint after 508 to 1056 ms, the largest picture after 612 to 1056 ms, the living cloth after 1.1 to 1.6 s, layout shift 0.0006. 267 KB until somebody pulls, 1.06 MB with every picture and the film. Not measured on a real phone by this page's builder.
-- **The reading pages (2027-01-01):** all twenty at 390, 768 and 1440, at 200 percent text, without a script and printed; no console errors, no request to another domain, no sideways scrolling. The worst contrast of any word over ten minutes of the gradient is 5.3 to 1. 44 to 47 KB for a whole page (22 to 25 of it the page with its styles and its typeface, which is all the first paint needs, 15 the script, 7 the icon); first paint after 320 to 440 ms on a phone four times slower than this Mac with 1.6 Mbit/s.
+- **The reading pages (2027-01-02):** all twenty, with every state of `/c/` and the page that is not there, at 390, 820 and 1440 in Chromium: no console errors, no request to another address, nothing wider than the window. Some of them at 195 and 320 wide, on a phone's side, at 200 percent text, printed, without a script, without WebGL, and two in WebKit. The worst contrast of any word: 5.8 to 1 on the sheet, 4.8 under a warm finger, 9 for the letters of a code, 5.3 for a page's name over nearly twelve minutes of the gradient. At rest and while somebody scrolls only the gradient is drawn, 29 pictures a second; under the covers nothing. 69 to 90 KB for a whole page (25 to 27 of it the page with its styles and its typeface, 17 the script, 16 to 25 the still of the cloth). On a processor four times slower than this Mac, with 1.6 Mbit/s and 150 ms, six runs beside much other work: first paint after 456 to 1396 ms, the living cloth after 0.8 to 1.9 s, no shift of the layout. The three legal texts stand on their pages word for word as in `content/`. Not seen on a real phone yet.
+- **Sources (2027-01-02):** every address in the learn pages was asked. One had moved (Cochrane: `MOVED` in `scripts/build-learn.mjs`; the app still has the old one), one was cut short at a bracket by our own builder (Mitchell et al. 2013). Some publishers refuse programs, so for those only the step from doi.org to the article was seen.
 - **Live audit (2026-11-13):** every page and link answered, no console errors, no sideways scrolling at 375 px, titles, descriptions and share tags on every indexed page, security headers in place, no cookies or analytics. Apple's support address (`/support/`) and the account deletion address (`/delete/`) meet the store rules.
 - **Open:** `www.igasm.in` points at Vercel but is not added to the project, so `https://www.igasm.in` fails its certificate. Add it in Vercel, Domains, as a redirect to `igasm.in`.
 - **Dependencies:** Vite 6.4.6 since 2026-11-18, for the dev server advisories; the full comparison is in this file's history. `npm audit` still listed one picomatch advisory in build tooling then, with no fixed release. No page uses `gsap`, `lenis`, `@react-three/drei` or `@paper-design/shaders-react` any more: they can leave `package.json`. `three`, `@react-three/fiber` and `@shadergradient/react` are only needed for the app's copy of the gradient (next line).
