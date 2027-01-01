@@ -1,5 +1,5 @@
 ---
-at: 476 159
+at: 253 585
 ---
 <!-- Written by scripts/build-learn.mjs from the app's own files. Change the words there. -->
 # Things worth knowing

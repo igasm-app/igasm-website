@@ -25,20 +25,22 @@ const UPDATED = new Date(`${changed}T12:00:00Z`).toLocaleDateString("en-GB", { d
 /** How sure a sentence is, in words. */
 const SURE = { strong: "Well supported.", moderate: "Fairly well supported.", mixed: "Studies are few, or do not agree." };
 
-/** The sets, in the order a cycle runs, then those for other bodies. `at` is the moment of the sky, on a phone and on a desk. */
+/** The sets, in the order a cycle runs, then those for other bodies. `at` is the moment of the sky, on a phone and on a desk; `door` the few words under its name on /learn. */
 const GROUPS = [
-  { group: "menstrual", slug: "your-period", at: "582 198", lede: "Comfort, protection and pain during a period, and when pain is worth raising with a clinician." },
-  { group: "follicular", slug: "after-your-period", at: "46 53", lede: "The days after a period, when many people notice desire building, and plenty notice no change at all." },
-  { group: "ovulatory", slug: "mid-cycle", at: "476 8", lede: "Desire in the middle of the cycle on average, why that is only ever an estimate, and the one-sided twinge some people feel." },
-  { group: "luteal", slug: "before-your-period", at: "173 25", lede: "The days before a period: a common dip in desire, lighter sleep, a tender chest, and a mood that repeats." },
-  { group: "any", slug: "any-day", at: "198 509", lede: "What holds on every day of the month, for every body: desire that answers, pain, pleasure, lube and drinks." },
-  { group: "hormonal", slug: "hormonal-methods", at: "89 97", lede: "On the pill, patch, ring, implant, injection or a hormonal IUD: why the names of a cycle stop fitting, and what to watch." },
-  { group: "perimenopause", slug: "changing-rhythm", at: "25 228", lede: "Perimenopause and a changing rhythm: dryness, desire, and bleeding that deserves a check." },
+  { group: "menstrual", slug: "your-period", at: "21 366", lede: "Comfort, protection and pain during a period, and when pain is worth raising with a clinician.", door: "Comfort, protection, and when pain is worth raising." },
+  { group: "follicular", slug: "after-your-period", at: "253 391.5", lede: "The days after a period, when many people notice desire building, and plenty notice no change at all.", door: "Many notice desire building, plenty notice no change." },
+  { group: "ovulatory", slug: "mid-cycle", at: "666 504", lede: "Desire in the middle of the cycle on average, why that is only ever an estimate, and the one-sided twinge some people feel.", door: "Why it is only ever an estimate." },
+  { group: "luteal", slug: "before-your-period", at: "405 36", lede: "The days before a period: a common dip in desire, lighter sleep, a tender chest, and a mood that repeats.", door: "A dip in desire, lighter sleep, a tender chest." },
+  { group: "any", slug: "any-day", at: "754 21", lede: "What holds on every day of the month, for every body: desire that answers, pain, pleasure, lube and drinks.", door: "Desire that answers, pain, pleasure, lube and drinks." },
+  { group: "hormonal", slug: "hormonal-methods", at: "548 741", lede: "On the pill, patch, ring, implant, injection or a hormonal IUD: why the names of a cycle stop fitting, and what to watch.", door: "Why the names of a cycle stop fitting." },
+  { group: "perimenopause", slug: "changing-rhythm", at: "478 253.5", lede: "Perimenopause and a changing rhythm: dryness, desire, and bleeding that deserves a check.", door: "Dryness, desire, and bleeding that deserves a check." },
 ];
 const CYCLE = new Set(["menstrual", "follicular", "ovulatory", "luteal"]);
 const BULL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6710244/";
 
-const from = (c) => `:: ${c.evidence ? `${SURE[c.evidence]} ` : ""}From [${c.source}](${c.url})`;
+/** Sources that have moved since the app wrote their address down. */
+const MOVED = { "https://www.cochrane.org/evidence/CD004142": "https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea" };
+const from = (c) => `:: ${c.evidence ? `${SURE[c.evidence]} ` : ""}From [${c.source}](${MOVED[c.url] || c.url})`;
 const card = (c) => `## ${c.title} {#${c.id}}\n\n${c.body}\n\n${from(c)}`;
 const who = (cycle, what = "from the studies and health services named under each part") =>
   `## Who wrote this {#who}\n\nThe people who make igasm, ${what}. ${GUIDE_FOOTER} For anything about your health, ask a clinician.${cycle ? `\n\n${PREGNANCY_LINE}` : ""}`;
@@ -66,7 +68,7 @@ for (const g of GROUPS) {
 
 page(
   "worth-knowing",
-  { at: "476 159" },
+  { at: "253 585" },
   "# Things worth knowing",
   "Six well described findings about desire and cycles, each with its source. They are about people in general, never about you in particular.",
   `Last updated ${UPDATED}.`,
@@ -77,7 +79,7 @@ if (LEARN_CARDS.length !== 6) throw new Error("things worth knowing: the lede sa
 
 page(
   "before-your-appointment",
-  { at: "20 22", layout: "tool", class: "lines" },
+  { at: "666 366", class: "lines" },
   "# Before your appointment",
   "One page to fill in before you talk to a clinician about sex, pain or your cycle. Print it, and take it with you.",
   `Last updated ${UPDATED}.`,
@@ -89,7 +91,7 @@ page(
     "When it started, and whether it came on slowly or suddenly.",
     "How often it happens, and whether it is getting better, worse or staying the same.",
     "If there is pain: where it is, what it feels like, and whether it comes during sex, after, or at other times.",
-    "Whether it follows your cycle. The dates of your last few periods help, and [this page](/learn/cycle-length/) counts the days between them.",
+    "If you have a cycle: whether it follows it. The dates of your last few periods help, and [this page](/learn/cycle-length/) counts the days between them.",
     "Any bleeding that is new for you, such as after sex or between periods.",
     "Medicines you take, and any hormonal method or IUD, with when you started or changed it.",
     "What makes it easier, and what makes it harder.",
@@ -109,7 +111,7 @@ page(
 
 page(
   "cycle-length",
-  { at: "198 60", layout: "tool", script: "cycles" },
+  { at: "21 504", script: "cycles" },
   "# Your cycle length",
   "Enter the first day of your last few periods and see how long each cycle ran.",
   `Last updated ${UPDATED}.`,
@@ -121,27 +123,27 @@ page(
   who(true, "from the studies named above"),
 );
 
+// The first page is for everybody first (the founder, 2 January 2027): nobody meets a period before they have said that they
+// have a cycle. What is about one stands together under its own heading.
 const door = (href, title, about) => `- [${title}](${href}) ${about}`;
-const sets = (list) => list.map((g) => door(`/learn/${g.slug}/`, GROUP_TITLE[g.group], g.lede)).join("\n");
+const sets = (...names) => names.map((n) => GROUPS.find((g) => g.group === n)).map((g) => door(`/learn/${g.slug}/`, GROUP_TITLE[g.group], g.door)).join("\n");
 page(
   "index",
-  { at: "510 365", layout: "tool" },
+  { at: "548 610.5" },
   "# Learn",
   "Short answers about intimacy, desire and comfort. Each says how sure it is, and where it comes from.",
-  `Last updated ${UPDATED}.`,
-  "## Through the cycle",
-  sets(GROUPS.filter((g) => CYCLE.has(g.group))),
-  "## For every body",
-  [sets(GROUPS.filter((g) => !CYCLE.has(g.group))), door("/learn/worth-knowing/", "Things worth knowing", "Six well described findings about desire and cycles.")].join("\n"),
-  "## To use yourself",
+  "## For everybody",
   [
-    door("/learn/before-your-appointment/", "Before your appointment", "One page to fill in and take along, about sex, pain or your cycle."),
-    door("/learn/cycle-length/", "Your cycle length", "Counts the days between your periods, on that page only."),
     door("/desire/", "How does your desire work?", "Three questions. Your answers never leave the page."),
-    door("/patterns/", "How igasm decides a pattern is real", "What it takes before the app says something about you."),
+    sets("any"),
+    door("/learn/worth-knowing/", "Things worth knowing", "Six well described findings."),
+    door("/patterns/", "When is a pattern real?", "What it takes before the app says something about you."),
+    door("/learn/before-your-appointment/", "Before your appointment", "One page to fill in and take along."),
   ].join("\n"),
-  "## Who wrote this {#who}",
-  `The people who make igasm, from the studies and health services named under each answer. The app shows the same answers, word for word. Under each of them stands how sure it is: well supported, fairly well supported, or that studies are few or do not agree.\n\nThey are about people in general, and an invitation to notice your own experience. Nothing here names a condition, foretells anything, or is a reason to start or stop a treatment. ${GUIDE_FOOTER} For anything about your health, ask a clinician.\n\n${PREGNANCY_LINE}`,
+  "## If you have a cycle",
+  [door("/learn/cycle-length/", "Your cycle length", "Counts the days, on that page only."), sets("menstrual", "follicular", "ovulatory", "luteal", "hormonal", "perimenopause")].join("\n"),
+  `## Who wrote this {#who}`,
+  `The people who make igasm, from the studies and health services named under each answer. They are about people in general. ${GUIDE_FOOTER} For anything about your health, ask a clinician.\n\n${PREGNANCY_LINE}`,
 );
 
 for (const [slug, text] of Object.entries(pages)) {

@@ -1,5 +1,5 @@
 ---
-at: 582 198
+at: 21 366
 ---
 <!-- Written by scripts/build-learn.mjs from the app's own files. Change the words there. -->
 # Your period
@@ -26,7 +26,7 @@ Blood can carry infections, and some studies link period sex with more past STIs
 
 Some people find warmth on the belly or back, or movement they enjoy, makes period days feel more comfortable. A Cochrane review gathers the studies on movement. Pain that is strong or new is one for a clinician.
 
-:: Fairly well supported. From [Cochrane: exercise for period pain](https://www.cochrane.org/evidence/CD004142)
+:: Fairly well supported. From [Cochrane: exercise for period pain](https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea)
 
 ## Orgasm on period days {#menstrual-orgasm-for-cramps-worth-tryi}
 

@@ -1,6 +1,5 @@
 ---
-at: 198 60
-layout: tool
+at: 21 504
 script: cycles
 ---
 <!-- Written by scripts/build-learn.mjs from the app's own files. Change the words there. -->

@@ -1,6 +1,5 @@
 ---
-at: 20 22
-layout: tool
+at: 666 366
 class: lines
 ---
 <!-- Written by scripts/build-learn.mjs from the app's own files. Change the words there. -->
@@ -20,7 +19,7 @@ Clinicians hear about sex and cycles every day. In a large national survey, abou
 - When it started, and whether it came on slowly or suddenly.
 - How often it happens, and whether it is getting better, worse or staying the same.
 - If there is pain: where it is, what it feels like, and whether it comes during sex, after, or at other times.
-- Whether it follows your cycle. The dates of your last few periods help, and [this page](/learn/cycle-length/) counts the days between them.
+- If you have a cycle: whether it follows it. The dates of your last few periods help, and [this page](/learn/cycle-length/) counts the days between them.
 - Any bleeding that is new for you, such as after sex or between periods.
 - Medicines you take, and any hormonal method or IUD, with when you started or changed it.
 - What makes it easier, and what makes it harder.
