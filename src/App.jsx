@@ -1,6 +1,7 @@
 // igasm.in, "Under the covers": one bed, one sheet, one thing under it. From back to front: the founder's moving gradient,
 // the phone, the cloth, the words. Above the hem is what it is about, below it on the cloth stand the words. These are all
 // the words there are; the cloth is in bed/.
+import { Fragment } from "react";
 import Foot from "./parts/Foot.jsx";
 import Hide from "./parts/Hide.jsx";
 import Phone from "./parts/Phone.jsx";
@@ -20,7 +21,9 @@ function Scene({ name, id, line, small, seen }) {
         {small && (
           <p className="small">
             {small.map((part) => (
-              <span key={part}>{part} </span>
+              <Fragment key={part}>
+                <span>{part}</span>{" "}
+              </Fragment>
             ))}
           </p>
         )}
