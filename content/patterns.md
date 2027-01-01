@@ -1,7 +1,7 @@
 ---
 about: Why igasm waits before it says that something in your nights is a pattern, with the numbers it uses.
 ---
-# How igasm decides a pattern is real
+# When is a pattern real?
 
 A few nights always look like a pattern. igasm waits until your own log can carry a sentence, and says so when it cannot.
 
@@ -40,13 +40,13 @@ After the pull toward your usual, the difference still has to be large enough to
 
 A no comes with its size. With enough nights igasm says that a big difference would have shown, and that a small one could still hide. It never turns this into a number of nights you ought to reach.
 
-## 6. Tried on people who have no pattern
+## 6. Tried where there is none
 
 Whoever looks at many things at once will find some that look special by chance. So we do not trust our own limits, we measure them. Every rule is run on thousands of invented people whose logs hold no pattern at all. If it names one for more than 1 in 10 of them, the rule is made stricter until it does not.
 
 This has happened. When igasm began to compare 22 things instead of 11, the old setting failed the test, and the pull toward your usual was made stronger before anybody saw it.
 
-## 7. Words that say only what is true
+## 7. Only what is true
 
 - "In your log, this has tended to come with..." tells what has been. It never says that one thing causes another, and never tells you to do more of it.
 - Nothing is a prediction. igasm never names a best day or a best time.

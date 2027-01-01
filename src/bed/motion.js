@@ -33,3 +33,12 @@ export const ease = (x) => {
   const k = clamp(x);
   return k * k * (3 - 2 * k);
 };
+
+/** How the covers move, on every page: how the hem comes to rest and the folds behind it, how far under the hem words go out and over how much, and where it lies when the covers are over everything. */
+export const HAND = pace(0.42);
+export const FOLDS = pace(0.5);
+export const SEWN = 36;
+export const GONE = 28;
+export const OUT = -64;
+/** The folds stay behind, but never far. */
+export const soft = (lag) => lag / (1 + Math.abs(lag) / 72);

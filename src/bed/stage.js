@@ -2,17 +2,12 @@
 // hand on the hem moves that place. This file reads the place, moves the phone and the hem, and has the cloth drawn again
 // only when something in it has changed. Where the words stand is said by the styles (page.css) and only read here.
 import { blush } from "./blush.js";
-import { openCloth } from "./cloth.js";
+import { falls, openCloth } from "./cloth.js";
 import { films } from "./film.js";
-import { Spring, clamp, ease, mix, pace } from "./motion.js";
+import { FOLDS, GONE, HAND, OUT, SEWN, Spring, clamp, ease, mix, pace, soft } from "./motion.js";
 import { get, listen, set } from "../lib/store.js";
 
 const TILT = (-7 * Math.PI) / 180; // it was left there, nobody has laid it straight
-const SEWN = 36; // from the edge to under its sewn hem: here words go out
-const GONE = 28; // over so much
-const OUT = -64; // the covers are over everything
-const HAND = pace(0.42); // how the hem comes to rest
-const FOLDS = pace(0.5); // and the folds behind it
 const SLIP = { first: 3.4, then: [8, 15], down: 1.05, rests: 0.4, back: 1.15 };
 /** How bright the foot of the phone is under the hem, for each page it shows. */
 const FOOT = { look: 0.15, keep: 0.2, night: 0.1, when: 0.13 };
@@ -100,7 +95,7 @@ export function startStage() {
     } else if (before) judged = true;
     if (dots === thrift) return;
     win.dense = most();
-    cloth.size(win.w, win.tall, win.dense, way(), pull());
+    cloth.size(win.w, win.tall, win.dense, ...falls(win.w));
     told = "";
   };
   const measure = () => {
@@ -317,7 +312,7 @@ export function startStage() {
       if (!alive) {
         try {
           if (!cloth.ready()) busy = true;
-          else if (first || !drew) cloth.size(win.w, win.tall, win.dense, way(), pull());
+          else if (first || !drew) cloth.size(win.w, win.tall, win.dense, ...falls(win.w));
         } catch {
           plain();
         }
@@ -368,9 +363,6 @@ export function startStage() {
     if (busy || breathes) go();
     else last = 0;
   };
-  const soft = (lag) => lag / (1 + Math.abs(lag) / 72);
-  const way = () => (win.w > 1000 ? 2.1 : 0);
-  const pull = () => win.w / 2 + Math.min(win.w * 0.61, 760);
   const go = () => {
     if (!raf) raf = requestAnimationFrame(frame);
   };
@@ -615,7 +607,7 @@ export function startStage() {
     if (drew && (win.tall !== tall || win.w !== wide)) {
       clearTimeout(fits);
       fits = setTimeout(() => {
-        if (cloth) cloth.size(win.w, win.tall, win.dense, way(), pull());
+        if (cloth) cloth.size(win.w, win.tall, win.dense, ...falls(win.w));
         told = "";
         go();
       }, 120);
@@ -646,7 +638,7 @@ export function startStage() {
     /** The cloth as it lies now, from 30 points over its edge down: scripts/stills.mjs keeps it as the first picture. */
     picture(type, quality, { dense, tall, made }) {
       const dark = [0, 0, 1, 0];
-      cloth.size(win.w, tall, dense, way(), pull());
+      cloth.size(win.w, tall, dense, ...falls(win.w));
       cloth.draw({ ...lies, lag: 0, lift: made ? 0 : 1, lamp: made ? dark : lies.lamp, foot: made ? dark : lies.foot });
       const c = document.createElement("canvas");
       const top = Math.round((lies.hem - 30) * dense);

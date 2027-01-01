@@ -4,6 +4,9 @@ import { BED, LAID, LIES_OVER, OVER, THREADS, VERT } from "./shaders.js";
 
 const ROOM = 150; // so much cloth round the thing is its own
 
+/** How the sheet has fallen in a window this wide, and where the hand was that drew it up: the same bed on every page. */
+export const falls = (w) => [w > 1000 ? 2.1 : 0, w / 2 + Math.min(w * 0.61, 760)];
+
 export function openCloth(canvas) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
   if (!gl) return null;

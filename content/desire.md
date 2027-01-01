@@ -1,6 +1,5 @@
 ---
 about: Three quiet questions about how desire begins for you. What you choose never leaves the page.
-layout: tool
 script: questions
 share: desire
 ---
@@ -20,4 +19,4 @@ For many people desire shows up once things begin rather than before, and most p
 
 Not a test, and not a diagnosis. It is three questions about what is usual for you. If something about your desire worries you, a clinician is the right person to ask.
 
-igasm asks the same three questions, and then your own nights say the rest. It is a private journal for iPhone, and it is not out yet. [Be told on the day it is](/).
+igasm asks the same three questions, and then your own nights say the rest. It is a private journal for iPhone, soon.

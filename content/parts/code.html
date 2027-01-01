@@ -1,18 +1,15 @@
-<!-- What the page of a code shows on the light. src/pages/code.js reads the code from the address; it is never sent anywhere. -->
+<!-- What the page of a code says first. src/pages/code.js reads the code from the address; it is never sent anywhere. -->
 <div class="code" data-state="none">
-<button type="button" class="letters" disabled aria-hidden="true"><span class="sr"></span><span class="disc" aria-hidden="true"><span class="four"></span></span><span class="disc" aria-hidden="true"><span class="four"></span></span></button>
-<div class="say">
+<button type="button" class="letters with" disabled><span class="sr"></span><span class="four" aria-hidden="true"></span><span class="four" aria-hidden="true"></span></button>
+<p class="said with" role="status"></p>
 <div class="with">
-<p class="long"></p>
-<p class="room">It opens a room somebody made in igasm, a private journal app for adults. It works once, for three days.</p>
-<p class="invite">Somebody made it for you in igasm, a private journal app for adults. It works once.</p>
-<div class="early"><p>You are early: igasm is not in the App Store yet. Nothing went wrong, on your side or on theirs. On the day it is out, ask for a new code.</p>
-<p class="keys"><a class="key" href="/">Be told when it is out</a><a class="quiet-key open" href="/">I have igasm. Open it</a></p></div>
-<div class="out"><p class="keys"><a class="key open" href="/">Open igasm</a><a class="quiet-key" href="{{store}}">Get igasm for iPhone</a></p>
-<p class="hint">New here? Get igasm first. Then touch the code to copy it, and paste it in igasm under Together, where it says “I have a code”.</p></div>
-<p class="said" role="status"></p>
+<p class="lede room">It opens a room somebody made in igasm, a private journal app for adults. It works once, for three days.</p>
+<p class="lede invite">Somebody made it for you in igasm, a private journal app for adults. It works once.</p>
+<div class="early"><p>You are early: igasm is not in the App Store yet. On the day it is out, ask for a new code.</p>
+<p class="keys"><a class="key second open" href="/">I have igasm. Open it</a></p></div>
+<div class="out"><p class="keys"><a class="key open" href="/">Open igasm</a><a class="key second" href="{{store}}">Get igasm for iPhone</a></p>
+<p>New here? Get igasm first. Then touch the code to copy it, and paste it in igasm under Together, where it says “I have a code”.</p></div>
 </div>
-<p class="wrong">This is not a code of ours. Codes have eight letters and numbers, so part of it may be missing. Open the link again from the message you were sent.</p>
-<p class="none">A code stands at the end of the link you were sent, after the #. It has eight letters and numbers, works once, for three days, and opens a room somebody made in igasm, a private journal app for adults.</p>
-</div>
+<p class="lede wrong">This is not a code of ours. Codes have eight letters and numbers, so part of it may be missing. Open the link again from the message you were sent.</p>
+<p class="lede none">A code stands at the end of the link you were sent, after the #. It has eight letters and numbers, works once, for three days, and opens a room somebody made in igasm, a private journal app for adults.</p>
 </div>

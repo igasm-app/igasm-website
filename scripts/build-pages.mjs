@@ -3,22 +3,26 @@
 //   npm run build                    the whole site; vite.config.js asks this file for these pages
 //   node scripts/build-pages.mjs     checks the texts only, and says what every file becomes
 //
-// To change a page, change its file in content/. To add one, put a file there: privacy.md becomes /privacy/, and every page
-// finds it at its foot (PAGES below holds the address, the order and the moment of the sky; a file nobody listed there
-// still gets a page, under its own name).
+// Every page is built like a page of the app: the gradient with the small wordmark and the page's name, and under it, at a
+// fifth of the window, the sheet with the words on it (src/pages/book.css, src/pages/bed.js).
+//
+// To change a page, change its file in content/. To add one, put a file there: privacy.md becomes /privacy/ (PAGES below holds
+// the address, the name and the place at every foot, and the moment of the sky; a file nobody listed there still gets a page,
+// under its own name).
 //
 // What a file looks like (ordinary markdown, nothing else):
 //   # Title                          the page's name
-//   One sentence.                    stands beside the title
-//   Last updated 24 December 2026. ...
-//   ## The short version             set large, before everything else
-//   ## 1. Who we are {#who}          a chapter: its number hangs in the margin, {#who} is its address when it needs a fixed one
+//   One sentence.                    the first on the sheet, set large
+//   Last updated 24 December 2026. ... under that sentence on the legal pages, at the end of every other
+//   ## The short version             set a little larger than the rest
+//   ## 1. Who we are {#who}          a chapter; {#who} is its address when it needs a fixed one
+//   {{name}}                         a piece that is more than words: content/parts/name.html
 //   ### a smaller heading, paragraphs, lists, tables, **strong**, [links](/terms/)
 //   - [A page](/learn/) and a sentence about it: a list of nothing but these becomes a list of doors.
 //   (a) lettered lists, two spaces at the end of a line to break it, bare addresses (admin@igasm.in), other files by name
 //   (terms.md), chapters the way GitHub writes them (#2-what-we-collect). A "Contents" chapter is left out: the page has its own.
 // At the top there may be settings between two lines of ---: path, at (the moment of the sky, on a phone and on a desk),
-// about (for search), share, class.
+// about (for search and for a link that is sent on), tab (its name in the tab), share (its picture), class, script, search: no.
 //
 // The build stops at: a dash longer than a hyphen, a link to a page or a chapter that is not there, a link that is not
 // https, markup that is not markdown, a [FOUNDER: ...] inside a sentence. A [FOUNDER: ...] on a line of its own is left out
@@ -33,18 +37,18 @@ import { STORE } from "../content/store.mjs";
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = resolve(process.env.IGASM_CONTENT || join(SITE, "content"));
 
-/** Address, name at the foot, group at the foot, and the second of the gradient at which the page opens: on a phone, on a desk. */
+/** Address, name at every foot (in this order; a page without one is not there), and the second of the gradient at which the page opens: on a phone, on a desk. */
 const PAGES = {
-  privacy: { path: "/privacy/", foot: "Privacy", group: "law", at: "582 8" },
-  "health-data": { path: "/privacy/health-data/", foot: "Consumer Health Data Privacy Policy", group: "law", at: "509 198" },
-  terms: { path: "/terms/", foot: "Terms", group: "law", at: "46 365" },
-  delete: { path: "/delete/", foot: "Delete your account", group: "law", at: "173 25" },
-  support: { path: "/support/", foot: "Support", group: "help", at: "476 53" },
-  safety: { path: "/safety/", foot: "Safety", group: "help", at: "198 228" },
-  desire: { path: "/desire/", foot: "How does your desire work?", group: "read", at: "89 97" },
-  patterns: { path: "/patterns/", foot: "How igasm decides a pattern is real", group: "read", at: "25 160" },
+  privacy: { path: "/privacy/", foot: "Privacy", law: true, at: "21 366" },
+  "health-data": { path: "/privacy/health-data/", foot: "Health data", law: true, at: "754 391.5" },
+  terms: { path: "/terms/", foot: "Terms", law: true, at: "253 21" },
+  support: { path: "/support/", foot: "Help", at: "666 504" },
+  safety: { path: "/safety/", foot: "Safety", at: "548 36" },
+  "learn/index": { foot: "Learn" },
+  delete: { path: "/delete/", foot: "Delete my data", at: "405 741" },
+  desire: { path: "/desire/", at: "98 585" },
+  patterns: { path: "/patterns/", at: "478 36" },
 };
-const ORDER = ["read", "help", "law"];
 /** Other names a file may come with. */
 const SAME = { "privacy/health-data": "health-data", "privacy-health-data": "health-data", "consumer-health-data": "health-data", "delete-account": "delete", "delete-your-account": "delete", "privacy-policy": "privacy", "terms-of-use": "terms" };
 
@@ -58,7 +62,7 @@ const curly = (s) =>
     .replace(/'/g, "\u2019")
     .replace(/\.\.\./g, "\u2026");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*|\\/g, "");
+const plain = (s) => s.replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))+\)/g, "$1").replace(/\*\*|\\/g, "");
 
 /** A link to another file of content/ is a link to its page. */
 const leads = (href) =>
@@ -75,7 +79,8 @@ const said = (s) => esc(curly(s.replace(/`([^`]+)`/g, '"$1"')).replace(/\\([\\*_
 
 function inline(text, where, bare = true) {
   const out = [];
-  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|<(https:\/\/[^>\s]+|[^>\s@<]+@[^>\s]+)>|(?<![\w*\\])[*_](?=\S)([^*_]+?)[*_](?![\w*])|(?<![\w@/.:])([\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})|(https:\/\/[^\s<>()"]*[^\s<>()".,;:!?])/g;
+  // (an address may hold brackets of its own, as the one of a study does)
+  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)|<(https:\/\/[^>\s]+|[^>\s@<]+@[^>\s]+)>|(?<![\w*\\])[*_](?=\S)([^*_]+?)[*_](?![\w*])|(?<![\w@/.:])([\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})|(https:\/\/[^\s<>()"]*[^\s<>()".,;:!?])/g;
   let last = 0;
   for (const m of text.matchAll(re)) {
     if ((m[6] || m[7]) && !bare) continue;
@@ -229,9 +234,8 @@ function read(file) {
     where,
     path: meta.path || known.path || `/${name}/`,
     foot: known.foot,
-    group: known.group,
+    law: !!known.law,
     at: meta.at || known.at || "28 10",
-    layout: meta.layout || "book",
     noindex: meta.search === "no" || /^learn\//.test(name),
     share: meta.share,
     kind: meta.class || "",
@@ -287,17 +291,21 @@ function read(file) {
 
 const face = () => readFileSync(join(SITE, "public/fonts/InstrumentSerif-Regular.woff2")).toString("base64");
 async function styles() {
-  const css = ["src/type.css", "src/pages/book.css"].map((f) => readFileSync(join(SITE, f), "utf8")).join("\n");
+  const css = ["src/type.css", "src/wordmark.css", "src/parts/parts.css", "src/pages/book.css"].map((f) => readFileSync(join(SITE, f), "utf8")).join("\n");
   const small = (await transformWithEsbuild(css, "book.css", { loader: "css", minify: true, target: "safari15" })).code.trim();
   // the face comes with the words, so no other face is ever shown in its place and nothing jumps
   return small.replace(/url\([^)]*InstrumentSerif-Regular\.woff2[^)]*\)/g, `url(data:font/woff2;base64,${face()})`).replace(/font-display:\s*swap/g, "font-display:block");
 }
 
 const SHARE = {
-  home: ["/og.jpg", "The igasm wordmark with a warm light passing through it, over a dark red and amber gradient, with the line: Some nights are worth keeping."],
-  code: ["/og-code.jpg", "The igasm wordmark over a dark red and amber gradient, with the line: You have been sent a code."],
-  desire: ["/og-desire.jpg", "The igasm wordmark over a dark red and amber gradient, with the line: How does your desire work?"],
+  home: ["/og.jpg", "Something glows under a dark red silk sheet. Above it the word igasm, on it the words: Go on, look."],
+  code: ["/og-code.jpg", "Something small glows under a dark red silk sheet. Above it the word igasm, on it the words: Go on, look."],
+  desire: ["/og-desire.jpg", "A hand has left a warm trace on a dark red silk sheet. Above it the word igasm, on it the words: Go on, look."],
 };
+
+/** How wide words are in our serif, in parts of their size: a page's name is set as large as fits on one line, and never on two. */
+const WIDE = { 0.24: "ijl.,':;!|\u2019 ", 0.3: "ftrI()-", 0.37: "sczJ", 0.62: "mwM", 0.8: "W", 0.52: "ABDGHKNOQRUVXY" };
+const wide = (t) => [...t].reduce((a, c) => a + Number(Object.keys(WIDE).find((w) => WIDE[w].includes(c)) ?? 0.42) - 0.026, 0);
 
 function dated(text, where) {
   return inline(text, where).replace(/(\d{1,2}) ([A-Z][a-z]+) (\d{4})/, (all, d, m, y) => {
@@ -307,62 +315,42 @@ function dated(text, where) {
 }
 
 function foot(page, all) {
-  const link = (p) => `<a href="${p.path}"${p === page ? ' aria-current="page"' : ""}>${esc(p.foot)}</a>`;
-  const of = (g) => Object.keys(PAGES).map((k) => all.find((p) => p.name === k)).filter((p) => p && p.group === g);
-  const groups = ORDER.map((g) => of(g).map(link));
-  groups[1].push('<a href="https://www.instagram.com/igasmapp" rel="noopener">Instagram</a>', '<a href="mailto:admin@igasm.in">admin@igasm.in</a>');
-  if (/^learn\b/.test(page.name) && page.name !== "learn/index") groups[0].unshift('<a href="/learn/">Learn</a>');
+  const links = Object.keys(PAGES)
+    .map((k) => PAGES[k].foot && all.find((p) => p.name === k))
+    .filter(Boolean)
+    .map((p) => `<a href="${p.path}"${p === page ? ' aria-current="page"' : ""}>${esc(p.foot)}</a>`);
   return `<footer class="foot">
 <nav aria-label="igasm">
-${groups.map((g) => `<div>${g.join("\n")}</div>`).join("\n")}
+${links.join("\n")}
 </nav>
-<p>Informational wellness, never a diagnosis. For adults, 18 and over. igasm by Venex Labs.</p>
-</footer>`;
+<p><span>igasm is made by Venex Labs.</span> <span>For adults, 18 and over.</span></p>
+</footer>
+<i class="under-bar" aria-hidden="true"></i>`;
 }
+
+/** The founder's wordmark, small (src/wordmark.css). It is the one way home; where a key leads there (404) it is only the name. */
+const MARK = '<span class="wordmark-wrap"><span class="wordmark"><span class="wm-base">igasm</span><span class="wm-lit" aria-hidden="true">igasm</span><span class="wm-sheen" aria-hidden="true">igasm</span></span><span class="wm-air" aria-hidden="true"><span class="wm-glow"></span></span></span>';
 
 function body(page, all) {
   const { where } = page;
   const h2 = (c) => `<h2>${c.n ? `<span class="n">${c.n}</span> ` : ""}${inline(c.title, where)}</h2>`;
-  const long = plain(page.title).length > 22 ? " long" : "";
-  const title = `<h1 class="name${long}">${inline(page.title, where)}</h1>`;
-  if (page.layout === "sky") {
-    return `<main class="alone">
-<a class="home" href="/">igasm</a>
-${title}
-<div class="after">${set([{ kind: "p", text: page.lede }, ...page.before], where)}</div>
-</main>
-${foot(page, all)}`;
-  }
-  const words = (list, cls = "words") => `<div class="${cls}">${set(list, where)}</div>`;
-  const chapters = page.chapters;
-  const listed = chapters.length > 3 && page.layout !== "tool";
-  return `<main${page.layout === "code" ? ' class="bed"' : page.kind ? ` class="${page.kind}"` : ""}>
+  const date = page.date ? `<p class="date">${dated(page.date, where)}</p>` : "";
+  const words = [
+    page.lede ? `<p class="lede">${inline(page.lede, where)}</p>` : "",
+    page.law ? date : "",
+    set(page.before, where),
+    page.short ? `<section class="short">\n<h2>${inline(page.short.title, where)}</h2>\n${set(page.short.list, where)}\n</section>` : "",
+    ...page.chapters.map((c) => `<section id="${c.id}">\n${h2(c)}\n${set(c.list, where)}\n</section>`),
+    page.law ? "" : date,
+  ];
+  const home = where.links.includes("/") && page.name === "404";
+  return `<main${page.kind ? ` class="${page.kind}"` : ""}>
 <header class="head">
-<a class="home" href="/">igasm</a>
-${title}
-${page.lede ? `<p class="lede">${inline(page.lede, where)}</p>` : ""}
-${page.date ? `<p class="date">${dated(page.date, where)}</p>` : ""}
-${page.layout === "code" ? part("code", where) : ""}
+${home ? `<span class="home">${MARK}</span>` : `<a class="home" href="/">${MARK}</a>`}
+<h1 class="name">${inline(page.title, where)}</h1>
 </header>
-<div class="paper">
-${page.before.length ? `<div class="part before">${words(page.before)}</div>` : ""}
-${page.short ? `<section class="part short">\n<h2>${inline(page.short.title, where)}</h2>\n${words(page.short.list)}\n</section>` : ""}
-${
-  chapters.length
-    ? `<div class="part whole${listed ? " listed" : ""}">
-${
-  listed
-    ? `<nav class="chapters" aria-label="On this page">
-<ol>${chapters.map((c) => `<li><a href="#${c.id}">${c.n ? `<span class="n">${c.n}</span>` : ""}<span class="w">${inline(c.title, where)}</span></a></li>`).join("")}</ol>
-</nav>`
-    : ""
-}
 <div class="words">
-${chapters.map((c) => `<section id="${c.id}">\n${h2(c)}\n${set(c.list, where)}\n</section>`).join("\n")}
-</div>
-</div>`
-    : ""
-}
+${words.filter(Boolean).join("\n")}
 </div>
 </main>
 ${foot(page, all)}`;
@@ -374,13 +362,14 @@ const SAY_JS = 'document.documentElement.classList.add("js")';
 function html(page, all, css, script, dev) {
   const { where } = page;
   const inside = body(page, all).replace(/\n{2,}/g, "\n");
+  const own = `:root{--w:${(wide(curly(plain(page.title))) * 1.03).toFixed(2)}}`;
   const url = `https://igasm.in${page.path}`;
   const [pic, alt] = SHARE[page.share] || SHARE.home;
   const about = curly(page.about);
   const head = curly(plain(page.tab));
   // The browser itself is told that this page may ask nobody for anything: one file of ours, one of our scripts, no more.
-  const law = `default-src 'none'; script-src 'self' ${hash(SAY_JS)}; style-src ${hash(css)}; font-src data:; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'`;
-  const shared = page.noindex && !page.share
+  const law = `default-src 'none'; script-src 'self' ${hash(SAY_JS)}; style-src ${hash(css)} ${hash(own)}; font-src data:; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'`;
+  const shared = page.name === "404"
     ? ""
     : `<meta property="og:type" content="website" />
 <meta property="og:site_name" content="igasm" />
@@ -407,15 +396,22 @@ ${page.name === "404" ? "" : `<link rel="canonical" href="${url}" />`}
 <meta name="theme-color" content="#000000" />
 <meta name="color-scheme" content="dark" />
 ${shared}
+<!-- the still of the cloth this window shows first (src/pages/book.css, --still) -->
+<link rel="preload" as="image" type="image/webp" href="/bed/page-phone.webp" media="(max-width: 699px)" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="/bed/page-pad.webp" media="(min-width: 700px) and (max-width: 1000px)" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="/bed/page-wide.webp" media="(min-width: 1001px)" fetchpriority="high" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <script>${SAY_JS}</script>
 <style>${css}</style>
+<style>${own}</style>
 <script type="module" src="${script}"></script>
 </head>
 <body>
+<div class="cloth" aria-hidden="true"><i class="laid"></i></div>
 <div class="sky" aria-hidden="true"></div>
+<div class="hem" aria-hidden="true"><i class="laid"></i></div>
 ${inside}
 </body>
 </html>

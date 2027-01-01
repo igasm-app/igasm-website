@@ -55,20 +55,6 @@ html:not(.js) .sky {
   background: url("/sky.webp") 50% 50% / cover no-repeat;
 }
 
-/* to and from the reading pages (pages/book.css asks for the same): one dark goes over into the other */
-@view-transition {
-  navigation: auto;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 280ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
-
 /* ---- the cloth: first its still picture, which stands where the living one will stand, then the living one ---- */
 .cloth {
   position: fixed;
@@ -423,67 +409,6 @@ main {
   font-size: 15px;
 }
 
-/* ---- the foot ---- */
-.foot {
-  position: relative;
-  z-index: 3;
-  padding-top: 28px;
-  text-align: center;
-  font-size: 15px;
-  color: rgba(251, 234, 216, 0.86);
-}
-.foot nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: 0 -12px;
-  column-gap: clamp(11px, 3.7vw, 26px);
-}
-.foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: none;
-}
-.foot p {
-  position: relative;
-  padding: 7px 40px 9px;
-  line-height: 1.5;
-}
-.foot p span {
-  display: inline-block;
-}
-.holds {
-  position: absolute;
-  top: 50%;
-  right: -12px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-}
-.holds svg {
-  fill: currentColor;
-  opacity: 0.86;
-}
-
-/* Safari (26 and later) gives its own bar the colour of whatever fixed thing lies at the foot of the page, and it cannot
-   read a WebGL canvas: without this strip the silk would end in black above the address. It is masked away, so nobody
-   ever sees the strip itself; it must be 12 px or taller and may not be made clear with opacity. */
-.under-bar {
-  position: fixed;
-  z-index: 6;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 28px;
-  background-color: #4f0b13;
-  -webkit-mask-image: linear-gradient(transparent, transparent);
-  mask-image: linear-gradient(transparent, transparent);
-  pointer-events: none;
-}
-
 /* ---- hands: they can take the hem, and on the first screen all of the silk ---- */
 .grip,
 .silk {
@@ -516,39 +441,6 @@ main {
   cursor: grabbing !important;
 }
 
-/* ---- Hide ---- */
-.hide {
-  position: fixed;
-  z-index: 5;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: var(--cream);
-  background: rgba(255, 226, 200, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(255, 226, 200, 0.14);
-  transition: transform 140ms var(--out);
-}
-.hide:active {
-  transform: scale(0.94);
-}
-.hide:focus-visible {
-  border-radius: 50%;
-}
-.hide svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hide .iris {
-  fill: currentColor;
-  stroke: none;
-}
 .words,
 .go-on,
 .ask-for,
@@ -563,14 +455,6 @@ main {
   z-index: 4;
   touch-action: none;
   cursor: grab;
-}
-.is-hidden .hide {
-  color: rgba(251, 234, 216, 0.6);
-  background: none;
-  box-shadow: none;
-}
-.is-hidden .hide .shut {
-  display: none;
 }
 
 /* ---- low windows: a small phone with the bars of its browser; and a phone that lies on its side ---- */

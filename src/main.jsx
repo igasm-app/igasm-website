@@ -6,6 +6,7 @@ import { listen } from "./lib/store.js";
 import { startSky } from "./sky/sky.js";
 import "./type.css";
 import "./wordmark.css";
+import "./parts/parts.css";
 import "./page.css";
 
 // The bed is made once the words stand where they will stand: after React has taken the page over and the face is in.

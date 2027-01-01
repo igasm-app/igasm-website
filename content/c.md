@@ -1,16 +1,17 @@
 ---
 path: /c/
-layout: code
 script: code
 search: no
 share: code
-at: 25
-tab: You have been sent a code
+at: 754 366
+tab: A code for you
 about: igasm is a private journal app. A code opens a room somebody made there.
 ---
-# You have been sent a code.
+# A code for you.
 
-## What happens when you use it {#use}
+{{code}}
+
+## If you use it {#use}
 
 1. You see who invited you, before anything is asked.
 2. You choose the name they will see. It can be any name.

@@ -1,12 +1,13 @@
 // THE THREE QUESTIONS (/desire). The browser holds the answers and book.css shows what two of the three agree on; this adds
-// the light under a chosen line, brings the next question into sight, and sends somebody the questions, never the answers.
-export function questions({ $, under }) {
+// the light under the cloth where the chosen words stand, brings the next question into sight, and sends somebody the
+// questions, never the answers.
+export function questions({ $, bed }) {
   const form = $(".ask");
   const sets = [...form.querySelectorAll("fieldset")];
   const found = $(".found", form);
   const said = $(".said", form);
   const calm = () => document.documentElement.classList.contains("is-still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lights = sets.map(() => under(form)); // not in the fieldset: a browser measures what floats in one from below its legend
+  const lights = sets.map(() => bed.light());
   const told = () => {
     const picked = sets.map((s) => $("input:checked", s)?.value);
     const count = (k) => picked.filter((v) => v === k).length;
