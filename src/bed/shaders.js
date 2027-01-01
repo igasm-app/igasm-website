@@ -88,7 +88,7 @@ void main(){ vec2 q=gl_FragCoord.xy/grain-room*.5; float e=1.; vec2 h=high(q); v
 export const BED = `${HAND}
 uniform sampler2D laid; uniform sampler2D threads; uniform sampler2D lain;
 uniform float dense; uniform vec2 room; uniform vec2 weave; uniform float hem; uniform float lag; uniform float plain; uniform float night;
-uniform vec4 thing; uniform vec4 body; uniform vec2 about; uniform float lift; uniform vec4 lamp; uniform vec4 foot; uniform float burn; uniform vec4 touch[5]; uniform float warm[5];
+uniform vec4 thing; uniform vec4 body; uniform vec2 about; uniform float lift; uniform vec4 lamp; uniform vec4 foot; uniform float burn; uniform float fade; uniform vec4 touch[5]; uniform float warm[5];
 out vec4 o;
 float box(vec2 q,vec2 b,float r){ vec2 d=abs(q)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
 float slope(float x,float s){ return clamp((x/s-size.x*.5)/min(size.x*.5,720.),-1.5,1.5); }
@@ -130,7 +130,7 @@ void main(){
     float wv=texture(threads,from/weave).r/.7,dn=d*night,sky=(.200*exp(-dn/62.)+.085*exp(-dn/330.))*aside+.0035;
     L=sky*(vec3(1.,.0425,.0665)*shade+vec3(.52,.036,.052)*sheen); float low=max(-dl,0.); L*=1.-(.60*exp(-low/13.)+.30*exp(-low/52.)); L*=mix(1.,wv,.72)*(1.-.62*behind*ez((40.-q.y)/120.+.35));
     // the light through it: it falls off by itself, thick cloth keeps it back, and where words stand there is only as much as they can bear
-    float z=ez((w0.y-burn+130.)/130.),most=.0017,l=(v*pow(1./(1.+v*v/most/most),.5*z)*mix(1.,faces,see)+f*mix(.022,.0062,z))*exp(-2.6*min(thick,1.5)*see);
+    float z=ez((w0.y-burn+fade)/fade),most=.0017,l=(v*pow(1./(1.+v*v/most/most),.5*z)*mix(1.,faces,see)+f*mix(.022,.0062,z))*exp(-2.6*min(thick,1.5)*see);
     L+=glow(l)*mix(1.,wv,.42);
   }
   if(edge&&dl>-1.5*s){

@@ -8,7 +8,6 @@ import { Spring, clamp, ease, mix, pace } from "./motion.js";
 import { get, listen, set } from "../lib/store.js";
 
 const TILT = (-7 * Math.PI) / 180; // it was left there, nobody has laid it straight
-const HEAD = 58; // from the hem to the first line on the cloth
 const SEWN = 36; // from the edge to under its sewn hem: here words go out
 const GONE = 28; // over so much
 const OUT = -64; // the covers are over everything
@@ -66,6 +65,7 @@ export function startStage() {
   const win = { w: 0, h: 0, tall: 0, dense: 1 };
   let rests = []; // { name, y, hem, leaves, gone, el, words }
   let shutAt = 0;
+  let head = 58; // from the hem to the first line on the cloth (page.css)
   const probe = (unit) => {
     const el = document.createElement("i");
     el.style.cssText = `position:fixed;top:0;left:0;visibility:hidden;height:${unit}`;
@@ -120,15 +120,16 @@ export function startStage() {
       canvas && Object.assign(canvas.style, { width: `${w}px`, height: `${win.tall}px` });
     }
     const at = scrollY;
+    head = parseFloat(getComputedStyle(root).getPropertyValue("--head")) || 58;
     rests = [...document.querySelectorAll("[data-scene]")].map((el) => {
       const words = el.querySelector(".words");
       const y = Math.round(el.getBoundingClientRect().top + at);
       const r = { name: el.dataset.scene, y, el, words, hem: win.h * 0.5, leaves: 0, gone: 0 };
       if (words) {
         r.top = parseFloat(getComputedStyle(words).top);
-        r.hem = r.top - HEAD;
+        r.hem = r.top - head;
         r.leaves = y + parseFloat(getComputedStyle(el).paddingBottom);
-        r.gone = r.leaves + words.offsetHeight + HEAD - SEWN + 6;
+        r.gone = r.leaves + words.offsetHeight + head - SEWN + 6;
       }
       return r;
     });
@@ -335,7 +336,8 @@ export function startStage() {
           lift: up.x * (1 + 0.07 * b),
           lamp: [0, -half[1] * 0.58, half[1] * 0.41, 0.92 * (1 - ease(p * 1.1)) * lit.x * (1 + 0.15 * b)],
           foot: [0, hem + 40 - cy, half[1] * 0.62, (FOOT[scene.name] ?? 0.13) * ease((p - 0.2) / 0.6) * lit.x],
-          burn: Math.max(hem + HEAD - 8, words - 8),
+          burn: Math.max(hem + head - 8, words - 8),
+          fade: clamp(win.h * 0.2, 60, 130), // over so much the light goes down to what words can bear
           touch: warm.touch,
           warm: warm.warm,
         };
@@ -487,9 +489,12 @@ export function startStage() {
 
   let held = null;
   const line = $(".go-on");
-  // fingers: taking the hem is ours from the first move; on the open silk only a pull down is, a push up is the page's own
+  // Fingers. Only a pull down is ours, and only where the covers can go further down: on all of the first screen, and at the
+  // hem when the phone has just come out. Every other way a thumb can go is the page's own scrolling, wherever it begins.
   const start = (e) => {
-    if (e.touches.length > 1) return void (held = null);
+    const first = scrollY < 6;
+    const again = e.currentTarget === grip && sceneAt(scrollY) === rests[1];
+    if (e.touches.length > 1 || !(first || again || get().hidden)) return void (held = null);
     const t = e.touches[0];
     held = take(t.clientX, t.clientY, e.currentTarget === grip ? "hem" : "silk");
   };
@@ -498,7 +503,7 @@ export function startStage() {
     const t = e.touches[0];
     const dx = t.clientX - held.x;
     const dy = t.clientY - held.y;
-    if (!held.own && held.kind === "silk" && !get().hidden && (dy <= 0 || Math.abs(dx) > Math.abs(dy))) return dy < -3 ? void (held = null) : undefined;
+    if (!held.own && !get().hidden && (dy <= 0 || Math.abs(dx) > Math.abs(dy))) return Math.hypot(dx, dy) > 3 ? void (held = null) : undefined;
     e.preventDefault();
     drag(held, t.clientX, t.clientY);
   };
