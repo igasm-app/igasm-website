@@ -4,9 +4,6 @@
 // is never touched, and never comes near.
 const FROM = 60; // gone here (the buttons end at 54)
 const SOFT = 46; // and whole again this much lower
-const BLOCKS =
-  ".first, .about, .line, .go, .said, main .small, .say, .then, .face, .five, .span, .by, .side, .grid > span, .mark, .tonight, .ask-who, .who h3, .who li, .who .plain, .app-in > *, .ring .in > p, .foot a, .foot p";
-
 const PIECES = ".go, .app-go, .app-tabs, .app-key";
 /** How far the base line of a serif line stands above the foot of its box (the face is 0.99 above it and 0.31 below). */
 const hangs = (el) => {
@@ -19,8 +16,8 @@ const soft = (x) => {
   return t * t * (3 - 2 * t);
 };
 
-/** `blocks`: the words of a page that can be pulled up to the buttons. The first page's are above. */
-export function startVeil(blocks = BLOCKS) {
+/** `blocks`: the words of a page that can be pulled up to the buttons. */
+export function startVeil(blocks) {
   if (!("IntersectionObserver" in window)) return () => {};
   const inset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 0;
   const from = FROM + inset;
