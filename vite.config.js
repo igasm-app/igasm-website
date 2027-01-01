@@ -6,8 +6,9 @@ import react from "@vitejs/plugin-react";
 import { setPages, writePages } from "./scripts/build-pages.mjs";
 
 const here = (p) => resolve(import.meta.dirname, p);
-/** The foot of the first page names /safety once that page has its text. */
-const define = { __SAFETY__: JSON.stringify(existsSync(here("content/safety.md"))) };
+/** What the phone on the first page can show: a film or a last picture is used as soon as its file lies in public/film. */
+const shown = (end) => ["home", "keep", "night", "cycle"].filter((name) => existsSync(here(`public/film/${name}${end}`)));
+const define = { __FILMS__: JSON.stringify({ films: shown(".mp4"), lasts: shown("-last.jpg") }) };
 
 /**
  * The home page is written into index.html when the site is built: its words (src/server.jsx), its styles and its one

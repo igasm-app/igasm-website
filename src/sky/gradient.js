@@ -1,10 +1,10 @@
 // THE FOUNDER'S MOVING GRADIENT, WITHOUT THE LIBRARIES ROUND IT.
 //
 // The gradient is locked: src/components/Background.jsx says what it is, and this file draws exactly that, pixel for pixel
-// (scripts/sky-compare.mjs holds the two next to each other). On the home page it arrives with React, three.js and
-// @shadergradient/react, about 300 KB; those build one shader for every material there could be. With the locked numbers put
-// in, what is left of it is one sheet of 192 by 192 squares that a slow noise moves up and down, one even light, and a
-// grain. That is what stands here, in about 3 KB, so a page of words opens at once on an old phone and still has the light.
+// held next to the library's own. Until January 2027 the home page drew it with React, three.js and @shadergradient/react,
+// about 300 KB; those build one shader for every material there could be. With the locked numbers put in, what is left of it
+// is one sheet of 192 by 192 squares that a slow noise moves up and down, one even light, and a grain. That is what stands
+// here, in about 3 KB, so every page opens at once on an old phone and still has the light.
 //
 // Written from the shaders of @shadergradient/react 2.4.20 and three.js r157 (both MIT) and Stefan Gustavson's classic noise
 // (MIT). The order of the arithmetic is theirs on purpose: a grain is a threshold, and another order moves single grains.

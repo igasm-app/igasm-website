@@ -1,6 +1,7 @@
 // THE PICTURES THE SITE SENDS AHEAD OF ITSELF, drawn from the site's own light: the cards a shared link shows (1200 x 630, the
-// gradient, the wordmark, one sentence) and the still of the sky for a browser without a script. Not part of the build: run it by
-// hand when the wordmark, the gradient or a sentence changes, look at what it made, and commit it.
+// gradient, the wordmark, one sentence; the one of the home page is made by stills.mjs) and the still of the sky for a browser
+// without a script. Not part of the build: run it by hand when the wordmark, the gradient or a sentence changes, look at what
+// it made, and commit it.
 //
 //   PUPPETEER=<folder with node_modules/puppeteer-core> node scripts/share-pictures.mjs <folder to write to> [name ...]
 import { createServer } from "node:http";
@@ -16,7 +17,6 @@ const puppeteer = createRequire(join(resolve(process.env.PUPPETEER || SITE), "x.
 
 /** The second of the gradient, the sentence, where the light stands in the wordmark (percent), and how large the sentence is. */
 const CARDS = {
-  og: { at: 36.4, say: "Some nights are worth keeping.", x: 58, y: 44, size: 98 },
   "og-code": { at: 22.4, say: "You have been<br>sent a code.", x: 60, y: 44, size: 84, bed: true },
   "og-desire": { at: 162, say: "How does your desire work?", x: 56, y: 44, size: 98 },
 };

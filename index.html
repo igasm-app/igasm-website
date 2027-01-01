@@ -1,27 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-at="84.5 84.5">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>igasm - a private journal of your intimacy and your cycle</title>
-    <meta name="description" content="Some nights are worth keeping. igasm is a private journal of your intimacy and your cycle, for iPhone, soon. Alone or with someone. No ads, no trackers. For adults, 18 and over." />
+    <meta name="description" content="A private journal of your intimacy and your cycle. For iPhone, soon. No ads, no trackers. For adults, 18 and over." />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="igasm - some nights are worth keeping" />
-    <meta property="og:description" content="A private journal of your intimacy and your cycle. For iPhone, soon." />
+    <meta property="og:title" content="Go on, look." />
+    <meta property="og:description" content="igasm. A private journal of your intimacy and your cycle. For iPhone, soon." />
     <meta property="og:url" content="https://igasm.in/" />
     <meta property="og:site_name" content="igasm" />
     <meta property="og:image" content="https://igasm.in/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The igasm wordmark with a warm light passing through it, over a dark red and amber gradient, with the line: Some nights are worth keeping." />
+    <meta property="og:image:alt" content="Something glows under a dark red silk sheet. Above it stands the word igasm." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://igasm.in/og.jpg" />
-    <meta name="twitter:image:alt" content="The igasm wordmark with a warm light passing through it, over a dark red and amber gradient, with the line: Some nights are worth keeping." />
-    <meta name="twitter:title" content="igasm - some nights are worth keeping" />
-    <meta name="twitter:description" content="A private journal of your intimacy and your cycle. For iPhone, soon." />
+    <meta name="twitter:image:alt" content="Something glows under a dark red silk sheet. Above it stands the word igasm." />
+    <meta name="twitter:title" content="Go on, look." />
+    <meta name="twitter:description" content="igasm. A private journal of your intimacy and your cycle. For iPhone, soon." />
+
+    <!-- the still of the cloth this window will show, asked for with the first line of the page (src/page.css, --still) -->
+    <link rel="preload" as="image" type="image/webp" href="/bed/phone-1.webp" media="(max-width: 699px) and (min-aspect-ratio: 641/1000)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/phone-2.webp" media="(max-width: 699px) and (min-aspect-ratio: 602/1000) and (max-aspect-ratio: 640/1000)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/phone-3.webp" media="(max-width: 699px) and (min-aspect-ratio: 568/1000) and (max-aspect-ratio: 601/1000)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/phone-4.webp" media="(max-width: 699px) and (min-aspect-ratio: 538/1000) and (max-aspect-ratio: 567/1000)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/phone-5.webp" media="(max-width: 699px) and (max-aspect-ratio: 537/1000)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/pad.webp" media="(min-width: 700px) and (max-width: 999px) and (min-height: 461px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/wide-1.webp" media="(min-width: 1000px) and (min-height: 461px) and (max-height: 829px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/wide-2.webp" media="(min-width: 1000px) and (min-height: 830px) and (max-height: 989px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/bed/wide-3.webp" media="(min-width: 1000px) and (min-height: 990px)" fetchpriority="high" />
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
@@ -32,7 +43,6 @@
     </script>
   </head>
   <body>
-    <div id="room"></div>
     <div id="root"><!--app--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

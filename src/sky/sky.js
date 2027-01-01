@@ -5,7 +5,9 @@ import { gradient } from "./gradient.js";
 
 const root = document.documentElement;
 
-export function startSky() {
+/** `rows`: on the first page the covers say what of it is seen (null: nothing), on the others the paper does. `each`: so many
+ *  milliseconds lie between two pictures. */
+export function startSky({ rows: asked, each = 31 } = {}) {
   const box = document.querySelector(".sky");
   const paper = document.querySelector(".paper");
   if (!box) return { go() {} };
@@ -25,6 +27,7 @@ export function startSky() {
 
   /** The rows of the window where the sky is seen, with some to spare: a finger is faster than thirty pictures a second. */
   const seen = () => {
+    if (asked) return asked();
     if (!paper || root.classList.contains("is-hidden")) return [0, high];
     const b = paper.getBoundingClientRect();
     const over = b.top > 0;
@@ -39,7 +42,7 @@ export function startSky() {
     const rows = seen();
     const moving = !held && !calm.matches && !spare;
     if (document.hidden || !rows || (!moving && whole)) return void (last = 0);
-    if (moving && last && now - last < 31) return go();
+    if (moving && last && now - last < each) return go();
     if (moving && last) seconds += Math.min(0.1, (now - last) / 1000);
     last = now;
     light.draw(seconds, ...(moving ? rows : [0, high]));
