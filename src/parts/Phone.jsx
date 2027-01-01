@@ -1,7 +1,7 @@
 /* global __FILMS__ -- what lies in public/film when the site is built (vite.config.js) */
 // The thing under the covers: a plain dark body with a thin warm edge. Its glass shows the app itself, one page for each
 // sentence. No picture is asked for before it is needed; bed/film.js does that.
-const PAGES = ["home", "keep", "night", "cycle"];
+const PAGES = ["home", "keep", "night", "when"];
 
 export default function Phone() {
   return (

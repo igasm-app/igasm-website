@@ -16,7 +16,7 @@ const HAND = pace(0.42); // how the hem comes to rest
 const FOLDS = pace(0.5); // and the folds behind it
 const SLIP = { first: 3.4, then: [8, 15], down: 1.05, rests: 0.4, back: 1.15 };
 /** How bright the foot of the phone is under the hem, for each page it shows. */
-const FOOT = { look: 0.15, keep: 0.2, night: 0.1, cycle: 0.13 };
+const FOOT = { look: 0.15, keep: 0.2, night: 0.1, when: 0.13 };
 
 export function startStage() {
   const root = document.documentElement;
@@ -292,7 +292,7 @@ export function startStage() {
     body.style.visibility = covered && up.x < 0.03 ? "hidden" : "";
     wakes.style.opacity = (1 - ease((p - 0.24) / 0.22)).toFixed(3);
     ember.style.opacity = (1 - ease((p - 0.38) / 0.36)).toFixed(3);
-    if (served || p > 0) show.show(scene.words && FOOT[scene.name] && scene.name !== "look" ? scene.name : s > rests[1].gone && covered ? "cycle" : "home", p > 0.12);
+    if (served || p > 0) show.show(scene.words && FOOT[scene.name] && scene.name !== "look" ? scene.name : s > rests[1].gone && covered ? "when" : "home", p > 0.12);
     show.look(!covered && p > 0.9);
 
     // words go out under the sewn hem
@@ -431,7 +431,7 @@ export function startStage() {
     const now = [...rests].reverse().find((r) => scrollY >= r.y - 30) ?? rests[0];
     const i = rests.indexOf(now);
     if (now.name === "door") return [i - 1, i, i];
-    if (now.name === "cycle") return [i, i, i + 1];
+    if (now.name === "when") return [i, i, i + 1];
     return [i + 1, i, Math.max(0, i - 1)];
   };
   const drag = (g, x, y) => {
