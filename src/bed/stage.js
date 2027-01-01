@@ -489,8 +489,8 @@ export function startStage() {
 
   let held = null;
   const line = $(".go-on");
-  // Fingers. Only a pull down is ours, and only where the covers can go further down: on all of the first screen, and at the
-  // hem when the phone has just come out. Every other way a thumb can go is the page's own scrolling, wherever it begins.
+  // Fingers. Only a pull down is ours, and only where the covers can go further down: on all the silk of the first screen, and
+  // at the hem when the phone has just come out. Every other way a thumb can go is the page's own scrolling, wherever it begins.
   const start = (e) => {
     const first = scrollY < 6;
     const again = e.currentTarget === grip && sceneAt(scrollY) === rests[1];
@@ -652,7 +652,15 @@ export function startStage() {
       const top = Math.round((lies.hem - 30) * dense);
       c.width = canvas.width;
       c.height = canvas.height - top;
-      c.getContext("2d").drawImage(canvas, 0, -top);
+      const x = c.getContext("2d");
+      x.drawImage(canvas, 0, -top);
+      // its foot runs out into the plain dark behind it: a window higher than any we thought of shows no edge
+      const out = x.createLinearGradient(0, c.height - 26 * dense, 0, c.height);
+      out.addColorStop(0, "#0000");
+      out.addColorStop(1, "#000");
+      x.globalCompositeOperation = "destination-out";
+      x.fillStyle = out;
+      x.fillRect(0, c.height - 26 * dense, c.width, 26 * dense);
       return c.toDataURL(type, quality);
     },
     get lies() {

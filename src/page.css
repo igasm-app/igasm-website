@@ -26,6 +26,7 @@
 html {
   background: #000;
   overflow-x: clip;
+  overscroll-behavior-y: none; /* a pull that begins above the hem must not load the page again */
 }
 body {
   overflow-x: clip;
@@ -52,6 +53,20 @@ body {
 .no-light .sky,
 html:not(.js) .sky {
   background: url("/sky.webp") 50% 50% / cover no-repeat;
+}
+
+/* to and from the reading pages (pages/book.css asks for the same): one dark goes over into the other */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
 
 /* ---- the cloth: first its still picture, which stands where the living one will stand, then the living one ---- */
@@ -81,12 +96,18 @@ html:not(.js) .sky {
   top: calc(var(--hem) - 30px);
   height: calc(var(--tall) * 1.6);
   background:
-    var(--still) 50% 0 / 100% auto no-repeat,
+    var(--still) 50% 0 / var(--drawn) no-repeat,
     linear-gradient(transparent 70px, #2b080e 240px);
 }
 :root {
-  --still: url("/bed/phone-5.webp");
+  --still: url("/bed/phone-6.webp");
   --made: url("/bed/made-phone.webp");
+  --drawn: 100% auto;
+}
+@media (min-aspect-ratio: 490/1000) {
+  :root {
+    --still: url("/bed/phone-5.webp");
+  }
 }
 @media (min-aspect-ratio: 538/1000) {
   :root {
@@ -108,30 +129,36 @@ html:not(.js) .sky {
     --still: url("/bed/phone-1.webp");
   }
 }
+/* tablets, upright */
 @media (min-width: 700px) {
   :root {
     --still: url("/bed/pad.webp");
-    --made: url("/bed/made-wide.webp");
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 700px) and (min-aspect-ratio: 770/1000) {
+  :root {
+    --still: url("/bed/pad-low.webp");
+  }
+}
+@media (min-width: 960px) {
+  :root {
+    --still: url("/bed/pad-high.webp");
+  }
+}
+/* wide windows: everything on a wide bed hangs on its middle, so a narrower window sees less of the same still */
+@media (min-width: 700px) and (min-aspect-ratio: 900/1000) {
   :root {
     --still: url("/bed/wide-1.webp");
-  }
-  /* everything on a wide bed hangs on its middle, so a narrower window sees less of the same still */
-  .laid,
-  .laid::after {
-    background-size:
-      max(100%, 1920px) auto,
-      100% 100%;
+    --made: url("/bed/made-wide.webp");
+    --drawn: max(100%, 1920px) auto;
   }
 }
-@media (min-width: 1000px) and (min-height: 830px) {
+@media (min-width: 700px) and (min-aspect-ratio: 900/1000) and (min-height: 830px) {
   :root {
     --still: url("/bed/wide-2.webp");
   }
 }
-@media (min-width: 1000px) and (min-height: 990px) {
+@media (min-width: 700px) and (min-aspect-ratio: 900/1000) and (min-height: 990px) {
   :root {
     --still: url("/bed/wide-3.webp");
   }
@@ -139,6 +166,8 @@ html:not(.js) .sky {
 @media (min-width: 560px) and (max-height: 460px) {
   :root {
     --still: url("/bed/made-wide.webp");
+    --made: url("/bed/made-wide.webp");
+    --drawn: max(100%, 1920px) auto;
   }
 }
 /* where there is no living cloth, the light under it goes out as the phone comes out, and a made bed is left */
@@ -147,7 +176,7 @@ html:not(.js) .sky {
   position: absolute;
   inset: 0;
   background:
-    var(--made) 50% 0 / 100% auto no-repeat,
+    var(--made) 50% 0 / var(--drawn) no-repeat,
     linear-gradient(transparent 70px, #2b080e 240px);
   opacity: 0;
   transition: opacity 600ms ease;
@@ -608,6 +637,14 @@ html:not(.js) .sky {
 html:not(.js) .laid {
   height: auto;
   bottom: 0;
+}
+/* the picture of the cloth runs out into its own dark at the foot of the first screen, and there is no edge to be seen */
+html:not(.js) .laid::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--h) * 0.66 - var(--hem) + 30px) 0 0;
+  background: linear-gradient(transparent, #2b080e calc(var(--h) * 0.34));
+  background-size: 100% 100%;
 }
 html:not(.js) .way {
   inset: calc(var(--h) + 24px) 0 auto;
