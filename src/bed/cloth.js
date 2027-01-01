@@ -82,6 +82,7 @@ export function openCloth(canvas) {
     gl,
     /** True once every shader is there; it never makes the page wait. */
     ready() {
+      if (gl.isContextLost()) return false; // stage.js hears of it in a moment
       const all = Object.values(P);
       if (aside && !all.every((p) => gl.getProgramParameter(p.id, aside.COMPLETION_STATUS_KHR))) return false;
       for (const p of all) if (!gl.getProgramParameter(p.id, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(p.fs) || gl.getProgramInfoLog(p.id) || "the cloth");
