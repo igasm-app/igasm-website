@@ -7,7 +7,7 @@ import { setPages, writePages } from "./scripts/build-pages.mjs";
 
 const here = (p) => resolve(import.meta.dirname, p);
 /** What the phone on the first page can show: a film or a last picture is used as soon as its file lies in public/film. */
-const shown = (end) => ["home", "keep", "night", "cycle"].filter((name) => existsSync(here(`public/film/${name}${end}`)));
+const shown = (end) => ["home", "keep", "night", "when"].filter((name) => existsSync(here(`public/film/${name}${end}`)));
 const define = { __FILMS__: JSON.stringify({ films: shown(".mp4"), lasts: shown("-last.jpg") }) };
 
 /**

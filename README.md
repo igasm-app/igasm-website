@@ -1,6 +1,6 @@
 # igasm.in
 
-The public site of **igasm**, a private journal of intimacy and the cycle, soon on iPhone. One page that asks for nothing and makes one want to look, and a few quiet pages round it. The name is written **igasm**, all lowercase, never `iGasm`.
+The public site of **igasm**, a private journal of intimacy for every gender, soon on iPhone. One page that asks for nothing and makes one want to look, and a few quiet pages round it. The name is written **igasm**, all lowercase, never `iGasm`.
 
 ## Voice and compliance (read before you change a word)
 
@@ -9,6 +9,7 @@ The public site of **igasm**, a private journal of intimacy and the cycle, soon 
 - iPhone only: do not name Android or Google Play on the home page.
 - No invented numbers, quotes, users or badges. Examples are labelled as examples.
 - Every sentence about privacy is true of the app today. See "What the page claims": if the app changes, the page changes.
+- **For every gender** (the founder, 2 January 2027). Nobody meets a period first: no picture and no line on the home page shows a day of a cycle. The cycle is named once, as something some people have.
 - Hyphens only, never an em or en dash. No exclamation marks. Short, plain, warm.
 - There is no form and no email field (the founder, 2 January 2027). The addresses people left before that are still kept: see "The old waitlist".
 
@@ -19,10 +20,10 @@ One bed, one dark red silk sheet, and something glowing under it. The moving gra
 | Scene | On the sheet | What is seen |
 | --- | --- | --- |
 | first | **Go on, look.** | the thing under the sheet, lit from inside, breathing slowly. After a while the covers slip a hand's breadth and come back |
-| look | **What did you expect?** A private journal of your intimacy and your cycle. For iPhone, soon. | the phone comes out, its foot stays under the hem |
+| look | **What did you expect?** A private journal of your intimacy. For every gender, alone or together. | the phone comes out, its foot stays under the hem |
 | keep | **Two touches, and the night is kept.** | a film of the real app: a night is kept |
 | night | **What you like. With whom. When.** | the page of that night |
-| cycle | **Or is it just your cycle?** | what the app answers |
+| when | **Morning or night?** It finds your patterns, with a cycle or without. | what the app answers: "Most of your moments come late at night." |
 | door | **Somebody at the door?** Hidden in one touch. No ads, no trackers. Erased when you say so. | the covers go over the phone in one pull, its light goes out: a made bed |
 | end | **Soon, on iPhone.** The key "Show someone" | the phone's own share sheet, or the address copied. The foot |
 
@@ -61,7 +62,7 @@ Paths are in the app repo.
 | --- | --- |
 | "Two touches, and the night is kept." | "Log a moment", then a word: `docs/REDESIGN.md`, "Two taps"; the film shows it |
 | "What you like. With whom. When." | the pages of a night and of Insights: `docs/FEATURES.md` |
-| "Or is it just your cycle?" | the cycle page of Insights, every sentence tested first: `features/insights/compute.ts` |
+| "Morning or night?", "It finds your patterns" | Insights, every sentence tested first: `features/insights/questions.ts`, `goldenHours.ts` |
 | "Hidden in one touch." | the Hide key in `components/page/Page.tsx` |
 | "No ads, no trackers." | no such package in the app's `package.json`; this site keeps nothing, counts nothing and asks no other address for anything |
 | "Erased when you say so." | the hold to erase in `app/privacy.tsx`, `features/privacy/account.ts` |

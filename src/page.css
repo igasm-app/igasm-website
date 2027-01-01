@@ -295,6 +295,9 @@ main {
 .line + .small {
   margin-top: 14px;
 }
+.small span {
+  display: inline-block;
+}
 
 .first {
   /* so far the page goes until the phone is out */
@@ -355,7 +358,7 @@ main {
 .night {
   --t: calc(var(--tops) + var(--phone) * 0.7 + var(--head));
 }
-.cycle {
+.when {
   --t: calc(var(--tops) + var(--phone) * 0.69 + var(--head));
 }
 .door {

@@ -1,13 +1,14 @@
 // igasm.in, "Under the covers": one bed, one sheet, one thing under it. From back to front: the founder's moving gradient,
 // the phone, the cloth, the words. Above the hem is what it is about, below it on the cloth stand the words. These are all
 // the words there are; the cloth is in bed/.
+import { Fragment } from "react";
 import Foot from "./parts/Foot.jsx";
 import Hide from "./parts/Hide.jsx";
 import Phone from "./parts/Phone.jsx";
 import Show from "./parts/Show.jsx";
 import Wordmark from "./parts/Wordmark.jsx";
 
-/** One sentence on the cloth. `seen`: what the phone shows meanwhile, for whoever cannot see it. */
+/** One sentence on the cloth. `line` and `small` break between their parts and not within one. `seen`: what the phone shows meanwhile, for whoever cannot see it. */
 function Scene({ name, id, line, small, seen }) {
   return (
     <section className={`scene ${name}`} id={id} data-scene={name} aria-labelledby={`${name}-line`}>
@@ -17,7 +18,15 @@ function Scene({ name, id, line, small, seen }) {
             <span key={part}>{part} </span>
           ))}
         </h2>
-        {small && <p className="small">{small}</p>}
+        {small && (
+          <p className="small">
+            {small.map((part) => (
+              <Fragment key={part}>
+                <span>{part}</span>{" "}
+              </Fragment>
+            ))}
+          </p>
+        )}
         {seen && <p className="sr">{seen}</p>}
       </div>
     </section>
@@ -46,18 +55,23 @@ export default function App() {
             name="look"
             id="look"
             line={["What did you expect?"]}
-            small="A private journal of your intimacy and your cycle. For iPhone, soon."
-            seen="A phone lies in the bed. On it, the first page of igasm: a dark ring with light behind it, and the day of the cycle."
+            small={["A private journal of your intimacy.", "For every gender, alone or together."]}
+            seen="A phone lies in the bed. On it, the first page of igasm: a dark ring with light behind it, and the words: Friday, night."
           />
           <Scene
             name="keep"
             line={["Two touches,", "and the night is kept."]}
-            seen="On the phone: Who was there? How was it? One touch on Great, and it says: Kept for last night."
+            seen="On the phone: Who was there? How was it? One touch on Great, a light flies into the ring, and it says: Kept."
           />
           <Scene name="night" line={["What you like.", "With whom. When."]} seen="On the phone: one night, two lights under one sheet, and a few words about it." />
-          <Scene name="cycle" line={["Or is it just", "your cycle?"]} seen="On the phone: You tend to want it more in the middle of your cycle." />
+          <Scene
+            name="when"
+            line={["Morning", "or night?"]}
+            small={["It finds your patterns,", "with a cycle or without."]}
+            seen="On the phone: Most of your moments come late at night."
+          />
         </div>
-        <Scene name="door" line={["Somebody", "at the door?"]} small="Hidden in one touch. No ads, no trackers. Erased when you say so." />
+        <Scene name="door" line={["Somebody", "at the door?"]} small={["Hidden in one touch.", "No ads, no trackers.", "Erased when you say so."]} />
         <section className="end" data-scene="end" aria-labelledby="end-line">
           <Wordmark as="p" small />
           <div className="ask-for">
