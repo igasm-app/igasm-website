@@ -1,6 +1,6 @@
 /* THE PAGE, "Under the covers". Layers, from back to front: the gradient (0), the wordmark and the phone (1), the cloth (2),
    the words on it (3), the hands (4), Hide (5). Where the hem lies for a sentence is said here: `--t` is where its words
-   stand, 58 points under it (HEAD in bed/stage.js), and the page's own scrolling brings one sentence after the other.
+   stand, `--head` under it, and the page's own scrolling brings one sentence after the other.
    `--h` is the height the window had at first: the bars of a phone's browser come and go, and nothing here jumps. */
 :root {
   --h: 100vh;
@@ -277,7 +277,11 @@ main {
 .first .wordmark-wrap {
   z-index: 1;
   margin: 0 auto;
-  top: calc(var(--hem) * 0.5 - clamp(4.5rem, 23vw, 17rem) * 0.38);
+  top: calc(var(--hem) * 0.5 - min(clamp(4.5rem, 23vw, 17rem), var(--hem) * 0.86) * 0.38);
+}
+/* its own size (wordmark.css), but never so large that the covers cut its foot: a phone that lies on its side */
+.first .wordmark {
+  font-size: min(clamp(4.5rem, 23vw, 17rem), calc(var(--hem) * 0.86));
 }
 .go-on {
   position: absolute;
@@ -466,7 +470,7 @@ main {
   height: 76px;
   z-index: 4;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 .silk {
   bottom: 0;
@@ -540,7 +544,27 @@ main {
   display: none;
 }
 
-/* ---- low windows: a phone that lies on its side ---- */
+/* ---- low windows: a small phone with the bars of its browser; and a phone that lies on its side ---- */
+@media (max-height: 600px) and (max-width: 699px) {
+  :root {
+    --head: 52px;
+  }
+  .keep {
+    --t: calc(var(--tops) + var(--phone) * 0.86 + var(--head));
+  }
+  .ask-for {
+    padding-top: calc(var(--h) * 0.2 + 60px);
+  }
+  .show {
+    margin-top: 22px;
+  }
+  .said {
+    margin-top: 6px;
+  }
+  .foot {
+    padding-top: 10px;
+  }
+}
 @media (max-height: 460px) and (min-width: 560px) {
   :root {
     --head: 50px;
@@ -553,6 +577,18 @@ main {
   .small {
     max-width: 40em;
     font-size: 15px;
+  }
+  .words .line span {
+    display: inline;
+  }
+  .ask-for > .line {
+    font-size: 44px;
+  }
+  .end .wordmark {
+    font-size: 44px;
+  }
+  .end .wordmark-wrap {
+    top: calc(var(--h) * 0.1 - 18px);
   }
 }
 
@@ -618,8 +654,10 @@ html:not(.js) .door {
     scroll-snap-type: y mandatory;
     scroll-padding-top: 0; /* type.css keeps 112 points free for the other pages */
   }
-  /* a hand on the hem, or the page on its way to a place: nothing pulls it elsewhere (bed/stage.js) */
-  html.is-led {
+  /* a hand on the hem, or the page on its way to a place: nothing pulls it elsewhere (bed/stage.js); and without a script
+     the page is one long sheet to read */
+  html.is-led,
+  html:not(.js) {
     scroll-snap-type: none;
   }
   /* a point and not the scene: a scene is taller than the window, and a thing that is taller may rest anywhere in itself */
@@ -636,6 +674,10 @@ html:not(.js) .door {
   .first,
   .scene {
     position: relative;
+  }
+  /* where a flick rests by itself a sentence needs no long way to be read on: half the window is a turn, not all of it */
+  .scene {
+    --hold: calc(var(--h) * 0.08);
   }
   /* the end may be taller than a small window: then it scrolls freely in itself, down to the foot */
   .end {

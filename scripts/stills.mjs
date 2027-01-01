@@ -4,11 +4,12 @@
 // is said in src/page.css (`--still`) and in index.html (preload).
 //
 //   PUPPETEER=<folder with node_modules/puppeteer-core> node scripts/stills.mjs [name ...]
+//
+// It starts a server of its own; DEV=http://127.0.0.1:4321/ takes the one of `npm run dev` that is already running.
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const puppeteer = createRequire(join(resolve(process.env.PUPPETEER || SITE), "x.js"))("puppeteer-core");
@@ -38,9 +39,13 @@ const CARD = {
 const only = process.argv.slice(2);
 const out = join(SITE, "public/bed");
 mkdirSync(out, { recursive: true });
-const server = await createServer({ root: SITE, configFile: join(SITE, "vite.config.js"), logLevel: "error", server: { port: 0, strictPort: false, hmr: false } });
-await server.listen();
-const home = server.resolvedUrls.local[0];
+let server = null;
+if (!process.env.DEV) {
+  const { createServer } = await import("vite");
+  server = await createServer({ root: SITE, configFile: join(SITE, "vite.config.js"), logLevel: "error", server: { port: 0, strictPort: false, hmr: false } });
+  await server.listen();
+}
+const home = process.env.DEV || server.resolvedUrls.local[0];
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   headless: "new",
@@ -77,6 +82,6 @@ try {
   }
 } finally {
   await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 2500))]);
-  await server.close();
+  await server?.close();
 }
 process.exit(0);

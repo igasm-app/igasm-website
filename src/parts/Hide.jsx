@@ -27,7 +27,8 @@ export default function Hide() {
       el.setAttribute("type", "image/svg+xml");
       el.setAttribute("href", PLAIN);
     }
-    if (main.contains(document.activeElement)) document.activeElement.blur();
+    const had = main.contains(document.activeElement) ? document.activeElement : null;
+    had?.blur();
     main.inert = true;
     return () => {
       root.classList.remove("is-hidden");
@@ -38,6 +39,7 @@ export default function Hide() {
         el.setAttribute("href", href);
       }
       main.inert = false;
+      had?.focus({ preventScroll: true });
     };
   }, [hidden]);
   return (
