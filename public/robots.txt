@@ -1,7 +1,6 @@
 # igasm.in
-# /learn/ and the invite page /c/ carry a noindex tag. They are left crawlable on purpose so search
-# engines can read that tag (a Disallow here would hide it). /learn/ stays noindex until a named
-# clinician has reviewed it.
+# /learn/ and the page of a code, /c/, carry a noindex tag. They are left crawlable on purpose, so search engines can read
+# that tag (a Disallow here would hide it). /learn/ stays out until the founder says otherwise.
 User-agent: *
 Allow: /
 

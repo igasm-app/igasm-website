@@ -13,7 +13,8 @@ function drift(t) {
   return { x: 70 - 40 * wave((k - 4) / 4), y: 46 - 8 * wave((k - 4) / 4) };
 }
 
-export default function Wordmark({ as: Tag = "h1" }) {
+/** `small`: the one over the hem at the end of the page; whoever hears the page has heard the name. */
+export default function Wordmark({ as: Tag = "h1", small = false }) {
   const wrap = useRef(null);
   useEffect(() => {
     const el = wrap.current;
@@ -66,7 +67,9 @@ export default function Wordmark({ as: Tag = "h1" }) {
       const b = el.getBoundingClientRect();
       const x = Math.max(-0.1, Math.min(1.1, (e.clientX - b.left) / b.width));
       const y = Math.max(-0.2, Math.min(1.2, (e.clientY - b.top) / b.height));
-      aim = { x: x * 100, y: y * 100, gx: (x - 0.5) * b.width + wide / 2, gy: y * b.height };
+      // here the pointer is mostly below the word, on the silk: in the letters the light stays at their middle then, for under
+      // their line there is no more of it, and the foot of the g would be cut in two
+      aim = { x: x * 100, y: Math.min(y, 0.52) * 100, gx: (x - 0.5) * b.width + wide / 2, gy: y * b.height };
       until = performance.now() + 2600;
     };
     const size = () => {
@@ -89,8 +92,8 @@ export default function Wordmark({ as: Tag = "h1" }) {
     };
   }, []);
   return (
-    <div className="wordmark-wrap" ref={wrap}>
-      <Tag className="wordmark" aria-label="igasm">
+    <div className={small ? "wordmark-wrap small-mark" : "wordmark-wrap"} ref={wrap} aria-hidden={small || undefined}>
+      <Tag className="wordmark" aria-label={small ? undefined : "igasm"}>
         <span className="wm-base" aria-hidden="true">
           igasm
         </span>

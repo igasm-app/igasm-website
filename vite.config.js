@@ -1,10 +1,14 @@
 import { build, defineConfig } from "vite";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
+import { setPages, writePages } from "./scripts/build-pages.mjs";
 
 const here = (p) => resolve(import.meta.dirname, p);
+/** What the phone on the first page can show: a film or a last picture is used as soon as its file lies in public/film. */
+const shown = (end) => ["home", "keep", "night", "cycle"].filter((name) => existsSync(here(`public/film/${name}${end}`)));
+const define = { __FILMS__: JSON.stringify({ films: shown(".mp4"), lasts: shown("-last.jpg") }) };
 
 /**
  * The home page is written into index.html when the site is built: its words (src/server.jsx), its styles and its one
@@ -23,6 +27,7 @@ function firstScreen() {
       cacheDir: here(".vite/cache"),
       logLevel: "error",
       plugins: [react()],
+      define,
       css: { postcss: { plugins: [] } },
       build: { ssr: here("src/server.jsx"), write: false },
     });
@@ -56,10 +61,34 @@ function firstScreen() {
   };
 }
 
+/** Every other page (privacy, learn, the invitation, 404 ...) is set from content/ by scripts/build-pages.mjs. */
+function readingPages() {
+  let out = null;
+  return {
+    name: "igasm-reading-pages",
+    configResolved: (c) => void (out = c.command === "build" ? resolve(c.root, c.build.outDir) : null),
+    closeBundle: () => (out ? writePages(out) : undefined),
+    configureServer: (server) =>
+      void server.middlewares.use(async (req, res, next) => {
+        const path = req.url.split(/[?#]/)[0];
+        if (path === "/" || /\.\w+$/.test(path) || path.startsWith("/@") || path.startsWith("/src/")) return next();
+        try {
+          const pages = await setPages({ script: "/src/pages/page.js", dev: true });
+          const page = pages.find((p) => p.path === (path.endsWith("/") ? path : `${path}/`)) || pages.find((p) => p.file === "404.html");
+          res.setHeader("Content-Type", "text/html");
+          res.end(await server.transformIndexHtml(req.url, page.html));
+        } catch (e) {
+          next(e);
+        }
+      }),
+  };
+}
+
 // Static, host-anywhere build (relative asset paths).
 export default defineConfig({
   base: "./",
-  plugins: [react(), firstScreen()],
+  plugins: [react(), firstScreen(), readingPages()],
+  define,
   // node_modules may be shared between worktrees, so the cache lives here (git-ignored).
   cacheDir: ".vite/cache",
   // Pin PostCSS here so a stray postcss.config above the repo (e.g. in the home folder) is never picked up.
@@ -68,12 +97,6 @@ export default defineConfig({
   build: {
     outDir: "dist",
     assetsInlineLimit: 0,
-    // Two pages: the homepage and the invite link page (igasm.in/c#CODE).
-    rollupOptions: {
-      input: {
-        main: here("index.html"),
-        invite: here("c/index.html"),
-      },
-    },
+    rollupOptions: { input: { main: here("index.html") } },
   },
 });

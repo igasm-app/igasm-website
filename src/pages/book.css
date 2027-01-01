@@ -1,0 +1,1232 @@
+/* THE BOOK: every page of igasm.in that is read (content/, set by scripts/build-pages.mjs). Stands on src/type.css.
+
+   A page opens in the light: its name on the bare moving gradient. Then a straight dark edge, and behind that edge the light
+   goes out: the words lie on paper. At the end the paper ends too and the light is there again, with every other page.
+   Nothing lies on the gradient but words, and small ones wear their own soft dark halo, as in the app.
+
+   1rem is the size of what is read: 17 on a phone, or what the person chose for all text in iOS; 19 on anything larger. */
+html {
+  font-size: 106.25%;
+  scroll-padding-top: 0;
+}
+@media (min-width: 40em) {
+  html {
+    font-size: 118.75%;
+  }
+}
+@supports (font: -apple-system-body) {
+  @media (hover: none) and (pointer: coarse) and (max-width: 40em) {
+    html {
+      font: -apple-system-body;
+    }
+  }
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+:root {
+  --read: #e5d6c5;
+  --side: max(clamp(20px, 5.4vw, 88px), env(safe-area-inset-left), env(safe-area-inset-right), calc((100vw - 1420px) / 2));
+  --halo: 0 0 5px rgba(12, 5, 3, 0.75), 0 0 9px rgba(12, 5, 3, 0.75), 0 0 16px rgba(12, 5, 3, 0.75);
+  --halo-large: 0 0 0.07em rgba(12, 5, 3, 0.5), 0 0 0.2em rgba(12, 5, 3, 0.42);
+  --column: 32rem;
+}
+body {
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--cream);
+}
+
+/* ---- the sky ---- */
+.sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.sky.up canvas {
+  opacity: 1;
+}
+/* without a script, or where the light cannot be drawn: one still of the same gradient */
+html:not(.js) .sky,
+.no-light .sky {
+  background: #000 url(/sky.webp) center top / cover no-repeat;
+}
+
+/* ---- where a page begins ---- */
+.head {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 58vh;
+  min-height: 58svh;
+  padding: calc(var(--top) + 9px) var(--side) 1.9rem;
+}
+.home {
+  justify-self: start;
+  padding-right: 14px;
+  font: 400 32px/44px var(--serif);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  text-shadow: var(--halo);
+}
+.name {
+  align-self: end;
+  max-width: 9.6em;
+  padding-top: 2.6rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: min(clamp(3.4rem, 17.6vw, 4.9rem), 21.5vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-shadow: var(--halo-large);
+}
+.name.long {
+  font-size: min(clamp(2.9rem, 14.4vw, 4.3rem), 18.6vw, 92px);
+}
+.lede {
+  max-width: 24em;
+  margin-top: 1.05rem;
+  font-size: 1.16rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+  text-shadow: var(--halo);
+}
+.date {
+  max-width: 30em;
+  margin-top: 0.7rem;
+  font-size: 0.89rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  text-shadow: var(--halo);
+}
+
+/* ---- the paper ---- */
+.paper {
+  position: relative;
+  padding: 4.3rem var(--side) 5.4rem;
+  background: var(--paper);
+  color: var(--read);
+}
+.words {
+  max-width: var(--column);
+}
+.paper h2 {
+  position: relative;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: min(2.1rem, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.014em;
+  color: var(--cream);
+  text-wrap: balance;
+  break-after: avoid;
+}
+.paper :is(h3, h4) {
+  margin: 2rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cream);
+  text-wrap: balance;
+  break-after: avoid;
+}
+.paper :is(h3, h4) + * {
+  margin-top: 0.3rem;
+}
+.paper :is(p, li, td, blockquote) {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  hanging-punctuation: first;
+}
+.paper p + :is(p, ul, ol, table),
+.paper :is(ul, ol, table, blockquote) + :is(p, ul, ol),
+.paper table + p {
+  margin-top: 0.92rem;
+}
+.paper strong {
+  font-weight: 600;
+  color: var(--cream);
+}
+.paper em {
+  font-style: normal;
+  color: var(--cream);
+}
+.paper a {
+  color: var(--cream);
+}
+
+/* the short version, for those who read nothing else */
+.short .words {
+  margin-top: 1.15rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--cream);
+  max-width: calc(var(--column) + 2rem);
+}
+.short h3 {
+  margin-top: 1.7rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: min(1.46rem, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.006em;
+}
+.short h3:first-child {
+  margin-top: 0;
+}
+.short h3 + * {
+  margin-top: 0.36rem;
+}
+.before + .part,
+.short + .whole {
+  margin-top: 4.2rem;
+}
+
+/* a chapter */
+.whole section {
+  scroll-margin-top: calc(var(--top) + 72px);
+}
+.whole section + section {
+  margin-top: 3.9rem;
+}
+.whole h2 + * {
+  margin-top: 1rem;
+}
+.whole h2 .n {
+  margin-right: 0.18em;
+}
+
+/* lists: the mark hangs in the margin, so the words keep their edge */
+.paper :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.paper li {
+  position: relative;
+}
+.paper li + li {
+  margin-top: 0.62rem;
+}
+.paper .named > li + li {
+  margin-top: 0.92rem;
+}
+.paper ul:not(.named) > li {
+  padding-left: 1.05rem;
+}
+.paper ul:not(.named) > li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: 0.12rem;
+  width: 0.24rem;
+  height: 0.24rem;
+  border-radius: 50%;
+  background: rgba(251, 234, 216, 0.5);
+}
+.paper ol {
+  counter-reset: step;
+}
+.paper ol > li {
+  counter-increment: step;
+  padding-left: 1.6rem;
+}
+.paper ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper ol[type="a"] > li::before {
+  content: counter(step, lower-alpha);
+}
+.paper li > :is(ul, ol) {
+  margin-top: 0.5rem;
+}
+.paper :is(h3, h4)[id] {
+  scroll-margin-top: calc(var(--top) + 72px);
+}
+
+/* where a sentence comes from, and how sure it is */
+.paper .from {
+  margin-top: 0.55rem;
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: #c9bbab;
+}
+.paper .from a {
+  color: inherit;
+}
+
+/* a list of doors: where it leads, large, and what is behind it */
+.paper .doors > li {
+  padding: 0 !important;
+}
+.paper .doors > li::before {
+  content: none !important;
+}
+.paper .doors > li + li {
+  margin-top: 1.5rem;
+}
+.paper .doors a {
+  display: block;
+  font: 400 min(1.7rem, 38px) / 1.12 var(--serif);
+  letter-spacing: -0.008em;
+  text-decoration-color: transparent;
+}
+.paper .doors span {
+  display: block;
+  margin-top: 0.3rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .paper .doors a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* a table is a table where there is room, and a list of its rows on a phone */
+.paper table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.paper :is(th, td) {
+  padding: 0.7rem 1.1rem 0.7rem 0;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.paper th {
+  border-top: 0;
+  color: var(--cream);
+  font-weight: 600;
+}
+.paper td:first-child {
+  color: var(--cream);
+}
+@media (max-width: 39.99em) {
+  .paper table,
+  .paper table :is(tbody, tr, td) {
+    display: block;
+  }
+  .paper thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .paper tr {
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--hair);
+  }
+  .paper td {
+    padding: 0;
+    border: 0;
+  }
+  .paper td:first-child {
+    font-weight: 600;
+  }
+  .paper td + td {
+    margin-top: 0.35rem;
+  }
+  .paper td + td::before {
+    content: attr(data-of) ": ";
+    color: #c9bbab;
+  }
+}
+
+/* ---- the chapters, to jump to ---- */
+.chapters {
+  position: relative;
+  margin-bottom: 3.4rem;
+}
+.chapters li + li {
+  margin: 0 !important;
+}
+.chapters li {
+  padding: 0 !important;
+}
+.chapters li::before {
+  content: none !important;
+}
+.chapters a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.3rem 0;
+  font-family: var(--serif);
+  font-size: min(1.32rem, 30px);
+  line-height: 1.16;
+  letter-spacing: -0.004em;
+  text-decoration: none;
+}
+.chapters .n {
+  flex: none;
+  width: 1.95rem;
+}
+/* a thread of light under a word: what is chosen, or where you are (src/pages/light.js draws it) */
+.thread {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* ---- the running head of a phone: the chapter you are in, and the words go out under it ---- */
+.run {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: calc(var(--top) + 76px);
+  padding: calc(max(10px, var(--top))) var(--side) 0;
+  background: linear-gradient(var(--paper) 74%, rgba(11, 7, 6, 0));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+.reading .run {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease;
+}
+.run a {
+  display: block;
+  max-width: calc(100% - 96px);
+  overflow: hidden;
+  font: 400 20px/44px var(--serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  color: var(--cream);
+  pointer-events: auto;
+}
+
+/* ---- Still and Hide, as on the home page ---- */
+.controls {
+  position: fixed;
+  z-index: 10;
+  top: max(10px, var(--top));
+  right: max(calc(var(--side) - 16px), env(safe-area-inset-right));
+  display: flex;
+  border-radius: 22px;
+  background: var(--paper);
+}
+.controls button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 22px;
+}
+.controls .still {
+  padding-right: 8px;
+  color: var(--quiet);
+}
+.controls .still.on {
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+.controls .still[hidden] {
+  display: none;
+}
+.is-hidden body > :is(main, .foot, .run) {
+  visibility: hidden !important;
+}
+
+/* ---- the end: the light again, and every other page ---- */
+.foot {
+  display: grid;
+  align-content: end;
+  min-height: 52vh;
+  min-height: 52svh;
+  padding: 4rem var(--side) calc(1.7rem + env(safe-area-inset-bottom, 0px));
+  font-size: min(0.94rem, 26px);
+  line-height: 1.5;
+  text-shadow: var(--halo);
+}
+.foot nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+.foot a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.foot a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.foot p {
+  text-wrap: balance;
+  max-width: 34em;
+  margin-top: 1.2rem;
+  font-size: 0.86rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .foot a:hover,
+  .home:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* ---- a key: the one thing to press on a page ---- */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.5rem 1.8rem;
+  border-radius: 28px;
+  background: var(--button);
+  color: var(--button-ink) !important;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none;
+  transition: transform 120ms var(--out), background-color 160ms ease;
+}
+.key:active {
+  transform: scale(0.97);
+}
+.key:focus-visible {
+  border-radius: 28px;
+}
+.quiet-key {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(251, 234, 216, 0.4);
+  text-underline-offset: 0.22em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .key:hover {
+    background: #fffaf3;
+  }
+  .quiet-key:hover {
+    text-decoration-color: currentColor;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ---- a page that is only light: 404 ---- */
+.alone {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 78vh;
+  min-height: 78svh;
+  padding: calc(var(--top) + 9px) var(--side) 0;
+}
+.after {
+  max-width: 24em;
+  margin-top: 1.05rem;
+  font-size: 1.16rem;
+  line-height: 1.45;
+  text-shadow: var(--halo);
+}
+.after p + p {
+  margin-top: 0.8rem;
+}
+.after a {
+  white-space: nowrap;
+}
+.alone + .foot {
+  min-height: 22svh;
+}
+
+/* ---- the page of a code: two warm discs under one lit sheet (src/pages/code.js draws them) ---- */
+.bed .head {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding-bottom: 5.4rem;
+  overflow: hidden; /* the light of the discs reaches further than a phone */
+  isolation: isolate;
+}
+.bed .name {
+  max-width: 7.4em;
+  padding-top: 0.7rem;
+  font-size: min(13.6vw, 4.2rem, 76px);
+}
+.bed :is(.pair, .sheet) {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+.bed .lit :is(.pair, .sheet) {
+  opacity: 1;
+}
+.letters {
+  --r: min(21.6vw, 104px);
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.letters[disabled] {
+  cursor: default;
+}
+.letters:focus-visible {
+  outline: 0;
+}
+.letters:focus-visible .four {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+.disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  border-radius: 50%;
+}
+.disc + .disc {
+  --r: min(19.6vw, 94px);
+  margin: calc(var(--r) * 0.3) 0 0 calc(var(--r) * -0.06);
+}
+.four {
+  font-family: var(--serif);
+  font-size: calc(var(--r) * 0.672);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  margin-right: -0.03em;
+  white-space: nowrap;
+}
+/* one code on one line, though the two never lie at the same height */
+.letters .disc + .disc .four {
+  font-size: calc(var(--r) * 0.74);
+  transform: translateY(calc(var(--r) * -0.198));
+}
+/* where the light cannot be drawn the two are there all the same, warm from below */
+.no-light .disc,
+html:not(.js) .disc {
+  background: radial-gradient(circle at 50% 116%, #cf6d4c 0, #a03a22 21%, #6b1a16 46%, #4c1213 74%, #451013 100%);
+}
+.say {
+  max-width: 24.5em;
+  margin-top: 5.7rem;
+  line-height: 1.5;
+}
+.say .long {
+  font: 400 min(1.62rem, 38px) / 1.2 var(--serif);
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+.say p + *,
+.say .keys {
+  margin-top: 0.8rem;
+}
+.say .keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.4rem;
+}
+.say .hint {
+  margin-top: 0.9rem;
+}
+.say .said {
+  min-height: 1.5em;
+}
+.code[data-kind="invite"] .room,
+.code:not([data-kind="invite"]) :is(.invite, .long),
+.code:not([data-state="code"]) .with,
+.code:not([data-state="wrong"]) .wrong,
+.code:not([data-state="none"]) .none,
+.code.is-out .early,
+.code:not(.is-out) .out {
+  display: none;
+}
+
+/* ---- three questions (/desire): words to choose from, and a light under the one that is chosen ---- */
+.ask {
+  position: relative;
+}
+.ask fieldset {
+  scroll-margin-top: calc(var(--top) + 72px);
+}
+.ask fieldset + fieldset {
+  margin-top: 4.6rem;
+}
+.ask legend {
+  padding: 0;
+}
+.ask .which {
+  display: block;
+  font-size: 0.89rem;
+  color: #c9bbab;
+}
+.ask .q {
+  display: block;
+  margin-top: 0.5rem;
+  font: 400 min(2.1rem, 46px) / 1.08 var(--serif);
+  letter-spacing: -0.014em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.ask label {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0.62rem 0;
+  font: 400 min(1.55rem, 36px) / 1.14 var(--serif);
+  letter-spacing: -0.006em;
+  color: rgba(251, 234, 216, 0.78);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ask legend + label {
+  margin-top: 0.9rem;
+}
+.ask label span {
+  transition: color 160ms ease;
+}
+.ask input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ask input:checked + span {
+  color: var(--cream);
+}
+html:not(.js) .ask input:checked + span,
+.no-light .ask input:checked + span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.24em;
+}
+.ask input:focus-visible + span {
+  outline: 2px solid var(--cream);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask label:hover span {
+    color: var(--cream);
+  }
+}
+.found {
+  margin-top: 4.6rem;
+}
+.found > * {
+  display: none;
+}
+.found h2 {
+  font-size: min(3.1rem, 72px) !important;
+  line-height: 1;
+}
+.found h2 + p {
+  margin-top: 0.9rem;
+  font-size: 1.16rem;
+  line-height: 1.46;
+  color: var(--cream);
+}
+.js .ask[data-found="own"] .own,
+.js .ask[data-found="close"] .close,
+.js .ask[data-found="both"] .both {
+  display: block;
+}
+.js .ask:not([data-found=""]) :is(.then, .said) {
+  display: flex;
+}
+.found .then {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.7rem;
+}
+.found .said {
+  min-height: 1.6em;
+  margin-top: 0.6rem;
+  font-size: 0.89rem;
+}
+/* without a script the browser itself counts: two of the three, or both ways */
+@supports selector(:has(a)) {
+  html:not(.js) .ask:has([name="q1"]:checked):has([name="q2"]:checked):has([name="q3"]:checked) :is(.both, .then) {
+    display: flow-root;
+  }
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q2"][value="own"]:checked):has([name="q3"]:checked) .own,
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q3"][value="own"]:checked):has([name="q2"]:checked) .own,
+  html:not(.js) .ask:has([name="q2"][value="own"]:checked):has([name="q3"][value="own"]:checked):has([name="q1"]:checked) .own,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q2"][value="close"]:checked):has([name="q3"]:checked) .close,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q3"][value="close"]:checked):has([name="q2"]:checked) .close,
+  html:not(.js) .ask:has([name="q2"][value="close"]:checked):has([name="q3"][value="close"]:checked):has([name="q1"]:checked) .close {
+    display: block;
+  }
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q2"][value="own"]:checked) .both,
+  html:not(.js) .ask:has([name="q1"][value="own"]:checked):has([name="q3"][value="own"]:checked) .both,
+  html:not(.js) .ask:has([name="q2"][value="own"]:checked):has([name="q3"][value="own"]:checked) .both,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q2"][value="close"]:checked) .both,
+  html:not(.js) .ask:has([name="q1"][value="close"]:checked):has([name="q3"][value="close"]:checked) .both,
+  html:not(.js) .ask:has([name="q2"][value="close"]:checked):has([name="q3"][value="close"]:checked) .both {
+    display: none;
+  }
+}
+html:not(.js) :is(.pass, .more, [data-print]) {
+  display: none;
+}
+
+/* ---- the days of /learn/cycle-length: words on a line that lights up while it has the keyboard ---- */
+.days .rows p {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap; /* large text puts the day under its words */
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 60px;
+  margin: 0;
+  border-bottom: 1px solid var(--hair);
+  transition: border-color 160ms ease;
+}
+.days .rows p:focus-within {
+  border-color: var(--cream);
+}
+.days input {
+  flex: 1 1 9.4em;
+  min-width: min(9.4em, 100%);
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  text-align: right;
+  color: var(--cream);
+  color-scheme: dark;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.days input::-webkit-date-and-time-value {
+  text-align: right;
+}
+.days .day {
+  display: none;
+  margin-left: auto;
+}
+.days .has .day {
+  color: var(--cream);
+}
+@media (hover: none) and (pointer: coarse) {
+  .days .day {
+    display: block;
+  }
+  .days input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+}
+.days .more {
+  margin-top: 0.5rem;
+}
+.days .ran {
+  margin-top: 1.8rem;
+  font: 400 min(2.1rem, 48px) / 1.08 var(--serif);
+  letter-spacing: -0.014em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.days .ran:empty {
+  display: none;
+}
+.days .so {
+  margin-top: 0.6rem;
+}
+
+/* ---- wider than a phone ---- */
+@media (min-width: 40em) {
+  .paper {
+    padding-block: 4.6rem 7rem;
+  }
+  .paper h2 {
+    font-size: min(2.35rem, 60px);
+  }
+  .short .words {
+    font-size: 1.28rem;
+    line-height: 1.44;
+  }
+  .short + .whole {
+    margin-top: 5.6rem;
+  }
+  .whole section + section {
+    margin-top: 4.8rem;
+  }
+}
+
+/* ---- a desk: names in the left margin, words in one column ---- */
+@media (min-width: 62em) {
+  .head,
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, var(--column)) minmax(0, 1.7fr);
+  }
+  .head {
+    align-content: normal;
+    padding-bottom: 2.9rem;
+  }
+  .home,
+  .name {
+    grid-column: 1 / -1;
+  }
+  .home {
+    font-size: 36px;
+  }
+  .name {
+    max-width: 9em;
+    font-size: min(8.6vw, 7.2rem, 176px);
+    line-height: 0.93;
+  }
+  .name.long {
+    max-width: 10.5em;
+    font-size: min(6.9vw, 5.7rem, 150px);
+  }
+  .lede {
+    grid-column: 2;
+    grid-row: 3;
+    margin-top: 1.9rem;
+    font-size: 1.28rem;
+    line-height: 1.4;
+  }
+  .date {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 1.9rem;
+    max-width: 17em;
+    padding-top: 0.32rem;
+  }
+  .paper {
+    padding-block: 5.6rem 8.4rem;
+  }
+  .words {
+    grid-column: 2;
+  }
+  .part > h2 {
+    grid-column: 1;
+    max-width: 8em;
+  }
+  .short .words {
+    margin-top: 0.1rem;
+    max-width: none;
+  }
+  .short + .whole {
+    margin-top: 7.6rem;
+  }
+  .whole section {
+    scroll-margin-top: 4.4rem;
+  }
+  .whole section + section {
+    margin-top: 5.4rem;
+  }
+  .whole h2 .n {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.42em;
+  }
+  .chapters {
+    position: sticky;
+    top: 4.4rem;
+    align-self: start;
+    grid-column: 1;
+    max-width: 19rem;
+    margin: 0;
+  }
+  .chapters a {
+    min-height: 0;
+    padding: 0.36rem 0;
+    font-size: min(1.16rem, 30px);
+  }
+  .run {
+    display: none;
+  }
+  .foot {
+    min-height: 56svh;
+    padding-bottom: 2.4rem;
+  }
+  .foot nav {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .foot nav > div:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+  .foot nav > div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 62em) {
+  .bed .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    column-gap: 3rem;
+    padding-bottom: 7rem;
+  }
+  .bed .code {
+    display: contents;
+  }
+  .bed .name {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    padding: 0 0 4.6rem;
+    font-size: min(7.6vw, 7rem, 168px);
+  }
+  .bed .letters {
+    --r: min(11.6vw, 11.2rem, 25vh);
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    width: auto;
+    margin: 0 3vw 0 0;
+  }
+  .bed .disc + .disc {
+    --r: min(10.4vw, 10rem, 22.4vh);
+  }
+  .bed .say {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 26em;
+    margin-top: 2.2rem;
+  }
+}
+/* a low window has no room for a list that stands still */
+@media (min-width: 62em) and (max-height: 40em) {
+  .chapters {
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --read: #fbead8;
+    --hair: rgba(255, 236, 214, 0.4);
+  }
+  .paper .from,
+  .controls .still {
+    color: var(--cream);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky canvas {
+    transition-duration: 300ms;
+  }
+}
+
+/* ---- on white paper, for those who print ---- */
+@media print {
+  @page {
+    margin: 20mm 22mm 18mm;
+  }
+  :root {
+    --read: #111;
+    --cream: #000;
+    --paper: #fff;
+    --hair: #bbb;
+    --halo: none;
+    --halo-large: none;
+  }
+  html {
+    font-size: 10.5pt;
+    background: #fff;
+    color-scheme: light;
+  }
+  body {
+    color: #111;
+    line-height: 1.5;
+  }
+  .sky,
+  .pair,
+  .sheet,
+  .controls,
+  .run,
+  .home,
+  .chapters,
+  .foot nav,
+  .no-print,
+  .keys,
+  .days {
+    display: none !important;
+  }
+  .head,
+  .part {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .name,
+  .name.long {
+    max-width: none;
+    padding: 0;
+    font-size: 34pt;
+  }
+  .lede {
+    max-width: none;
+    margin-top: 6pt;
+    font-size: 12.5pt;
+  }
+  .date {
+    max-width: none;
+    margin-top: 5pt;
+    padding: 0;
+    font-size: 9pt;
+  }
+  .paper {
+    padding: 0;
+    margin-top: 20pt;
+    background: none;
+  }
+  .words,
+  .short .words {
+    max-width: none;
+  }
+  .paper h2 {
+    font-size: 18pt;
+  }
+  /* on paper the three questions are answered with a pen */
+  .thread {
+    display: none !important;
+  }
+  /* what had dissolved at the top of the screen is there on paper */
+  main *,
+  .foot * {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .ask fieldset + fieldset {
+    margin-top: 20pt;
+  }
+  .ask .which {
+    color: #444;
+  }
+  .ask .q {
+    font-size: 18pt;
+  }
+  .ask label {
+    min-height: 0;
+    padding: 3.5pt 0;
+    font-size: 14pt;
+    color: #111;
+  }
+  .ask label span::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.6em;
+    border: 1px solid #000;
+    border-radius: 50%;
+  }
+  .ask input:checked + span {
+    text-decoration: underline;
+  }
+  .short .words {
+    margin-top: 6pt;
+    font-size: 11.5pt;
+    line-height: 1.45;
+  }
+  .short h3 {
+    margin-top: 9pt;
+    font-size: 13pt;
+  }
+  .short + .whole,
+  .whole section + section {
+    margin-top: 20pt;
+  }
+  .whole h2 + * {
+    margin-top: 5pt;
+  }
+  .whole h2 .n {
+    position: static;
+    margin-right: 0.18em;
+  }
+  .paper :is(p, li) {
+    orphans: 3;
+    widows: 3;
+  }
+  .paper li,
+  .paper tr {
+    break-inside: avoid;
+  }
+  .paper .from {
+    color: #333;
+    font-size: 9pt;
+  }
+  /* a page to fill in: room to write under every line */
+  .lines li::after {
+    content: "";
+    display: block;
+    height: 8.5mm;
+    border-bottom: 0.4pt solid #888;
+  }
+  /* a link on paper is only words, so the ones that lead away say where */
+  .paper a[href^="https://"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+  .foot {
+    display: block;
+    min-height: 0;
+    padding: 18pt 0 0;
+  }
+  .foot p {
+    max-width: none;
+    margin: 0;
+    font-size: 8.5pt;
+  }
+}
