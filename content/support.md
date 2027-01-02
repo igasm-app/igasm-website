@@ -12,6 +12,10 @@ If somebody in a room with you makes you feel unsafe or pressured, you can leave
 
 To tell us about it, touch **Report something** on the same page, or email [admin@igasm.in](mailto:admin@igasm.in?subject=igasm%20concern). Tell us in your own words what happened; you never need to send anything you logged. If you are in danger, contact your local emergency number first.
 
+## Which phone it needs {#phone}
+
+An iPhone with iOS 26 or later, or an iPad with iPadOS 26 or later. That is every iPhone from the iPhone 11 on, and the iPhone SE from the second one on. To bring yours up to date: Settings, General, Software Update.
+
 ## Stop paying {#cancel}
 
 Plus is billed by Apple. On your iPhone or iPad: Settings, your name, Subscriptions, igasm. Everything you kept stays yours, and stays free to use.
