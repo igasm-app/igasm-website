@@ -2,7 +2,7 @@
 
 What this law calls health data, why we keep it, and who ever sees it.
 
-Last updated 31 December 2026. It covers the igasm app and igasm.in.
+Last updated 2 January 2027. It covers the igasm app and igasm.in.
 
 This is our consumer health data privacy policy under Washington's My Health My Data Act and similar laws in Nevada, Connecticut and other states. We apply it to everyone, wherever you live.
 
@@ -24,4 +24,4 @@ Only the service providers named in [section 5 of our Privacy Policy](/privacy/#
 
 ## 5. Your rights
 
-You can confirm what we hold and see it (Settings, then Export everything), export it, delete it, and withdraw consent, all inside the app with no request needed. You can also write to [admin@igasm.in](mailto:admin@igasm.in). If we decline a request, you can appeal by replying to our answer, and we respond to an appeal within 45 days; if you still disagree, you can contact your state attorney general.
+You can see what we hold, take a copy with you, delete all of it or a part, and withdraw your consent, all inside the app with no request needed: Settings, then What we keep. You can also write to [admin@igasm.in](mailto:admin@igasm.in). If we decline a request, you can appeal by replying to our answer, and we respond to an appeal within 45 days; if you still disagree, you can contact your state attorney general.

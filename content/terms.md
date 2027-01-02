@@ -2,7 +2,7 @@
 
 The few rules igasm runs on, in plain words.
 
-Last updated 31 December 2026. These terms cover the igasm app and igasm.in.
+Last updated 2 January 2027. These terms cover the igasm app and igasm.in.
 
 ## The short version
 
@@ -37,7 +37,7 @@ You are responsible for your device and any lock you set. If you start without a
 - Use igasm if you are under 18.
 - Try to access anyone else's data, break the app's security, or reverse engineer it to do so.
 - Use igasm to harass, track, coerce or harm another person.
-- Upload anything illegal. igasm does not host images or messages between users.
+- Write anything illegal, or anything meant to hurt, to somebody in a room. A room takes short lines and no pictures, and whoever gets one can report it.
 
 ## 8. If things end
 

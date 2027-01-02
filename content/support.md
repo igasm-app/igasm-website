@@ -4,36 +4,40 @@ A person reads every message. The usual answers are below.
 
 ## Write to us
 
-Email [admin@igasm.in](mailto:admin@igasm.in?subject=igasm%20support). A person reads every message and replies, usually within two working days. Please never send us what you logged: we do not need it to help, and email is not the private place your journal is.
+Email [admin@igasm.in](mailto:admin@igasm.in?subject=igasm%20support). You get an answer, usually within two working days. Please never send us what you logged: we do not need it to help, and email is not the private place your journal is.
 
 ## Report a concern
 
-If somebody in a room with you makes you feel unsafe or pressured, you can stop sharing at once: leave the room. Nothing more of yours reaches them after that. To tell us about it, use **Report a concern** in the room, or email [admin@igasm.in](mailto:admin@igasm.in?subject=igasm%20concern). Tell us in your own words what happened; you never need to send anything you logged. If you are in danger, contact your local emergency number first.
+If somebody in a room with you makes you feel unsafe or pressured, you can leave at once: open the room in **Together**, touch **This room**, then **Leave the room**. Nothing more of yours reaches them after that. They get no message, but will see that you are gone.
 
-## Cancel a subscription {#cancel}
+To tell us about it, touch **Report something** on the same page, or email [admin@igasm.in](mailto:admin@igasm.in?subject=igasm%20concern). Tell us in your own words what happened; you never need to send anything you logged. If you are in danger, contact your local emergency number first.
 
-Subscriptions are billed by Apple. On your iPhone: Settings, your name, Subscriptions, igasm. Everything you logged stays yours and stays free to use after a plan ends.
+## Stop paying {#cancel}
+
+Plus is billed by Apple. On your iPhone or iPad: Settings, your name, Subscriptions, igasm. Everything you kept stays yours, and stays free to use.
 
 ## Plus is not showing {#plus}
 
-Open the plans screen in igasm and tap **Restore an earlier purchase**. Make sure the phone is signed in to the same Apple Account that made the purchase.
+Open igasm Plus and touch **Restore**. The phone must be signed in to the Apple Account that paid.
 
 ## A new phone
 
-For now your account lives on one phone. Before you switch, use **Export everything** in Settings, so you keep a full copy.
+If your account has an email, sign in with it on the new phone, and everything in your log comes along. Your PIN and your reminders have to be set again.
+
+Without an email, your log opens on the old phone alone. Take a copy with you first: **Settings**, **What we keep**, **Take it**.
 
 ## Leave a room
 
-You can leave at any time, in the room itself. It needs no reason, and your own nights stay with you.
+Open the room in **Together**, touch **This room**, then **Leave the room**. It needs no reason, and what you kept for yourself stays.
 
 ## The PIN is forgotten {#pin}
 
-The app lock lives only on your phone, so we cannot see or reset it. On the lock screen tap **Forgot PIN?**: Face ID or Touch ID opens it if this phone has it, and otherwise igasm shows you the honest way back in.
+Nobody at igasm can see your PIN or set it for you. Touch **Forgot PIN?** on the lock. If your account has an email, a code sent to it opens the lock, and nothing is erased. Without one, the only way in is to erase everything and start again, a day after you ask for it, in case it was not you who asked.
 
-## Export or delete everything {#everything}
+## Take it with you, or erase it {#everything}
 
-Settings, then **Export everything** for a copy, or **Erase everything** to delete your account and all of it for good. More on the [delete page](/delete/).
+**Settings**, then **What we keep**. See it, take it with you or erase it there. More on the [delete page](/delete/).
 
 ## A note on health
 
-igasm is an informational wellness journal. It is not a medical device and does not diagnose, treat, cure or prevent any condition, and it makes no fertility or contraception claims. For anything about your health, please talk with a clinician. If you feel unsafe right now, [Find A Helpline](https://findahelpline.com) lists free, confidential lines in many countries.
+igasm cannot tell you whether something is wrong. It is an informational wellness journal and not a medical device: it does not diagnose, treat, cure or prevent any condition, and it makes no fertility or contraception claims. For pain, a change that worries you, or anything about contraception, pregnancy or medication, ask a doctor or a nurse. If you feel unsafe right now, [Find A Helpline](https://findahelpline.com) lists free, confidential lines in many countries.
