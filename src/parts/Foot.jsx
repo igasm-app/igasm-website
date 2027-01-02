@@ -8,6 +8,7 @@ export default function Foot() {
     <footer className="foot">
       <nav aria-label="igasm">
         <a href="/privacy/">Privacy</a>
+        <a href="/privacy/health-data/">Health data</a>
         <a href="/terms/">Terms</a>
         <a href="/support/">Help</a>
         <a href="/learn/">Learn</a>
