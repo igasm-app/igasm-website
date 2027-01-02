@@ -661,8 +661,11 @@ export function startStage() {
     const to = on ? rests.find((r) => r.y > from + 8) : [...rests].reverse().find((r) => r.y < from - 8);
     if (!to) return false;
     e.preventDefault();
-    touched();
-    glideTo(to.y, 900, settles);
+    if (to === rests[1] && from < 6) look(false);
+    else {
+      touched();
+      glideTo(to.y, 900, settles);
+    }
     return true;
   };
   addEventListener("keydown", (e) => ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key) && !turns(e) && stops());
